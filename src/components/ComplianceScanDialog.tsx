@@ -67,13 +67,13 @@ export function ComplianceScanDialog({ open, catalog, busy, error, defaultRegion
   }
 
   return (
-    <dialog ref={dialog} className="compliance-scan-dialog" aria-labelledby="compliance-scan-title"
+    <dialog ref={dialog} className="security-dialog compliance-scan-dialog" aria-labelledby="compliance-scan-title"
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose() }}
       onClose={() => { if (open && !busy) onClose() }}>
       <form onSubmit={submit} className="compliance-scan-form">
         <header className="compliance-scan-head">
           <div><span>AWS READ-ONLY</span><h2 id="compliance-scan-title">AWS 컴플라이언스 점검</h2></div>
-          <button type="button" className="icon-btn" aria-label="점검 설정 닫기" disabled={busy} onClick={onClose}><Icon name="close" /></button>
+          <button type="button" className="btn outline small" aria-label="점검 설정 닫기" disabled={busy} onClick={onClose}><Icon name="close" />닫기</button>
         </header>
 
         <div className="compliance-scan-body">

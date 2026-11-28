@@ -144,7 +144,7 @@ export function ReachNewScanDialog({ initial, onClose, onCreated }: {
   }
 
   return (
-    <dialog ref={dialogRef} className="reach-dialog" aria-labelledby="reach-new-scan-title" onClose={onClose}>
+    <dialog ref={dialogRef} className="security-dialog reach-dialog" aria-labelledby="reach-new-scan-title" onClose={onClose}>
       {form && (
         <form className="reach-dialog-body" onSubmit={submit} noValidate>
           <div className="reach-dialog-head">

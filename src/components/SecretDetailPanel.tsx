@@ -17,7 +17,7 @@ export function SecretDetailPanel({ open, title, onClose, children, className = 
   }, [])
   // A data refresh may close and reopen the node before its queued close event fires.
   // Only a native close of the currently open selection should clear that selection.
-  return <dialog ref={dialog} className={`secret-detail-panel ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!closeDisabled) onClose() }} onClose={() => { if (open && !dialog.current?.open) onClose() }}>
+  return <dialog ref={dialog} className={`security-dialog secret-detail-panel ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!closeDisabled) onClose() }} onClose={() => { if (open && !dialog.current?.open) onClose() }}>
     {open && <><header><h2 ref={heading} tabIndex={-1} id={titleId}>{title}</h2><button className="btn outline" disabled={closeDisabled} onClick={onClose} aria-label={closeLabel}>닫기</button></header><div className="secret-detail-panel-body">{children}</div></>}
   </dialog>
 }

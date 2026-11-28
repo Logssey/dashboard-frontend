@@ -66,3 +66,23 @@ test('security detail screens keep focus behavior while sharing headers and data
     assert.doesNotMatch(source, /키 키|항목를|점검나/)
   }
 })
+
+test('security workspaces share control density, dialog treatment and readable compliance labels', async () => {
+  const workspace = await readFile(resolve('src/styles/security-workspace.css'), 'utf8')
+  const complianceCss = await readFile(resolve('src/pages/compliance.css'), 'utf8')
+  const reachCss = await readFile(resolve('src/pages/reach.css'), 'utf8')
+  const iac = await readFile(resolve('src/iac/IacPage.tsx'), 'utf8')
+  const dialogs = await Promise.all([
+    readFile(resolve('src/components/ComplianceScanDialog.tsx'), 'utf8'),
+    readFile(resolve('src/components/ReachNewScanDialog.tsx'), 'utf8'),
+    readFile(resolve('src/components/SecretDetailPanel.tsx'), 'utf8'),
+  ])
+
+  assert.match(workspace, /\.security-workspace \.btn \{ padding: 6px 12px;/)
+  assert.match(workspace, /\.security-workspace \.table-foot \{ display: flex;/)
+  assert.doesNotMatch(complianceCss, /font-size: (?:9|10|11)px/)
+  assert.match(complianceCss, /border-radius: 16px/)
+  assert.match(reachCss, /backdrop-filter: blur\(2px\)/)
+  assert.doesNotMatch(iac, /className="btn(?: iac-nowrap)?"/)
+  for (const dialog of dialogs) assert.match(dialog, /security-dialog/)
+})

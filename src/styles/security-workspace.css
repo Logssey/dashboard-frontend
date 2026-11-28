@@ -11,7 +11,10 @@
 .security-workspace :is(.caption, small, .asset, .footer, .field-error, .table-foot, dt) { font-size: var(--text-small); line-height: 1.5; }
 .security-workspace .muted { font-size: var(--text-body-size); line-height: 1.5; }
 .security-workspace :is(.btn, .btn.small, .tab, summary, .finding-link, .secret-key-tabs button) { font-size: var(--text-control); min-height: 32px; }
+.security-workspace .btn { padding: 6px 12px; border-radius: 10px; }
+.security-workspace .btn.small { min-height: 30px; padding: 5px 10px; }
 .security-workspace :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { min-height: 32px; }
+.security-workspace :is(.input, .select) { padding: 6px 10px; }
 .security-workspace :is(input, select, textarea) { font-family: var(--font); }
 .security-workspace :is(.badge, .status, .reach-chip, .secret-location-status) { font-size: var(--text-small); line-height: 1.5; padding: 2px 8px; border: 0; border-radius: 6px; box-shadow: none; }
 .security-workspace .badge.reach-severity.critical { color: var(--critical); background: var(--critical-soft); }
@@ -27,6 +30,8 @@
 .security-workspace :is(pre, code, .reach-mono) { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .security-workspace pre { max-width: 100%; overflow: auto; }
 .security-workspace .table-scroll { max-width: 100%; }
+.security-workspace .table-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.security-workspace .table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .security-workspace .security-findings-table { min-width: 940px; table-layout: fixed; }
 .security-workspace .security-findings-table th:nth-child(1) { width: 11%; }
 .security-workspace .security-findings-table th:nth-child(2) { width: 25%; }
@@ -82,4 +87,6 @@
   .security-workspace .security-detail-content { padding: 20px; }
   .security-workspace .iac-metrics { grid-template-columns: 1fr; }
   .security-workspace :is(.btn, .tab, .finding-link, .secret-key-tabs button), .sidebar .nav-link { min-height: 40px; }
+  .security-workspace .btn { padding: 9px 12px; }
+  .security-workspace .table-foot { align-items: flex-start; }
 }

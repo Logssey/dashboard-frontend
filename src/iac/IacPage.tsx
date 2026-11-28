@@ -129,7 +129,7 @@ export function IacPage() {
           )}
           {paths.hasNextPage && (
             <div className="table-foot">
-              <button className="btn" onClick={() => paths.fetchNextPage()} disabled={paths.isFetchingNextPage}>
+              <button className="btn outline" onClick={() => paths.fetchNextPage()} disabled={paths.isFetchingNextPage}>
                 더 보기 <Icon name="chevron" />
               </button>
             </div>
@@ -214,7 +214,7 @@ function PathTable({ items, onSelect }: { items: IacPath[]; onSelect: (pathId: n
               </td>
               <td className="muted">{formatDateTime(path.lastSeenAt)}</td>
               <td>
-                <button className="btn iac-nowrap" onClick={() => onSelect(path.pathId)} aria-label={`경로 #${path.pathId} 수정할 지점 보기`}>
+                <button className="btn outline iac-nowrap" onClick={() => onSelect(path.pathId)} aria-label={`경로 #${path.pathId} 수정할 지점 보기`}>
                   수정할 지점
                 </button>
               </td>
@@ -259,7 +259,7 @@ function PullRequestTable({ items, onSelect }: { items: IacPullRequestSummary[];
                 <td>{pr.reason ? ruleTitle[pr.reason] ?? pr.reason : <span className="muted">—</span>}</td>
                 <td className="muted">{formatDateTime(pr.checkedAt)}</td>
                 <td>
-                  <button className="btn iac-nowrap" onClick={() => onSelect(pr.number)} aria-label={`PR #${pr.number} 점검 결과 보기`}>
+                  <button className="btn outline iac-nowrap" onClick={() => onSelect(pr.number)} aria-label={`PR #${pr.number} 점검 결과 보기`}>
                     상세
                   </button>
                 </td>
