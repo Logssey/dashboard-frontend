@@ -24,8 +24,11 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { ComplianceScanDialog } from '@/components/ComplianceScanDialog'
 import { ComplianceTargetPanel } from '@/components/ComplianceTargetPanel'
+import { MetricCard } from '@/components/MetricCard'
+import { PageFilterBar } from '@/components/PageFilterBar'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import { useMe } from '@/layout/useMe'
 import './compliance.css'
 
@@ -272,7 +275,10 @@ export function CompliancePage() {
       <PageScopeBar
         label="기술 점검"
         description="인증 합격 여부가 아니라 자동 수집 가능한 판단 근거를 제공합니다."
-        controls={<>
+        meta={latest ? <>최근 점검 {timeFormat.format(new Date(latest.finishedAt))} · {latest.environment === 'prod' ? '운영' : '개발'}</> : '점검 이력 없음'}
+      />
+      <PageFilterBar title="조회 조건" description="점검 대상과 환경, 보고서 기준을 선택합니다.">
+        <>
           <label className="compliance-import-environment">
             <span>점검 대상</span>
             <select className="select" value={activeTargetKey}
@@ -303,8 +309,8 @@ export function CompliancePage() {
             <option value="PROD">운영</option>
             <option value="DEV">개발</option>
           </select>
-        </>}
-      />
+        </>
+      </PageFilterBar>
 
       {uploadError && <p className="notice error compliance-notice" role="alert">{uploadError}</p>}
       {overview.isError && <p className="notice error compliance-notice">컴플라이언스 현황을 불러오지 못했어요.</p>}
@@ -343,39 +349,27 @@ export function CompliancePage() {
 
       <div className="stack">
         {!latest && !overview.isLoading ? (
-          <section className="card compliance-empty-state">
-          <div className="compliance-empty-icon"><Icon name="shield" /></div>
-          <div>
-            <p className="compliance-eyebrow">첫 점검 준비 완료</p>
-            <h2>{canScan ? '첫 AWS 점검을 시작할 수 있어요.' : 'AWS 점검 대상을 먼저 연결해 주세요.'}</h2>
-            <p>{canScan
+          <PageState kind="setup"
+            title={canScan ? '첫 AWS 점검을 시작할 수 있어요.' : 'AWS 점검 대상을 먼저 연결해 주세요.'}
+            description={canScan
               ? '전용 읽기 역할로 AWS 설정을 수집하고 세 규제 기준을 한 번에 평가합니다.'
-              : '연결 확인이 끝나기 전에는 AWS 호출이 발생하지 않으며, 기존 점검 결과 JSON은 별도로 가져올 수 있습니다.'}</p>
-          </div>
+              : '연결 확인이 끝나기 전에는 AWS 호출이 발생하지 않으며, 기존 점검 결과 JSON은 별도로 가져올 수 있습니다.'}
+            action={isAdmin && <button className="btn primary" disabled={!canScan}
+              title={canScan ? undefined : '연결 확인과 대상 활성화를 완료한 뒤 사용할 수 있어요.'}
+              onClick={() => setScanOpen(true)}><Icon name="plus" />첫 점검 시작</button>}>
           <div className="compliance-catalog-summary">
             {catalog.data?.frameworks.map((framework) => (
               <div key={framework.id}><strong>{framework.controls}</strong><span>{framework.shortName} 통제</span></div>
             ))}
           </div>
-          {isAdmin && <button className="btn primary" disabled={!canScan}
-            title={canScan ? undefined : '연결 확인과 대상 활성화를 완료한 뒤 사용할 수 있어요.'}
-            onClick={() => setScanOpen(true)}><Icon name="plus" />첫 점검 시작</button>}
-          </section>
+          </PageState>
         ) : (
           <>
-          <section className="compliance-summary-grid">
-            <article className="card compliance-primary-metric">
-              <p className="muted">최근 점검 결과</p>
-              <div className="compliance-primary-number">{latest?.counts.fail ?? '—'}<span>개 실패</span></div>
-              <p>{latest ? `${latest.counts.total.toLocaleString()}개 결과 중 즉시 확인할 기술 항목` : '결과를 불러오는 중이에요.'}</p>
-              {latest && <div className="compliance-run-meta"><Badge label={latest.environment === 'prod' ? '운영' : '개발'} tone="primary" /><span>{timeFormat.format(new Date(latest.finishedAt))}</span><span>AWS 기술 점검</span></div>}
-            </article>
-            <article className="card compliance-result-breakdown">
-              <div><span className="compliance-dot fail" /><p>실패</p><strong>{latest?.counts.fail ?? '—'}</strong></div>
-              <div><span className="compliance-dot review" /><p>확인 필요</p><strong>{latest?.counts.needsReview ?? '—'}</strong></div>
-              <div><span className="compliance-dot error" /><p>수집 오류</p><strong>{latest?.counts.error ?? '—'}</strong></div>
-              <div><span className="compliance-dot pass" /><p>통과</p><strong>{latest?.counts.pass ?? '—'}</strong></div>
-            </article>
+          <section className="compliance-summary-grid summary-metric-grid">
+            <MetricCard tone="critical" label="실패" value={latest?.counts.fail ?? '—'} unit="건" description="즉시 확인할 기술 항목" />
+            <MetricCard tone="warning" label="확인 필요" value={latest?.counts.needsReview ?? '—'} unit="건" description="사람의 판단이 필요한 항목" />
+            <MetricCard tone="warning" label="수집 오류" value={latest?.counts.error ?? '—'} unit="건" description="근거를 수집하지 못한 항목" />
+            <MetricCard tone="success" label="통과" value={latest?.counts.pass ?? '—'} unit="건" description={latest ? `전체 ${latest.counts.total.toLocaleString()}건 기준` : '결과를 불러오는 중'} />
           </section>
 
           <section className="compliance-framework-grid">

@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import { formatTime } from '@/report/labels'
 import { CODE_REPORT_URL, fetchCodeOverview } from './api'
 import { SEVERITIES, commitUrl, location, repoName, ruleName, severityLabel, severityTone, sourceUrl, toolLabel } from './labels'
@@ -32,14 +33,14 @@ export function CodeScanPage() {
       />
       <div className="stack">
         {overview.isPending ? (
-          <section className="card"><div className="code-card-body"><div className="skeleton" /></div></section>
+          <PageState compact kind="loading" title="코드 보안 결과를 불러오는 중이에요" description="최근 정적 분석 결과와 탐지 항목을 확인하고 있습니다." />
         ) : overview.isError ? (
-          <p className="notice error" role="alert">코드 점검 결과를 불러오지 못했어요.</p>
+          <PageState compact kind="error" title="코드 보안 결과를 불러오지 못했어요"
+            description="CI 결과 연결 상태를 확인한 뒤 다시 시도해 주세요."
+            action={<button className="btn outline" type="button" onClick={() => void overview.refetch()}>다시 시도</button>} />
         ) : overview.data.scans.length === 0 ? (
-          <section className="card">
-            <EmptyState title="아직 점검 결과가 없어요"
-              description="서비스 저장소의 코드 점검이 완료되면 여기에 표시돼요." />
-          </section>
+          <PageState kind="empty" title="아직 점검 결과가 없어요"
+            description="서비스 저장소의 코드 점검이 완료되면 여기에 표시돼요." />
         ) : (
           <>
             <ScanTable scans={overview.data.scans} />

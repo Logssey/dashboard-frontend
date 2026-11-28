@@ -7,6 +7,7 @@ import type { WorkbenchQueueItem } from '@/api/secretWorkbenchQueue'
 import { useSecretListParams } from '@/lib/useSecretListParams'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import { SecretCommonCauses } from '@/components/SecretCommonCauses'
 import { SecretRiskDistribution } from '@/components/SecretRiskDistribution'
 import { withSecretOrigin } from '@/lib/secretNavigation'
@@ -39,8 +40,9 @@ function OverviewCards({ summary, view, onSelect }: { summary: WorkbenchSummary;
     {(Object.entries(views) as [WorkView, typeof views[WorkView]][]).map(([key, config]) => {
       const metric = summary.metrics.find((item) => item.key === config.metric)
       const available = availableMetric(metric)
+      const tone = key === 'review' ? 'critical' : key === 'response' ? 'primary' : 'warning'
       return <button key={key} type="button"
-        className={`secret-summary-card ${key}${view === key ? ' selected' : ''}${available && metric!.value! > 0 ? ' has-work' : ''}`}
+        className={`card summary-metric ${tone} secret-summary-card ${key}${view === key ? ' selected' : ''}${available && metric!.value! > 0 ? ' has-work' : ''}`}
         aria-pressed={view === key} aria-controls="secret-overview-work-list" onClick={() => onSelect(key)}>
         <span className="secret-summary-title">{config.title}</span>
         <strong className="secret-summary-value">{available ? countText(metric!.value) : '—'}<small>{config.unit}</small></strong>
@@ -254,17 +256,20 @@ export function SecretOverviewPage() {
 
   return <>
     <PageHeader title="시크릿 보안" description="노출 가능성이 있는 키의 탐지 결과와 판단 근거, 조치 상태를 확인하세요." actions={<><button className="btn outline" disabled={refreshing || !valid} onClick={() => void refresh()}>{refreshing ? '갱신 중…' : '새로고침'}</button><Link className="btn outline" to={inventoryPath(filters)}>탐지 결과</Link><Link className="btn primary" to={withSecretOrigin('/secrets/history?request=scan', filters.origin)}>새 점검</Link></>} />
+    <PageScopeBar
+      label="조회 범위"
+      description={data ? data.restrictedCoverage ? '현재 사용자가 열람할 수 있는 자산' : '승인된 전체 점검 자산' : '승인된 점검 자산을 불러오는 중입니다.'}
+      meta={data ? <>판단 기준 {scanDate(data.asOf)}</> : undefined}
+    />
     {refreshMessage && !query.isError && <p className="notice error" role="alert">{refreshMessage}</p>}
     {!valid ? <p className="notice error" role="alert">현황 조회 조건을 확인해 주세요. <Link to="/secrets">조건 초기화</Link></p>
-      : invalidated ? <section className="card secret-overview-empty"><h2>조회 기준이 변경됐어요</h2><button className="btn primary" onClick={() => void refresh()}>최신 현황 조회</button></section>
-      : query.isPending ? <p className="card secret-scan-message" role="status">현황을 불러오는 중이에요.</p>
-      : query.isError ? <section className="card secret-overview-empty" role="alert"><h2>{refreshMessage ?? overviewErrorMessage(query.error)}</h2><button className="btn outline" onClick={() => void refresh()}>다시 조회</button></section>
+      : invalidated ? <PageState compact kind="empty" title="조회 기준이 변경됐어요" description="최신 기준으로 현황을 다시 불러와 주세요."
+        action={<button className="btn primary" onClick={() => void refresh()}>최신 현황 조회</button>} />
+      : query.isPending ? <PageState compact kind="loading" title="시크릿 보안 현황을 불러오는 중이에요" description="승인된 자산과 확인할 업무를 집계하고 있습니다." />
+      : query.isError ? <PageState compact kind="error" title={refreshMessage ?? overviewErrorMessage(query.error)}
+        description="연결과 조회 조건을 확인한 뒤 다시 시도해 주세요."
+        action={<button className="btn outline" onClick={() => void refresh()}>다시 조회</button>} />
       : hasData && data ? <>
-        <PageScopeBar
-          label="조회 범위"
-          description={data.restrictedCoverage ? '현재 사용자가 열람할 수 있는 자산' : '승인된 전체 점검 자산'}
-          meta={<>판단 기준 {scanDate(data.asOf)}</>}
-        />
         <OverviewCards summary={data} view={view} onSelect={(next) => setParams(overviewSearch(filters, next))} />
 
         <div className="secret-overview-layout">

@@ -7,7 +7,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
         <h1>{title}</h1>
         <p className="subtitle">{description}</p>
       </div>
-      {actions && <div className="row">{actions}</div>}
+      {actions && <div className="row page-actions" aria-label="페이지 작업">{actions}</div>}
     </section>
   )
 }

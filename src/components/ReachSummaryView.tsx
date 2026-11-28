@@ -13,6 +13,7 @@ import {
   reachStatusOrder,
 } from '@/lib/reachLabels'
 import { ReachReviewBadge, ReachStatusBadge } from './ReachBadges'
+import { MetricCard } from './MetricCard'
 import { VULNERABILITY_SCANS_PATH, VULNERABILITY_WORKLOADS_PATH } from '@/lib/reachRoutes'
 
 /** 요약에서 목록으로 넘어갈 때 거는 필터 */
@@ -37,16 +38,9 @@ function KpiCard({ label, value, description, alert = false, onClick }: {
   alert?: boolean
   onClick: () => void
 }) {
-  return (
-    <button type="button" className={`card reach-kpi ${alert ? 'alert' : ''}`.trim()} onClick={onClick}>
-      <span className="muted">{label}</span>
-      <span className="metric-number">
-        {value}
-        <span className="unit">건</span>
-      </span>
-      <span className="caption">{description}</span>
-    </button>
-  )
+  return <MetricCard className={`reach-kpi ${alert ? 'alert' : ''}`.trim()}
+    tone={alert ? 'critical' : label === '판단 정보 부족' ? 'warning' : 'neutral'}
+    label={label} value={value} unit="건" description={description} onClick={onClick} />
 }
 
 /** SCR-01 요약. 숫자는 백엔드 요약(API-08)을 그대로 쓰고 0도 그대로 쓴다. "안전" 같은 문구를 쓰지 않는다 */
@@ -73,7 +67,7 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
 
   return (
     <div className="stack">
-      <div className="reach-kpi-grid">
+      <div className="reach-kpi-grid summary-metric-grid">
         <KpiCard
           label="판정 완료"
           value={judged}

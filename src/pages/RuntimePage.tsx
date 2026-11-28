@@ -101,8 +101,7 @@ export function RuntimePage() {
       <PageScopeBar
         label="탐지 전용"
         description="탐지 결과는 자동 차단하지 않고 조사와 판단을 위한 근거로 제공합니다."
-        meta={collectionState && <Badge label={runtimeCollectionLabel[collectionState]} tone={collectionState === 'HEALTHY' ? 'success' : 'high'} />}
-        controls={<span className="caption">클러스터 {filter.clusterId}</span>}
+        meta={<>{collectionState && <Badge label={runtimeCollectionLabel[collectionState]} tone={collectionState === 'HEALTHY' ? 'success' : 'high'} />}<span>클러스터 {filter.clusterId}</span></>}
       />
 
       {collectionState === 'NOT_INSTALLED' && (
@@ -112,7 +111,7 @@ export function RuntimePage() {
       )}
 
       <div className="stack">
-        <section className="runtime-metric-grid">
+        <section className="runtime-metric-grid summary-metric-grid">
           <MetricCard tone="critical" label="확인 필요" value={summary?.unreviewedFindingCount ?? '—'} unit="건" description="담당자 판단이 필요한 탐지 결과" />
           <MetricCard tone="primary" label="영향 워크로드" value={summary?.affectedWorkloadCount ?? '—'} unit="개" description="최근 24시간 기준" />
           <MetricCard label="런타임 이벤트" value={summary?.runtimeEventCount ?? '—'} unit="건" description="최근 24시간 정규화 이벤트" />

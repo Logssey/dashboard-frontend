@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/Badge'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
+import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { fetchIacPaths, fetchIacPullRequests, fetchIacSummary, triggerIacJob } from './api'
@@ -61,13 +62,20 @@ export function IacPage() {
 
   return (
     <>
-      <PageHeader title={view === 'overview' ? 'IaC 보안' : iacPages.find((page) => page.path === location.pathname)?.title ?? 'IaC 보안'} description="인프라 코드 변경이 만드는 공격 경로와 상태 파일의 접근 권한을 확인하세요." />
+      <PageHeader
+        title={view === 'overview' ? 'IaC 보안' : iacPages.find((page) => page.path === location.pathname)?.title ?? 'IaC 보안'}
+        description="인프라 코드 변경이 만드는 공격 경로와 상태 파일의 접근 권한을 확인하세요."
+        actions={<>
+          <a className="btn outline" href={IAC_POLICY_URL} target="_blank" rel="noopener noreferrer">점검 기준</a>
+          <Link className="btn outline" to="/reports?new=1&part=IAC">보고서 만들기</Link>
+          <button className="btn primary" onClick={() => checkNow.mutate()} disabled={checkNow.isPending}>{checkNow.isPending ? '등록 중…' : '지금 점검'}</button>
+        </>}
+      />
 
       <PageScopeBar
         label="자동 점검"
         description="매일 03:00 수집 · PR마다 변경 경로 점검"
         meta={<>최근 전체 점검 {formatDateTime(summary.data?.lastFullCheckAt ?? null)} · 판단 기준 {formatDateTime(summary.data?.graphAsOf ?? null)}</>}
-        controls={<><a className="btn outline small" href={IAC_POLICY_URL} target="_blank" rel="noopener noreferrer">점검 기준</a><Link className="btn outline small" to="/reports?new=1&part=IAC">보고서 만들기</Link><button className="btn primary small" onClick={() => checkNow.mutate()} disabled={checkNow.isPending}>{checkNow.isPending ? '등록 중…' : '지금 점검'}</button></>}
       />
       {checkNow.isSuccess && (
         <p className="notice page-notice" role="status">점검을 등록했어요. 점검 이력에서 진행 상태를 확인하세요.</p>
@@ -83,27 +91,16 @@ export function IacPage() {
       <div className="stack">
         {/* B 지표 4개 */}
         {view === 'overview' && <section aria-label="IaC 지표">
-          <div className="iac-metrics">
-            <Link className="card iac-metric" to="/iac/paths">
-              <span className="caption">1등급까지 열린 경로</span>
-              <strong>{summary.isPending ? '—' : metricValue(summary.data?.metrics.tier1OpenPaths)}<small>개</small></strong>
-              <span className="caption">전체 열린 경로 {metricValue(summary.data?.metrics.openPaths)}개</span>
-            </Link>
-            <Link className="card iac-metric" to="/iac/changes">
-              <span className="caption">코드 밖 설정 변경</span>
-              <strong>{metricValue(summary.data?.metrics.drifts)}<small>건</small></strong>
-              <span className="caption">코드 밖에서 바뀐 리소스 (노이즈 제외)</span>
-            </Link>
-            <Link className="card iac-metric" to="/iac/changes">
-              <span className="caption">상태 파일에 포함된 시크릿</span>
-              <strong>{metricValue(summary.data?.metrics.stateSecrets)}<small>건</small></strong>
-              <span className="caption">tfstate 에 평문으로 남은 값</span>
-            </Link>
-            <Link className="card iac-metric" to="/iac/checks">
-              <span className="caption">Plan 전 점검 위반 (main 기준)</span>
-              <strong>{metricValue(summary.data?.metrics.gateViolations)}<small>건</small></strong>
-              <span className="caption">Plan 전 점검에서 확인된 규칙</span>
-            </Link>
+          <div className="iac-metrics summary-metric-grid">
+            <MetricCard className="iac-metric" tone="critical" to="/iac/paths" label="1등급까지 열린 경로"
+              value={summary.isPending ? '—' : metricValue(summary.data?.metrics.tier1OpenPaths)} unit="개"
+              description={`전체 열린 경로 ${metricValue(summary.data?.metrics.openPaths)}개`} />
+            <MetricCard className="iac-metric" tone="warning" to="/iac/changes" label="코드 밖 설정 변경"
+              value={metricValue(summary.data?.metrics.drifts)} unit="건" description="코드 밖에서 바뀐 리소스 (노이즈 제외)" />
+            <MetricCard className="iac-metric" tone="critical" to="/iac/changes" label="상태 파일에 포함된 시크릿"
+              value={metricValue(summary.data?.metrics.stateSecrets)} unit="건" description="tfstate에 평문으로 남은 값" />
+            <MetricCard className="iac-metric" tone="primary" to="/iac/checks" label="Plan 전 점검 위반"
+              value={metricValue(summary.data?.metrics.gateViolations)} unit="건" description="main 기준으로 확인된 규칙" />
           </div>
           {summary.data && (
             <div className="iac-severity-row" aria-label="열린 발견 건 위험도별 건수">

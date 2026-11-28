@@ -5,7 +5,9 @@ import { Navigate, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchReachFindings, fetchReachSummary, type ReachBasis, type ReachFindingFilter, type ReachSummary } from '@/api/reach'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { PageFilterBar } from '@/components/PageFilterBar'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 
 import { ReachFindingTable } from '@/components/ReachFindingTable'
 import { ReachRescanButton } from '@/components/ReachRescanButton'
@@ -223,23 +225,22 @@ export function VulnerabilitySummaryPage() {
       <PageHeader
         title="이미지 보안"
         description="발견한 취약점의 호출 가능 여부와 실행 기록을 확인하세요."
-        actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">리포트 만들기</Link>}
+        actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">보고서 만들기</Link>}
       />
       <SampleNotice parts={[summary.data?.sample ? '현황' : null]} />
       <PageScopeBar
         label="판단 기준"
         description={summaryData ? <ScopeLine summary={summaryData} /> : '점검 결과의 집계 기준을 불러오는 중입니다.'}
-        controls={<BasisToggle basis={basis} onChange={setBasis} />}
       />
+      <PageFilterBar title="집계 기준" description="어떤 이미지 점검을 기준으로 현황을 계산할지 선택합니다.">
+        <BasisToggle basis={basis} onChange={setBasis} />
+      </PageFilterBar>
       <BasisNotice summary={summaryData} onOpenWorkloads={() => navigate(VULNERABILITY_WORKLOADS_PATH)} />
-      {summary.isPending && <Loading />}
+      {summary.isPending && <PageState compact kind="loading" title="이미지 보안 현황을 불러오는 중이에요" description="최신 점검 결과와 실행 중인 이미지를 확인하고 있습니다." />}
       {summary.isError && (
-        <p className="notice error" role="alert">
-          요약을 불러오지 못했어요.{' '}
-          <button type="button" className="btn outline small" onClick={() => void summary.refetch()}>
-            다시 시도
-          </button>
-        </p>
+        <PageState compact kind="error" title="이미지 보안 현황을 불러오지 못했어요"
+          description="연결 상태를 확인한 뒤 다시 시도해 주세요."
+          action={<button type="button" className="btn outline" onClick={() => void summary.refetch()}>다시 시도</button>} />
       )}
       {summaryData && (
         <ReachSummaryView
@@ -317,8 +318,10 @@ export function VulnerabilityFindingsPage() {
       <PageScopeBar
         label={filter.scanId ? `점검 #${filter.scanId}` : '판단 기준'}
         description={summaryData ? <ScopeLine summary={summaryData} /> : '점검 결과의 집계 기준을 불러오는 중입니다.'}
-        controls={!filter.scanId && <BasisToggle basis={basis} onChange={(next) => update({ basis: next === 'LATEST' ? 'latest' : null })} />}
       />
+      {!filter.scanId && <PageFilterBar title="집계 기준" description="탐지 결과에 적용할 이미지 기준을 선택합니다.">
+        <BasisToggle basis={basis} onChange={(next) => update({ basis: next === 'LATEST' ? 'latest' : null })} />
+      </PageFilterBar>}
       {!filter.scanId && <BasisNotice summary={summaryData} onOpenWorkloads={() => navigate(VULNERABILITY_WORKLOADS_PATH)} />}
       {filter.scanId && (
         <p className="notice reach-scan-scope" role="status">
