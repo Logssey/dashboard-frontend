@@ -93,7 +93,7 @@ export function SecretLifecycleEvidence(props: Props) {
         <button className="btn primary" disabled={!ready || disabled || submit.isPending} onClick={() => submit.mutate()}>{submit.isPending ? '연결 중…' : '근거 연결'}</button>
         {submit.isError && <p className="notice error" role="alert">{safeMutationMessage(submit.error)}</p>}
       </div></details>}
-      <details className="secret-response-disclosure"><summary>확인 범위</summary><p className="caption">같은 키의 위치들이 이 근거를 함께 참조해요. 위치별 조치 후 재검사는 각각 확인해요.</p>{evidence.data.providerVerificationStatus === 'NOT_SUPPORTED_BY_CURRENT_VALIDATORS' && <p className="caption">현재 공급자의 폐기 상태 자동 확인은 지원하지 않아요.</p>}</details>
+      <details className="secret-response-disclosure"><summary>확인 범위</summary><p className="caption">같은 키의 위치들이 이 근거를 함께 참조해요. 위치별 조치 후 재점검은 각각 확인해요.</p>{evidence.data.providerVerificationStatus === 'NOT_SUPPORTED_BY_CURRENT_VALIDATORS' && <p className="caption">현재 공급자의 폐기 상태 자동 확인은 지원하지 않아요.</p>}</details>
     </>}
   </section>
 }

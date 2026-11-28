@@ -1,4 +1,4 @@
-// Reach 검사 화면 CI 검사 탭(SCR-05-10) 테스트
+// Reach 점검 화면 CI 점검 탭(SCR-05-10) 테스트
 import assert from 'node:assert/strict'
 import { writeFile, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -81,19 +81,19 @@ test('check id input takes positive integers only', () => {
 
 test('a finished check shows the gate, new findings and links', () => {
   const html = render(reach.CiCheckResult, { check: check() })
-  assert.match(html, /검사 #1/)
+  assert.match(html, /점검 #1/)
   assert.match(html, /class="badge reach-pill reach-gate pass">통과/)
   assert.match(html, /리포트 전용/)
   assert.match(html, /title="bb4639b7e45c21d5ced03a5f541b1982093e0865">bb4639b</)
   assert.match(html, /#123<span class="caption"> develop → main/)
-  assert.match(html, /href="\/vulnerabilities\/scans\?scan=2"[^>]*>검사 #2/)
+  assert.match(html, /href="\/vulnerabilities\/scans\?scan=2"[^>]*>점검 #2/)
   assert.match(html, /없음 · 모든 취약점을 새 것으로 봐요/)
-  assert.match(html, /새 Finding 23건/)
+  assert.match(html, /새 탐지 결과 23건/)
   assert.match(html, /취약 조건 미충족<\/span><strong>14<\/strong>/)
   assert.match(html, /호출 가능<\/span><strong>0<\/strong>/)
   assert.match(html, /분석 대상 아님 · CRITICAL·HIGH<\/strong> 7건/)
   assert.match(html, /CI 종료 코드 0 · 리포트 전용이라 이유가 있어도 PR을 막지 않아요/)
-  assert.match(html, /href="\/vulnerabilities\/findings\?scan=2"[^>]*>이 검사의 Finding 보기/)
+  assert.match(html, /href="\/vulnerabilities\/findings\?scan=2"[^>]*>이 점검의 탐지 결과 보기/)
 })
 
 test('a failing gate check links the baseline and has no report-only note', () => {
@@ -106,7 +106,7 @@ test('a failing gate check links the baseline and has no report-only note', () =
   })
   assert.match(html, /reach-gate fail">실패/)
   assert.match(html, /게이트/)
-  assert.match(html, /href="\/vulnerabilities\/scans\?scan=1"[^>]*>검사 #1/)
+  assert.match(html, /href="\/vulnerabilities\/scans\?scan=1"[^>]*>점검 #1/)
   assert.match(html, /걸린 조건이 없어요/)
   assert.match(html, /CI 종료 코드 1<\/p>/)
   assert.match(html, /판단 정보 부족<\/span><strong>0<\/strong>/)   // 응답에 없는 상태는 0
@@ -118,7 +118,7 @@ test('without a gate the check says why', () => {
   assert.doesNotMatch(running, /새 Finding/)
   assert.doesNotMatch(running, /끝난 시각/)
   const failed = render(reach.CiCheckResult, { check: check({ scanStatus: 'FAILED', gate: null }) })
-  assert.match(failed, /검사가 실패해 게이트 결과가 없어요/)
+  assert.match(failed, /점검이 실패해 게이트 결과가 없어요/)
   const manual = render(reach.CiCheckResult, { check: check({ mode: 'MANUAL', headCommit: null, pullRequest: null }) })
   assert.doesNotMatch(manual, /<dt>PR<\/dt>/)
   assert.doesNotMatch(manual, /<dt>커밋<\/dt>/)
@@ -127,10 +127,10 @@ test('without a gate the check says why', () => {
 test('the CI tab shows the notice, lookup and plan with each status', () => {
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: client() },
     createElement(MemoryRouter, null, createElement(reach.CiChecksTab, { checkId: null, onCheck: () => {}, onShowPrScans: () => {} }))))
-  assert.match(html, /CI가 PR마다 검사를 등록하고 결과를 올려요/)
+  assert.match(html, /CI가 PR마다 점검을 등록하고 결과를 올려요/)
   assert.doesNotMatch(html, /연결되지 않았어요/)
-  assert.match(html, /검사 이력의 PR 실행 계기/)
-  assert.match(html, /<label[^>]*for="reach-ci-check-id"[^>]*>검사 ID/)
+  assert.match(html, /점검 이력의 PR 실행 계기/)
+  assert.match(html, /<label[^>]*for="reach-ci-check-id"[^>]*>점검 ID/)
   assert.doesNotMatch(html, /지우기/)
   assert.equal(reach.CI_PLAN.length, 4)
   for (const label of ['PR', '이미지 빌드', '일정', '수동']) assert.match(html, new RegExp(`<strong>${label}</strong>`))
@@ -152,8 +152,8 @@ test('the check list shows one row per check and marks the selected one', () => 
   assert.match(html, /이미지 빌드/)
   assert.match(html, /#58<span class="caption reach-nowrap"> ci\/reach-scan → develop/)
   assert.match(html, /title="bb4639b7e45c21d5ced03a5f541b1982093e0865">bb4639b</)
-  assert.match(html, /reach-gate pass">통과/)                                         // 끝난 검사는 게이트
-  assert.match(html, /대기/)                                                            // 진행 중은 검사 상태
+  assert.match(html, /reach-gate pass">통과/)                                         // 끝난 점검은 게이트
+  assert.match(html, /대기/)                                                            // 진행 중은 점검 상태
   assert.match(html, /class="reach-row selected" aria-selected="true"/)
   assert.match(html, /2026\. 11\. 15\. 18:07/)                                          // 등록 시각(KST)
 })
@@ -166,29 +166,29 @@ test('the CI tab lists checks from the list API above the plan', () => {
     pageParams: [null],
   })
   const html = renderPage(queryClient, '/vulnerabilities/scans?tab=ci')
-  assert.match(html, /검사 목록/)
+  assert.match(html, /점검 목록/)
   assert.match(html, /5건 중 2건 표시/)
   assert.match(html, /더 보기/)
   assert.match(html, /모든 실행/)
-  assert.ok(html.indexOf('검사 목록') < html.indexOf('실행 경로'))
+  assert.ok(html.indexOf('점검 목록') < html.indexOf('실행 경로'))
 })
 
 test('scans page keeps the tab and check id in the address', () => {
   const queryClient = client()
   queryClient.setQueryData(['reach-ci-check', 1], check())
   const ci = renderPage(queryClient, '/vulnerabilities/scans?tab=ci&check=1')
-  assert.match(ci, /aria-selected="true" class="tab reach-tab active">CI 검사/)
-  assert.match(ci, /검사 #1/)
+  assert.match(ci, /aria-selected="true" class="tab reach-tab active">CI 점검/)
+  assert.match(ci, /점검 #1/)
   assert.match(ci, /value="1"/)
   assert.match(ci, /지우기/)
-  assert.doesNotMatch(ci, /모든 실행 계기/)                 // 검사 이력 필터는 CI 탭에 없다
+  assert.doesNotMatch(ci, /모든 실행 계기/)                 // 점검 이력 필터는 CI 탭에 없다
 
   const history = renderPage(client(), '/vulnerabilities/scans')
-  assert.match(history, /aria-selected="true" class="tab reach-tab active">검사 이력/)
+  assert.match(history, /aria-selected="true" class="tab reach-tab active">점검 이력/)
   assert.match(history, /필터 초기화/)
   assert.doesNotMatch(history, /실행 경로/)
 
   const badId = renderPage(client(), '/vulnerabilities/scans?tab=ci&check=abc')
   assert.match(badId, /실행 경로/)
-  assert.doesNotMatch(badId, /검사 #/)
+  assert.doesNotMatch(badId, /점검 #/)
 })

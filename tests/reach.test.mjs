@@ -127,8 +127,8 @@ test('summary view shows fractions and reasons and never calls results safe', ()
     },
     onOpen: () => {},
   }))
-  assert.match(withBasis, /검사 #9.*운영에서 실행 중/s)
-  assert.match(withBasis, /검사 #4.*최신 커밋/s)
+  assert.match(withBasis, /점검 #9.*운영에서 실행 중/s)
+  assert.match(withBasis, /점검 #4.*최신 커밋/s)
   const summary = reach.sampleReachSummary()
   assert.match(html, new RegExp(`실행 중</span><strong>${summary.byDeployment.RUNNING}건`))
 })
@@ -190,7 +190,7 @@ test('summary and finding list are separate pages without in-page tabs', () => {
   assert.doesNotMatch(summaryHtml, /class="tabs"/)
 
   const findingsHtml = renderAt(client, reach.VulnerabilityFindingsPage, '/vulnerabilities/findings')
-  assert.match(findingsHtml, /<strong>상태별 개수, 취약점 목록<\/strong>/)
+  assert.match(findingsHtml, /<strong>상태별 개수, 탐지 결과<\/strong>/)
   assert.match(findingsHtml, /23건 중 23건 표시/)
   assert.match(findingsHtml, /CVE-2026-85091/)
   assert.doesNotMatch(findingsHtml, /더 보기/)
@@ -201,7 +201,7 @@ test('notice names only the parts that are still sample data', () => {
   // 요약 API는 붙었고 목록 API는 아직 없는 상황
   const client = seededClient({ summarySample: false, listSample: true })
   assert.doesNotMatch(renderAt(client, reach.VulnerabilitySummaryPage, '/vulnerabilities'), /실제 판정 결과가 아니에요/)
-  assert.match(renderAt(client, reach.VulnerabilityFindingsPage, '/vulnerabilities/findings'), /<strong>취약점 목록<\/strong>/)
+  assert.match(renderAt(client, reach.VulnerabilityFindingsPage, '/vulnerabilities/findings'), /<strong>탐지 결과<\/strong>/)
 })
 
 test('image submenu remains accessible inside the collapsible security group', () => {
@@ -214,7 +214,7 @@ test('image submenu remains accessible inside the collapsible security group', (
   assert.match(sidebar, /href="\/vulnerabilities\/findings"/)
   assert.match(sidebar, /aria-label="이미지 보안 세부 메뉴"/)
   assert.match(sidebar, /class="nav-link sub active" aria-current="page" href="\/vulnerabilities\/findings"/)
-  assert.match(inside, /<span>취약점 목록<\/span>/) // 상단 바 제목
+  assert.match(inside, /<span>탐지 결과<\/span>/) // 상단 바 제목
 
   const outside = renderAt(client, reach.AppLayout, '/overview')
   assert.match(outside, /id="security-menu-group" class="nav-expansion" inert="" aria-hidden="true"/)

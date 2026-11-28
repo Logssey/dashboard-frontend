@@ -131,7 +131,7 @@ export function compareCve(a: string, b: string): number {
 
 /**
  * 목록 정렬의 배포 순서: 실행 중 → 확인 못 함 → 실행 안 함 (API-04 기본 정렬).
- * 확인 못 함(저장소 검사, 클러스터 조회 없음)은 돌고 있을 수 있어 실행 안 함보다 앞이다. 필터 순서(reachDeploymentOrder)와 다르다
+ * 확인 못 함(저장소 점검, 클러스터 조회 없음)은 돌고 있을 수 있어 실행 안 함보다 앞이다. 필터 순서(reachDeploymentOrder)와 다르다
  */
 export const reachDeploymentSortOrder: ReachDeployment[] = ['RUNNING', 'UNKNOWN', 'NOT_RUNNING']
 
@@ -180,7 +180,7 @@ function ratio(numerator: number, denominator: number): number | undefined {
 }
 
 /**
- * 취약점 목록으로 API-08 요약 모양을 만든다. 백엔드가 없을 때 예시 데이터에만 쓴다.
+ * 탐지 결과으로 API-08 요약 모양을 만든다. 백엔드가 없을 때 예시 데이터에만 쓴다.
  * 실제 화면은 백엔드가 계산한 요약을 그대로 보여준다 (집계는 백엔드에서만)
  */
 export function summarizeFindings(items: ReachFindingListItem[], scope: ReachSummary['scope'], generatedAt: string): ReachSummary {
@@ -257,7 +257,7 @@ export function shortRevision(revision: string | undefined | null): string | nul
   return /^[0-9a-f]{40}$/.test(revision) ? revision.slice(0, 7) : revision
 }
 
-/** 불일치 → 검사 없음 → 일치, 같은 묶음 안에서는 네임스페이스·이름·컨테이너·digest 순 (SCR-04-06) */
+/** 불일치 → 점검 없음 → 일치, 같은 묶음 안에서는 네임스페이스·이름·컨테이너·digest 순 (SCR-04-06) */
 export function compareWorkloads(a: ReachWorkload, b: ReachWorkload): number {
   return (
     reachScanMatchOrder.indexOf(a.scanMatch.status) - reachScanMatchOrder.indexOf(b.scanMatch.status) ||
@@ -280,9 +280,9 @@ export function summarizeWorkloads(items: ReachWorkload[]) {
   }
 }
 
-// ---- 검사 (SCR-05) ----
+// ---- 점검 (SCR-05) ----
 
-/** 진행 중인 검사가 있으면 목록을 10초마다 다시 받는다 (SCR-05-04) */
+/** 진행 중인 점검이 있으면 목록을 10초마다 다시 받는다 (SCR-05-04) */
 export function hasActiveScan(scans: ReachScan[]): boolean {
   return scans.some((scan) => scan.scanStatus === 'QUEUED' || scan.scanStatus === 'RUNNING')
 }
@@ -335,7 +335,7 @@ export const emptyNewScanForm: NewScanForm = {
 }
 
 /**
- * 새 검사 입력 검사 (SCR-05-09, API-01). 서버와 같은 규칙만 미리 본다.
+ * 새 점검 입력 점검 (SCR-05-09, API-01). 서버와 같은 규칙만 미리 본다.
  * 오류가 있으면 칸 이름 → 안내 글, 없으면 API-01 본문
  */
 export function newScanRequest(form: NewScanForm): { errors: Partial<Record<keyof NewScanForm, string>>; input?: ReachScanInput } {
@@ -371,7 +371,7 @@ export function newScanRequest(form: NewScanForm): { errors: Partial<Record<keyo
 /** 대화상자에서 대상을 고르면 채워지는 칸. 단계(l1·l2)는 고른 뒤에도 그대로 둔다 */
 export type ScanPickFill = Pick<NewScanForm, 'type' | 'app' | 'repository' | 'digest' | 'repoName' | 'commit' | 'path'>
 
-/** 새 검사 대화상자에서 고를 수 있는 대상 한 줄 (SCR-05-09) */
+/** 새 점검 대화상자에서 고를 수 있는 대상 한 줄 (SCR-05-09) */
 export type ScanPick = {
   key: string
   /** 워크로드 이름 또는 대상 표시 이름 */
@@ -391,10 +391,10 @@ function imageFill(app: string | null | undefined, repository: string, digest: s
 }
 
 /**
- * 새 검사 대화상자의 고르기 목록 (SCR-05-09).
- * running: 실행 중인 이미지(API-07). 같은 이미지(저장소·digest)는 한 줄, 검사 없는 것이 먼저.
- * recent: 최근 검사한 대상(API-02 첫 쪽). PR 검사는 뺀다(머지 전 코드를 기준 집계에 넣지 않으려고, SR-09).
- *   대상마다 가장 새 검사 한 줄이고, running에 있는 이미지는 다시 넣지 않는다
+ * 새 점검 대화상자의 고르기 목록 (SCR-05-09).
+ * running: 실행 중인 이미지(API-07). 같은 이미지(저장소·digest)는 한 줄, 점검 없는 것이 먼저.
+ * recent: 최근 점검한 대상(API-02 첫 쪽). PR 점검은 뺀다(머지 전 코드를 기준 집계에 넣지 않으려고, SR-09).
+ *   대상마다 가장 새 점검 한 줄이고, running에 있는 이미지는 다시 넣지 않는다
  */
 export function scanPicks(workloads: ReachWorkload[], scans: ReachScan[]): { running: ScanPick[]; recent: ScanPick[] } {
   const running: ScanPick[] = []
@@ -408,7 +408,7 @@ export function scanPicks(workloads: ReachWorkload[], scans: ReachScan[]): { run
       title: item.name,
       ref: `${item.image.repository} @ ${item.image.digest.replace('sha256:', '').slice(0, 8)}`,
       full: item.image.digest,
-      note: item.scanMatch.status === 'MATCH' ? `검사 #${item.scanMatch.scanId ?? '?'} 있음` : '이 이미지는 아직 검사 없음',
+      note: item.scanMatch.status === 'MATCH' ? `점검 #${item.scanMatch.scanId ?? '?'} 있음` : '이 이미지는 아직 점검 없음',
       fill: imageFill(item.app, item.image.repository, item.image.digest),
     })
   }
@@ -434,7 +434,7 @@ export function scanPicks(workloads: ReachWorkload[], scans: ReachScan[]): { run
       title: target.displayName,
       ref: scanTargetRef(scan),
       full: target.image?.digest ?? target.repo?.commit ?? '',
-      note: `검사 #${scan.id} · ${formatKst(scan.startedAt ?? scan.createdAt).replace(' KST', '')}`,
+      note: `점검 #${scan.id} · ${formatKst(scan.startedAt ?? scan.createdAt).replace(' KST', '')}`,
       fill,
     })
   }
@@ -451,17 +451,17 @@ export function isScanPicked(form: NewScanForm, pick: ScanPick): boolean {
 }
 
 /**
- * [다시 대조]를 보일 검사 (SCR-05-08). 성공한 검사만 다시 대조할 수 있다(API-01 rescanOf).
- * PR 검사는 뺀다: 다시 대조하면 수동 검사가 되어 머지 전 코드가 기준 집계에 들어간다(SR-09)
+ * [다시 대조]를 보일 점검 (SCR-05-08). 성공한 점검만 다시 대조할 수 있다(API-01 rescanOf).
+ * PR 점검은 뺀다: 다시 대조하면 수동 점검이 되어 머지 전 코드가 기준 집계에 들어간다(SR-09)
  */
 export function canRescan(scan: Pick<ReachScan, 'scanStatus' | 'trigger'>): boolean {
   return scan.scanStatus === 'SUCCEEDED' && scan.trigger !== 'PR'
 }
 
-/** API-01(rescanOf) 오류를 사람이 읽을 글로. 422는 대상이 아니라 원래 검사 문제다 */
+/** API-01(rescanOf) 오류를 사람이 읽을 글로. 422는 대상이 아니라 원래 점검 문제다 */
 export function rescanErrorText(status: number, code: string | null, message: string): string {
   if (status === 422 && !message.startsWith('RUNNER_NOT_INSTALLED')) {
-    return '이 검사는 다시 대조할 수 없어요. 성공으로 끝난 검사만 다시 대조해요.'
+    return '이 점검은 다시 대조할 수 없어요. 성공으로 끝난 점검만 다시 대조해요.'
   }
   return scanRequestErrorText(status, code, message)
 }
@@ -474,12 +474,12 @@ export function newIdempotencyKey(): string {
 /** API-01 오류를 사람이 읽을 글로 (API 명세 2-6) */
 export function scanRequestErrorText(status: number, code: string | null, message: string): string {
   if (status === 400) return `입력 값을 확인하세요. (${message})`
-  if (status === 403) return '검사를 요청할 권한이 없어요.'
+  if (status === 403) return '점검을 요청할 권한이 없어요.'
   if (status === 409) return '같은 요청이 처리 중이거나, 같은 요청 키로 다른 내용을 보냈어요. 잠시 뒤 다시 시도하세요.'
   if (status === 422 && message.startsWith('RUNNER_NOT_INSTALLED')) {
     return '이 앱의 저장소에는 Reach 실행기가 아직 없어요(GitHub App 설치와 Reach 워크플로가 필요해요).'
   }
   if (status === 422) return '어느 서비스(앱)의 대상인지 정하지 못했어요. 앱을 직접 골라 주세요.'
-  if (status === 503) return '검사 실행기(GitHub 워크플로)를 지금 부를 수 없어요. 잠시 뒤 다시 시도하세요.'
+  if (status === 503) return '점검 실행기(GitHub 워크플로)를 지금 부를 수 없어요. 잠시 뒤 다시 시도하세요.'
   return code ? `${message} (${code})` : message
 }

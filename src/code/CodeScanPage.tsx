@@ -4,34 +4,41 @@ import { Badge } from '@/components/Badge'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
+import { PageScopeBar } from '@/components/PageScopeBar'
 import { formatTime } from '@/report/labels'
 import { CODE_REPORT_URL, fetchCodeOverview } from './api'
 import { SEVERITIES, commitUrl, location, repoName, ruleName, severityLabel, severityTone, sourceUrl, toolLabel } from './labels'
 import type { CodeFinding, CodeScan, CodeSeverity } from './types'
 import './code.css'
 
-/** 코드 취약점(SAST). 서비스 레포 CI 가 올린 마지막 검사 결과를 보여 주기만 한다 (조치·상태 관리 없음) */
+/** 코드 취약점(SAST). 서비스 레포 CI 가 올린 마지막 점검 결과를 보여 주기만 한다 (조치·상태 관리 없음) */
 export function CodeScanPage() {
   const overview = useQuery({ queryKey: ['code', 'findings'], queryFn: fetchCodeOverview })
+  const latestScan = overview.data?.scans.reduce<CodeScan | null>((latest, scan) => !latest || scan.scannedAt > latest.scannedAt ? scan : latest, null)
 
   return (
     <>
       <PageHeader
-        title="코드 취약점"
-        description="서비스 코드를 정적 분석(Semgrep · SpotBugs·FindSecBugs)으로 검사한 결과예요. develop에 반영될 때마다 다시 검사해요."
+        title="코드 보안"
+        description="서비스 코드를 정적 분석해 취약한 코드와 판단 근거를 확인하세요."
         actions={overview.data && overview.data.scans.length > 0 && (
-          <a className="btn soft" href={CODE_REPORT_URL} target="_blank" rel="noreferrer"><Icon name="download" />리포트 (HTML)</a>
+          <a className="btn outline" href={CODE_REPORT_URL} target="_blank" rel="noreferrer"><Icon name="download" />보고서 보기</a>
         )}
+      />
+      <PageScopeBar
+        label="자동 점검"
+        description="develop 반영 시 Semgrep · SpotBugs · FindSecBugs로 정적 분석"
+        meta={latestScan ? <>최근 점검 {formatTime(latestScan.scannedAt)}</> : '점검 이력 없음'}
       />
       <div className="stack">
         {overview.isPending ? (
           <section className="card"><div className="code-card-body"><div className="skeleton" /></div></section>
         ) : overview.isError ? (
-          <p className="notice error" role="alert">코드 검사 결과를 불러오지 못했어요.</p>
+          <p className="notice error" role="alert">코드 점검 결과를 불러오지 못했어요.</p>
         ) : overview.data.scans.length === 0 ? (
           <section className="card">
-            <EmptyState title="아직 올라온 검사 결과가 없어요"
-              description="서비스 레포의 code-scan 워크플로가 develop에서 돌면 여기에 나타나요." />
+            <EmptyState title="아직 점검 결과가 없어요"
+              description="서비스 저장소의 코드 점검이 완료되면 여기에 표시돼요." />
           </section>
         ) : (
           <>
@@ -48,17 +55,17 @@ function ScanTable({ scans }: { scans: CodeScan[] }) {
   return (
     <section className="card list-card" aria-labelledby="code-scan-title">
       <div className="card-head">
-        <h2 id="code-scan-title">레포별 마지막 검사</h2>
-        <span className="caption">레포 · 도구마다 마지막 검사만 남겨요</span>
+        <h2 id="code-scan-title">저장소별 최근 점검</h2>
+        <span className="caption">저장소와 도구별 최근 결과</span>
       </div>
-      <div className="table-scroll" tabIndex={0} role="region" aria-label="레포별 마지막 검사 표. 좁은 화면에서는 가로로 스크롤하세요.">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="저장소별 최근 점검 표. 좁은 화면에서는 가로로 스크롤하세요.">
         <table>
           <thead>
             <tr>
-              <th scope="col">레포</th>
+              <th scope="col">저장소</th>
               <th scope="col">도구</th>
               <th scope="col">커밋</th>
-              <th scope="col">검사 시각</th>
+              <th scope="col">점검 시각</th>
               {SEVERITIES.map((s) => <th key={s} scope="col" className="code-num">{severityLabel[s]}</th>)}
             </tr>
           </thead>
@@ -82,7 +89,7 @@ function ScanTable({ scans }: { scans: CodeScan[] }) {
         </table>
       </div>
       {scans.some((scan) => scan.total > scan.high + scan.medium + scan.low) && (
-        <p className="caption code-card-body">발견이 1,000건을 넘는 검사는 앞의 1,000건만 보여요.</p>
+        <p className="caption code-card-body">탐지 결과가 1,000건을 넘으면 앞의 1,000건만 표시합니다.</p>
       )}
     </section>
   )
@@ -99,12 +106,12 @@ function FindingSection({ scans, findings }: { scans: CodeScan[]; findings: Code
   return (
     <section className="card list-card" aria-labelledby="code-finding-title">
       <div className="card-head">
-        <h2 id="code-finding-title">발견 목록</h2>
+        <h2 id="code-finding-title">탐지 결과</h2>
         <span className="caption">{shown.length}건</span>
       </div>
       <div className="toolbar">
         <div className="code-filters">
-          <label className="field">레포
+          <label className="field">저장소
             <select className="select" value={repo} onChange={(e) => setRepo(e.target.value)}>
               <option value="">전체</option>
               {repos.map((r) => <option key={r} value={r}>{repoName(r)}</option>)}
@@ -125,9 +132,9 @@ function FindingSection({ scans, findings }: { scans: CodeScan[]; findings: Code
         </div>
       </div>
       {shown.length === 0 ? (
-        <EmptyState title="조건에 맞는 발견이 없어요" description="필터를 바꿔 보세요." />
+        <EmptyState title="조건에 맞는 탐지 결과가 없어요" description="필터를 변경해 보세요." />
       ) : (
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="코드 취약점 발견 목록 표. 좁은 화면에서는 가로로 스크롤하세요.">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="코드 보안 탐지 결과 표. 좁은 화면에서는 가로로 스크롤하세요.">
           <table>
             <thead>
               <tr>

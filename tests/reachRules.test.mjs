@@ -256,7 +256,7 @@ test('취약 함수 탭: CVE 한 줄로 묶고, 주소의 CVE는 펼친다', () 
 
 test('사이드바 하위 메뉴에 규칙이 있다', () => {
   assert.equal(reach.VULNERABILITY_RULES_PATH, '/vulnerabilities/rules')
-  assert.ok(reach.vulnerabilityPages.some((page) => page.path === '/vulnerabilities/rules' && page.title === '검사 기준'))
+  assert.ok(reach.vulnerabilityPages.some((page) => page.path === '/vulnerabilities/rules' && page.title === '점검 기준'))
   assert.equal(reach.rulesLink({ tab: 'facts', fact: 'F-a' }), '/vulnerabilities/rules?tab=facts&fact=F-a')
 })
 

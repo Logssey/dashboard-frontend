@@ -73,7 +73,7 @@ test('missing or partial risk data cannot masquerade as an available zero distri
     assert.equal(links(html).length, 0)
   }
   const partial = render(api.SecretRiskDistribution, { summary: { ...summary, partialCoverage: true, restrictedCoverage: true }, filters })
-  assert.match(partial, /검사하지 못한 범위가 있어요/)
+  assert.match(partial, /점검하지 못한 범위가 있어요/)
   assert.match(partial, /열람 가능한 대응 건을 집계/)
   assert.match(partial, /secret-risk-grade-list/)
 })
@@ -131,7 +131,7 @@ test('common priority rows do not collide IDs or coerce unassessed and unknown i
   const event = { ...secret, sourceType: 'DETECTION_EVENT', sourceId: 12, eventId: 12, detailPath: null, severity: 'HIGH', reviewStatus: 'UNREVIEWED' }
   assert.notEqual(api.priorityFindingKey(event), api.priorityFindingKey(secret))
   const html = render(api.FindingTable, { items: [event, secret], onSelect: () => {} })
-  assert.match(html, /미평가/); assert.match(html, /미확인/); assert.match(html, /재검사 대기/); assert.match(html, /href="\/secrets\/cases\/12\?origin=PRODUCTION"/)
+  assert.match(html, /미평가/); assert.match(html, /미확인/); assert.match(html, /재점검 대기/); assert.match(html, /href="\/secrets\/cases\/12\?origin=PRODUCTION"/)
   assert.doesNotMatch(html, />Low<|>운영<|undefined/)
   assert.equal(api.secretPriorityPath({ ...secret, detailPath: 'https://external.example/' }), null)
   assert.equal(api.secretPriorityPath({ ...secret, detailPath: '/secrets/cases/13?origin=PRODUCTION' }), null)

@@ -157,8 +157,8 @@ function RuleList({
           <tr>
             <th scope="col">규칙</th>
             <th scope="col">방식</th>
-            <th scope="col" title="기본 범위(앱마다 최신 완료 검사)에서 이 규칙이 적용되는 취약점 수">
-              적용 Finding
+            <th scope="col" title="기본 범위(앱마다 최신 완료 점검)에서 이 규칙이 적용되는 취약점 수">
+              적용 탐지 결과
             </th>
           </tr>
         </thead>
@@ -246,7 +246,7 @@ function RuleDetail({ rule, data, findings }: { rule: ReachRule; data: ReachRule
       </div>
 
       <div className="reach-section">
-        <h4>적용 Finding</h4>
+        <h4>적용 탐지 결과</h4>
         {applied === null ? (
           <p className="caption">취약점을 불러오지 못해 적용 취약점을 보여줄 수 없어요.</p>
         ) : applied.length === 0 ? (
@@ -540,7 +540,7 @@ export function VulnerabilityRulesPage() {
       />
       {findings.data?.sample && (
         <p className="notice page-notice" role="status">
-          백엔드에 취약점 목록 API(API-04)가 없어 적용 Finding은 명세 예시 값으로 세고 있어요.
+          백엔드에 탐지 결과 API(API-04)가 없어 적용 탐지 결과는 명세 예시 값으로 세고 있어요.
         </p>
       )}
 

@@ -12,7 +12,7 @@ const countText = (value: number | null) => (value === null ? '—' : `${value}�
 export function StateSection() {
   const state = useQuery({ queryKey: ['iac', 'state'], queryFn: fetchIacStateSummary })
   const drifts = useQuery({ queryKey: ['iac', 'drifts', 'OPEN'], queryFn: fetchIacDrifts })
-  // 드리프트 점검(main 매일 점검)을 한 번도 하지 않았으면 "없음"과 구분한다. 검사 주기 표와 같은 요청을 나눠 쓴다
+  // 드리프트 점검(main 매일 점검)을 한 번도 하지 않았으면 "없음"과 구분한다. 점검 주기 표와 같은 요청을 나눠 쓴다
   const jobs = useQuery({ queryKey: ['iac', 'jobs'], queryFn: fetchIacJobs })
   const driftChecked = jobs.data?.find((job) => job.job === 'CHECK_DRIFT')?.lastFinishedAt != null
   const buckets = state.data?.tfstate ?? []

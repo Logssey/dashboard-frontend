@@ -62,7 +62,7 @@ export function deleteCustomKeyPattern(id: number): Promise<void> {
   return apiRequest<void>(`${BASE}/${id}`, { method: 'DELETE' })
 }
 
-/** "지금 스캔" 응답 (백엔드 ScanResult). 내장 규칙 + 등록한 형식으로 Notion 페이지를 검사한다 */
+/** "지금 스캔" 응답 (백엔드 ScanResult). 내장 규칙 + 등록한 형식으로 Notion 페이지를 점검한다 */
 export interface CredentialScanResult {
   status: 'COMPLETED' | 'PARTIAL' | 'NOT_CONFIGURED' | 'FAILED'
   scannedPages: number

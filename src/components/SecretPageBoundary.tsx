@@ -6,7 +6,7 @@ class DetailBoundary extends Component<{ children: ReactNode; returnTo: string }
   static getDerivedStateFromError() { return { failed: true } }
   render() {
     if (!this.state.failed) return this.props.children
-    return <section className="card secret-scan-message" role="alert"><h1>상세 화면을 표시하지 못했어요</h1><p>목록으로 돌아가 다시 열어 주세요. 오류를 검사 성공이나 결과 없음으로 처리하지 않아요.</p><Link className="btn outline" to={this.props.returnTo}>목록으로 돌아가기</Link></section>
+    return <section className="card secret-scan-message" role="alert"><h1>상세 화면을 표시하지 못했어요</h1><p>목록으로 돌아가 다시 열어 주세요. 오류를 점검 성공이나 결과 없음으로 처리하지 않아요.</p><Link className="btn outline" to={this.props.returnTo}>목록으로 돌아가기</Link></section>
   }
 }
 

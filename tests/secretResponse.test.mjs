@@ -60,14 +60,14 @@ test('external action references and times reject secrets, paths and stale or fu
 })
 test('coordinator or case-wide rights do not reveal a location action form', () => {
   const html = render(modules.workflow.SecretCaseWorkflow, { detail, occurrence })
-  assert.doesNotMatch(html, /외부 조치 저장|이 위치를 재검사 대기로|보안 검토|조치 시작/)
+  assert.doesNotMatch(html, /외부 조치 저장|이 위치를 재점검 대기로|보안 검토|조치 시작/)
   assert.match(html, /변경할 권한이 없거나 현재 단계/)
 })
 test('a remediator records actual work without a duplicate review or empty start step', () => {
   const location = { ...occurrence, canRecordAction: true }
   const html = render(modules.workflow.SecretCaseWorkflow, { detail, occurrence: location })
   assert.match(html, /수행한 조치 기록/); assert.doesNotMatch(html, /placeholder="(?:TICKET|CHANGE):/)
-  assert.doesNotMatch(html, /보안 검토|조치 시작|이 위치를 재검사 대기로/)
+  assert.doesNotMatch(html, /보안 검토|조치 시작|이 위치를 재점검 대기로/)
   assert.equal(locationNextAction({ ...location, assignedUserId: null, assignedTeam: null }), '담당자 지정')
 })
 test('assignment uses the same visible control for a location and its coordinator', () => {
@@ -81,7 +81,7 @@ test('assignment uses the same visible control for a location and its coordinato
 })
 test('case workspace keeps progress visible and puts selected location work before supporting records', () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } })
-  client.setQueryData(['secret-case', 7], { ...detail, maskedLabel: '키 후보', secretId: 3, caseOrigin: 'PRODUCTION', disposition: 'ACTIVE', visibleOccurrenceCount: 1, restrictedCoverage: true, readAt: '2026-10-21T00:00:00Z', occurrences: [{ ...occurrence, source: 'GITHUB', sourceDetails: { status: 'AVAILABLE', label: '검사 파일', repository: 'example/approved-source', branch: 'main', path: 'fixtures/config.env', line: 'L12' }, presence: 'PRESENT', actionCycle: 1, canRecordAction: true }] })
+  client.setQueryData(['secret-case', 7], { ...detail, maskedLabel: '키 후보', secretId: 3, caseOrigin: 'PRODUCTION', disposition: 'ACTIVE', visibleOccurrenceCount: 1, restrictedCoverage: true, readAt: '2026-10-21T00:00:00Z', occurrences: [{ ...occurrence, source: 'GITHUB', sourceDetails: { status: 'AVAILABLE', label: '점검 파일', repository: 'example/approved-source', branch: 'main', path: 'fixtures/config.env', line: 'L12' }, presence: 'PRESENT', actionCycle: 1, canRecordAction: true }] })
   client.setQueryData(['secret-case-assignees', 7, undefined], { items: [] })
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/secrets/cases/7?tab=work'] }, createElement(Routes, null, createElement(Route, { path: '/secrets/cases/:caseId', element: createElement(modules.workspace.SecretCaseDetailPage) })))))
   assert.ok(html.indexOf('대응 진행 단계') < html.indexOf('대응 상세 구역'))
@@ -211,5 +211,5 @@ test('response progress refreshes pending work but pauses for unsaved forms and 
 
 
 test('changed approval context explains the specific revalidation mismatch', () => {
-  assert.equal(modules.response.revalidationBlockLabel('SOURCE_APPROVAL_CHANGED'), '현재 검사 대상이 발견 당시 위치와 달라요. 대상 설정을 확인하세요.')
+  assert.equal(modules.response.revalidationBlockLabel('SOURCE_APPROVAL_CHANGED'), '현재 점검 대상이 발견 당시 위치와 달라요. 대상 설정을 확인하세요.')
 })

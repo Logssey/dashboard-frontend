@@ -25,8 +25,8 @@ function probeLabel(status?: string) {
 }
 const blockedLabel = (reason?: string | null) => ({
   OPERATIONS_ROLE_REQUIRED: '연결 운영 권한이 필요해요.', PROVIDER_UNSUPPORTED: '현재 수집을 지원하지 않는 플랫폼이에요.',
-  CONNECTION_PAUSED: '일시중지된 연결이에요.', NO_SCAN_TARGETS: '검사할 대상을 등록하세요.',
-  INVALID_APPROVED_SCOPE: '등록된 검사 대상 형식을 확인하세요.', NOTION_COLLECTION_DISABLED: scanReason('NOTION_COLLECTION_DISABLED'),
+  CONNECTION_PAUSED: '일시중지된 연결이에요.', NO_SCAN_TARGETS: '점검할 대상을 등록하세요.',
+  INVALID_APPROVED_SCOPE: '등록된 점검 대상 형식을 확인하세요.', NOTION_COLLECTION_DISABLED: scanReason('NOTION_COLLECTION_DISABLED'),
 } as Record<string, string>)[reason ?? ''] ?? '연결 권한과 설정을 확인하세요.'
 
 function ConnectionCard({ connection, selected, result, testing, error, onTest, onSelect, onScan, onValidationSettings, onSettings }: {
@@ -44,7 +44,7 @@ function ConnectionCard({ connection, selected, result, testing, error, onTest, 
       <span><strong>{scanPlatforms[connection.provider] ?? '수집 연결'}</strong><span>{name}</span></span>
       <span className={`secret-connection-state ${connection.connectionStatus === 'ACTIVE' ? '' : 'inactive'}`}>{connection.connectionStatus === 'ACTIVE' ? '사용 중' : connection.connectionStatus === 'PAUSED' ? '일시중지' : '확인 필요'}</span>
     </button>
-    <p className="secret-connection-target-count">검사 대상 {connection.approvedScopeCount}개{connection.activeJob && <span> · {scanStatus(connection.activeJob.status)}</span>}</p>
+    <p className="secret-connection-target-count">점검 대상 {connection.approvedScopeCount}개{connection.activeJob && <span> · {scanStatus(connection.activeJob.status)}</span>}</p>
     {selected && !!connection.targetSummary?.length && <ul className="secret-connection-targets">{connection.targetSummary.slice(0, 2).map((target) => <li key={target}>{target}</li>)}</ul>}
       <div className={`secret-connection-probe ${probe?.status.toLowerCase() ?? 'unavailable'}`} role="status">
         <strong>{probeLabel(probe?.status)}</strong>
@@ -54,18 +54,18 @@ function ConnectionCard({ connection, selected, result, testing, error, onTest, 
     {error && <p className="secret-connection-test-error" role="alert">{error}</p>}
     <div className="secret-connection-actions">
       <button className="btn secret-connection-test-button" disabled={testing || !connection.capabilities?.canTest} onClick={() => onTest(connection.connectionId)}>{testing ? '연결 확인 중…' : '연결 테스트'}</button>
-      <button className="btn primary" disabled={!connection.activeJob && !connection.capabilities?.canRun} onClick={() => onScan(connection)}>{connection.activeJob ? '검사 진행 중' : '검사 요청'}</button>
-      <Link className="btn outline" to={`/secrets/connections/${connection.connectionId}/scopes`}>검사 대상</Link>
+      <button className="btn primary" disabled={!connection.activeJob && !connection.capabilities?.canRun} onClick={() => onScan(connection)}>{connection.activeJob ? '점검 진행 중' : '점검 요청'}</button>
+      <Link className="btn outline" to={`/secrets/connections/${connection.connectionId}/scopes`}>점검 대상</Link>
       <button className="btn outline" onClick={() => onValidationSettings(connection.connectionId)}>키 검증 설정</button>
       {(connection.provider === 'GITHUB' || connection.provider === 'AWS') && <button className="btn outline" onClick={() => onSettings(connection.connectionId)}>설정</button>}
     </div>
     {selected && <>
       {!connection.capabilities?.canRun && !connection.activeJob && <p className="caption">{blockedLabel(connection.scanBlockedReasonCode)}</p>}
       {!connection.capabilities?.canTest && <p className="caption">연결 테스트 · {blockedLabel(connection.testBlockedReasonCode)}</p>}
-      <details className="secret-connection-explanation"><summary>검사 일정·최근 성공</summary><dl className="secret-connection-facts">
+      <details className="secret-connection-explanation"><summary>점검 일정·최근 성공</summary><dl className="secret-connection-facts">
         <dt>최근 시도</dt><dd><AttemptLink attempt={connection.lastFullScanAttempt} /></dd>
         <dt>최근 전체 성공</dt><dd><AttemptLink attempt={connection.lastSuccessfulFullScan} /></dd>
-        <dt>다음 정기 검사</dt><dd>{connection.nextDueAt ? scanDate(connection.nextDueAt) : '예정 시각 미확인'}</dd>
+        <dt>다음 정기 점검</dt><dd>{connection.nextDueAt ? scanDate(connection.nextDueAt) : '예정 시각 미확인'}</dd>
       </dl></details>
     </>}
   </article>
@@ -217,14 +217,14 @@ export function SecretConnectionsPage() {
   }
 
   return <>
-    <PageHeader title="연결 및 설정" description="연결과 검사 대상을 확인하고 실제 검사 진행을 추적하세요." actions={<>
+    <PageHeader title="연결 및 설정" description="연결과 점검 대상을 확인하고 실제 점검 진행을 추적하세요." actions={<>
       {setup.data?.enabled && setup.data.canCreate && <button className="btn primary" onClick={() => setManager({ connectionId: null })}>+ 연결 추가</button>}
       <Link className="btn outline" to="/secrets/connections/policies">보관 규칙</Link>
       <button className="btn outline" disabled={connections.isFetching} onClick={() => void connections.refetch()}>새로고침</button>
     </>} />
     {import.meta.env?.MODE === 'actiondemo' && <p className="notice">로컬 시연 연결만 표시해요. 운영에 등록된 GitHub·Notion·AWS 연결과 별개인 설정 확인용 데이터예요.</p>}
     {setup.isError ? <p className="notice" role="alert">연결 추가 설정을 불러오지 못했어요. 기존 연결은 아래에서 확인할 수 있어요. <button className="btn outline" onClick={() => void setup.refetch()}>설정 다시 조회</button></p>
-      : setup.data && !setup.data.enabled ? <p className="caption">현재 환경에서 새 연결 등록이 꺼져 있어요. 등록된 연결의 검사 대상과 키 검증 설정은 아래에서 확인하세요.</p>
+      : setup.data && !setup.data.enabled ? <p className="caption">현재 환경에서 새 연결 등록이 꺼져 있어요. 등록된 연결의 점검 대상과 키 검증 설정은 아래에서 확인하세요.</p>
       : setup.data && !setup.data.canCreate ? <p className="caption">새 연결 등록에는 연결 운영 권한이 필요해요.</p> : null}
     <SecretFilterDisclosure label="연결 조회" fields={[{ key: 'status', label: '연결 상태', options: { '': '전체 상태', ACTIVE: '활성', PAUSED: '일시중지', ERROR: '확인 필요' }, defaultValue: '' }]}
       values={{ status }} busy={connections.isFetching} onApply={(next) => changeStatus(next.status)} onReset={() => changeStatus('')} />
@@ -232,8 +232,8 @@ export function SecretConnectionsPage() {
       : connections.isPending ? <p className="card secret-scan-message" role="status">연결 정보를 불러오는 중이에요.</p>
       : connections.isError ? <div className="secret-connection-page-error" role="alert"><p>{connections.error instanceof ApiError && connections.error.status === 403 ? '연결 정보를 조회할 권한이 없어요.' : '연결 목록을 불러오지 못했어요.'}</p><button className="btn outline" onClick={() => void connections.refetch()}>다시 조회</button></div>
       : <div className={`secret-connection-workspace${requestedRun ? ' show-run' : ''}`}>
-        <section aria-label="검사 연결 목록" aria-busy={connections.isFetching}>
-          {!items.length ? <div className="secret-connection-empty"><strong>조건에 맞는 연결이 없어요.</strong><p>{status ? '연결 상태 조건을 초기화하거나 등록된 연결을 확인하세요.' : '연결과 수집 자격 증명을 등록하면 검사를 시작할 수 있어요.'}</p>{status && <button className="btn outline" onClick={() => changeStatus('')}>조건 초기화</button>}</div>
+        <section aria-label="점검 연결 목록" aria-busy={connections.isFetching}>
+          {!items.length ? <div className="secret-connection-empty"><strong>조건에 맞는 연결이 없어요.</strong><p>{status ? '연결 상태 조건을 초기화하거나 등록된 연결을 확인하세요.' : '연결과 수집 자격 증명을 등록하면 점검을 시작할 수 있어요.'}</p>{status && <button className="btn outline" onClick={() => changeStatus('')}>조건 초기화</button>}</div>
             : <div className="secret-connection-list">{items.map((connection) => <ConnectionCard key={connection.connectionId} connection={connection} selected={selected?.connectionId === connection.connectionId}
               result={results[connection.connectionId]} error={errors[connection.connectionId]} testing={test.isPending && test.variables === connection.connectionId}
               onSelect={selectConnection} onTest={(id) => test.mutate(id)} onScan={openScan} onValidationSettings={openValidationSettings} onSettings={(connectionId) => setManager({ connectionId })} />)}</div>}
@@ -243,15 +243,15 @@ export function SecretConnectionsPage() {
             <button className="btn outline" disabled={(page + 1) * connections.data.size >= connections.data.total || connections.isPlaceholderData} onClick={() => { const next = new URLSearchParams(params); next.set('page', String(page + 2)); setParams(next) }}>다음</button>
           </div></div>}
         </section>
-        <aside ref={progressPanel} id="secret-selected-scan" tabIndex={-1} aria-label="선택한 검사 실행">
+        <aside ref={progressPanel} id="secret-selected-scan" tabIndex={-1} aria-label="선택한 점검 실행">
           {compact && requestedRun && <button className="btn outline secret-connection-back" onClick={showConnections}>연결 목록으로</button>}
-          {(!compact || requestedRun) && (runId ? <SecretScanProgress key={runId} runId={runId} expectedConnectionId={selected?.connectionId ?? requestedConnection ?? undefined} onComplete={completed} /> : <section className="secret-scan-execution-panel secret-scan-execution-placeholder"><h2>검사 진행</h2><p>{selected ? '이 연결의 검사를 요청하면 단계별 진행과 실행 내역을 확인할 수 있어요.' : '검사할 연결을 선택하세요.'}</p>{selected?.capabilities?.canRun && <button className="btn primary" onClick={() => openScan(selected)}>검사 요청</button>}</section>)}
+          {(!compact || requestedRun) && (runId ? <SecretScanProgress key={runId} runId={runId} expectedConnectionId={selected?.connectionId ?? requestedConnection ?? undefined} onComplete={completed} /> : <section className="secret-scan-execution-panel secret-scan-execution-placeholder"><h2>점검 진행</h2><p>{selected ? '이 연결의 점검을 요청하면 단계별 진행과 실행 내역을 확인할 수 있어요.' : '점검할 연결을 선택하세요.'}</p>{selected?.capabilities?.canRun && <button className="btn primary" onClick={() => openScan(selected)}>점검 요청</button>}</section>)}
         </aside>
       </div>}
-    <SecretDetailPanel open={confirmConnection != null} title="검사 요청" closeLabel="검사 요청 닫기" className="secret-scan-request-dialog" onClose={() => { if (!start.isPending) setConfirmConnection(null) }}>
-      {confirmConnection && <div className="secret-connection-scan-confirm"><h3>{scanPlatforms[confirmConnection.provider]} 연결을 검사할까요?</h3><p>{confirmConnection.safeDisplayAlias ?? `연결 #${confirmConnection.connectionId}`}</p><p>승인된 검사 대상 {confirmConnection.approvedScopeCount}개에서 내용을 읽고 키를 탐지해요.</p>
-        {start.isError && <p className="notice error" role="alert">{start.error instanceof ApiError && start.error.status === 409 ? '진행 중인 검사와 현재 승인 대상을 확인하세요.' : start.error instanceof ApiError && start.error.status === 403 ? '검사 실행 권한을 확인하세요.' : '요청 결과를 확인하지 못했어요. 다시 요청하면 같은 등록 요청을 확인해요.'}</p>}
-        <div className="row"><button className="btn outline" disabled={start.isPending} onClick={() => setConfirmConnection(null)}>취소</button><button className="btn primary" disabled={start.isPending} onClick={() => start.mutate({ connectionId: confirmConnection.connectionId, idempotencyKey: request.current.key })}>{start.isPending ? '등록 중…' : '검사 시작'}</button></div>
+    <SecretDetailPanel open={confirmConnection != null} title="점검 요청" closeLabel="점검 요청 닫기" className="secret-scan-request-dialog" onClose={() => { if (!start.isPending) setConfirmConnection(null) }}>
+      {confirmConnection && <div className="secret-connection-scan-confirm"><h3>{scanPlatforms[confirmConnection.provider]} 연결을 점검할까요?</h3><p>{confirmConnection.safeDisplayAlias ?? `연결 #${confirmConnection.connectionId}`}</p><p>승인된 점검 대상 {confirmConnection.approvedScopeCount}개에서 내용을 읽고 키를 탐지해요.</p>
+        {start.isError && <p className="notice error" role="alert">{start.error instanceof ApiError && start.error.status === 409 ? '진행 중인 점검과 현재 승인 대상을 확인하세요.' : start.error instanceof ApiError && start.error.status === 403 ? '점검 실행 권한을 확인하세요.' : '요청 결과를 확인하지 못했어요. 다시 요청하면 같은 등록 요청을 확인해요.'}</p>}
+        <div className="row"><button className="btn outline" disabled={start.isPending} onClick={() => setConfirmConnection(null)}>취소</button><button className="btn primary" disabled={start.isPending} onClick={() => start.mutate({ connectionId: confirmConnection.connectionId, idempotencyKey: request.current.key })}>{start.isPending ? '등록 중…' : '점검 시작'}</button></div>
       </div>}
     </SecretDetailPanel>
     <SecretDetailPanel open={validationConnectionId != null} title="키 검증 설정" closeLabel="키 검증 설정 닫기" className="secret-connection-validation-dialog" onClose={closeValidationSettings}>

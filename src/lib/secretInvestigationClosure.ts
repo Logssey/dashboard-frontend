@@ -4,7 +4,7 @@ export function investigationClosureOptions(task: InvestigationDetail) {
   const eligible = task.eligibleClosureEvidence
   return [
     ...(eligible?.decisions ?? []).map((entry) => ({ value: `decision:${entry.decisionId}`, label: `위치 판정 #${entry.decisionId}` })),
-    ...(eligible?.runScopes ?? []).map((entry) => ({ value: `scope:${entry.runScopeId}`, label: `복구 검사 SCAN-${entry.runId}` })),
+    ...(eligible?.runScopes ?? []).map((entry) => ({ value: `scope:${entry.runScopeId}`, label: `복구 점검 SCAN-${entry.runId}` })),
     ...(eligible?.scopeDecisions ?? []).map((entry) => ({ value: `origin:${entry.scopeOriginDecisionId}`, label: `출처 결정 #${entry.scopeOriginDecisionId}` })),
     ...(eligible?.policyBindings ?? []).map((entry) => ({ value: `policy:${entry.policyBindingId}`, label: `보관 정책 적용 #${entry.policyBindingId}` })),
     ...(eligible?.acceptedEvidence ?? []).map((entry) => ({ value: `evidence:${entry.historyId}`, label: `검토 완료 근거 #${entry.historyId}` })),

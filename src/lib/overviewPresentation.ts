@@ -24,6 +24,6 @@ export function priorityEnvironment(value: PriorityFinding['environment']): stri
 }
 export function priorityStatus(item: PriorityFinding): string {
   if (item.sourceType === 'PART_FINDING') return '확인 필요'
-  if (item.sourceType === 'SECRET_CASE') return ({ OPEN: '신규 대응', IN_PROGRESS: '조치 중', REVALIDATION_PENDING: '재검사 대기', RESOLVED: '해결', RISK_ACCEPTED: '위험 수용' })[item.actionStatus] ?? '대응 대상'
-  return item.reviewStatus === 'REVIEWED' ? '검토 완료' : item.reviewStatus === 'UNREVIEWED' ? '미검토' : '미확인'
+  if (item.sourceType === 'SECRET_CASE') return ({ OPEN: '신규 대응', IN_PROGRESS: '조치 중', REVALIDATION_PENDING: '재점검 대기', RESOLVED: '해결', RISK_ACCEPTED: '위험 수용' })[item.actionStatus] ?? '대응 대상'
+  return item.reviewStatus === 'REVIEWED' ? '확인 완료' : item.reviewStatus === 'UNREVIEWED' ? '확인 필요' : '상태 확인 필요'
 }

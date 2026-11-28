@@ -1,6 +1,6 @@
 export type CodeSeverity = 'HIGH' | 'MEDIUM' | 'LOW'
 
-/** 레포·도구별 마지막 검사. total 은 도구가 낸 전체 건수, high·medium·low 는 저장한 건수(최대 1000) */
+/** 레포·도구별 마지막 점검. total 은 도구가 낸 전체 건수, high·medium·low 는 저장한 건수(최대 1000) */
 export interface CodeScan {
   repository: string
   tool: string

@@ -5,6 +5,7 @@ import { Badge } from '@/components/Badge'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
+import { PageScopeBar } from '@/components/PageScopeBar'
 import { fetchIacPaths, fetchIacPullRequests, fetchIacSummary, triggerIacJob } from './api'
 import { GateSection } from './GateSection'
 import { JobSection } from './JobSection'
@@ -30,10 +31,10 @@ function metricValue(value: number | null | undefined) {
 
 /** IaC 보안 탭 (S-01, security-solution-docs iac-security dashboard-flow). 계산은 백엔드가 하고 화면은 보여주기만 한다 */
 export const iacPages = [
-  { path: '/iac', title: '현황', icon: 'cloud' }, { path: '/iac/prs', title: 'PR 검사', icon: 'code' },
+  { path: '/iac', title: '현황', icon: 'cloud' }, { path: '/iac/prs', title: 'PR 점검', icon: 'code' },
   { path: '/iac/paths', title: '현재 공격 경로', icon: 'plug' }, { path: '/iac/changes', title: '변경 감시', icon: 'activity' },
   { path: '/iac/actions', title: '조치 관리', icon: 'task' },
-  { path: '/iac/checks', title: '검사 이력', icon: 'clock' },
+  { path: '/iac/checks', title: '점검 이력', icon: 'clock' },
 ] as const
 export function IacPage() {
   const location = useLocation(), navigate = useNavigate()
@@ -62,21 +63,14 @@ export function IacPage() {
     <>
       <PageHeader title={view === 'overview' ? 'IaC 보안' : iacPages.find((page) => page.path === location.pathname)?.title ?? 'IaC 보안'} description="인프라 코드 변경이 만드는 공격 경로와 상태 파일의 접근 권한을 확인하세요." />
 
-      {/* A 상단 상태줄 */}
-      <div className="iac-status-bar">
-        <Badge label="매일 03:00 수집 · PR 마다 분석" tone="primary" />
-        <span className="caption">마지막 전체 점검 {formatDateTime(summary.data?.lastFullCheckAt ?? null)}</span>
-        <span className="caption">그래프 기준 {formatDateTime(summary.data?.graphAsOf ?? null)}</span>
-        <div className="iac-status-actions">
-          <details className="security-more"><summary>추가 작업</summary><a className="btn outline" href={IAC_POLICY_URL} target="_blank" rel="noopener noreferrer">규칙 보기</a>
-          <Link className="btn outline" to="/reports?new=1&part=IAC">리포트 만들기</Link></details>
-          <button className="btn primary" onClick={() => checkNow.mutate()} disabled={checkNow.isPending}>
-            {checkNow.isPending ? '등록 중…' : '지금 점검'}
-          </button>
-        </div>
-      </div>
+      <PageScopeBar
+        label="자동 점검"
+        description="매일 03:00 수집 · PR마다 변경 경로 점검"
+        meta={<>최근 전체 점검 {formatDateTime(summary.data?.lastFullCheckAt ?? null)} · 판단 기준 {formatDateTime(summary.data?.graphAsOf ?? null)}</>}
+        controls={<><a className="btn outline small" href={IAC_POLICY_URL} target="_blank" rel="noopener noreferrer">점검 기준</a><Link className="btn outline small" to="/reports?new=1&part=IAC">보고서 만들기</Link><button className="btn primary small" onClick={() => checkNow.mutate()} disabled={checkNow.isPending}>{checkNow.isPending ? '등록 중…' : '지금 점검'}</button></>}
+      />
       {checkNow.isSuccess && (
-        <p className="notice page-notice" role="status">점검을 등록했어요. 검사 이력 메뉴에서 진행 상태를 확인하세요.</p>
+        <p className="notice page-notice" role="status">점검을 등록했어요. 점검 이력에서 진행 상태를 확인하세요.</p>
       )}
       {checkNow.isError && <p className="notice error page-notice" role="alert">점검을 등록하지 못했어요.</p>}
       {summary.data?.graphStale && (
@@ -106,9 +100,9 @@ export function IacPage() {
               <span className="caption">tfstate 에 평문으로 남은 값</span>
             </Link>
             <Link className="card iac-metric" to="/iac/checks">
-              <span className="caption">plan 전 검사 위반 (main 기준)</span>
+              <span className="caption">Plan 전 점검 위반 (main 기준)</span>
               <strong>{metricValue(summary.data?.metrics.gateViolations)}<small>건</small></strong>
-              <span className="caption">plan 전 검사에서 걸린 규칙</span>
+              <span className="caption">Plan 전 점검에서 확인된 규칙</span>
             </Link>
           </div>
           {summary.data && (
@@ -151,22 +145,22 @@ export function IacPage() {
         {/* D PR 경로 미리보기 */}
         {(view === 'prs' || view === 'overview') && <section className="card list-card" aria-labelledby="iac-prs-title">
           <div className="card-head">
-            <h2 id="iac-prs-title">PR 검사 결과</h2>
+            <h2 id="iac-prs-title">PR 점검 결과</h2>
             <span className="caption">PR 마다 최신 커밋 기준 · 최근 50개</span>
           </div>
           {pullRequests.isPending ? (
             <div className="iac-card-body"><Loading /></div>
           ) : pullRequests.isError ? (
-            <p className="notice error iac-card-body">PR 검사 결과를 불러오지 못했어요.</p>
+            <p className="notice error iac-card-body">PR 점검 결과를 불러오지 못했어요.</p>
           ) : pullRequests.data.length === 0 ? (
-            <EmptyState title="검사한 PR 없음" description="인프라 저장소에 PR 이 올라오면 여기에 판정이 보여요." />
+            <EmptyState title="점검한 PR이 없어요" description="인프라 저장소에 PR이 올라오면 여기에 판정이 표시돼요." />
           ) : (
             <PullRequestTable items={pullRequests.data} onSelect={(id) => openDetail('prs', id)} />
           )}
         </section>
 
         }
-        {/* E plan 전 검사 */}
+        {/* E plan 전 점검 */}
         {view === 'checks' && <GateSection />}
 
         {/* F 상태 파일과 설정 변경 */}
@@ -175,7 +169,7 @@ export function IacPage() {
         {/* G 할 수 있는 조치 */}
         {view === 'paths' && <RemediationSection />}
 
-        {/* H 검사 주기와 상태 */}
+        {/* H 점검 주기와 상태 */}
         {view === 'checks' && <JobSection />}
       </div>
     </>
@@ -237,7 +231,7 @@ function PathTable({ items, onSelect }: { items: IacPath[]; onSelect: (pathId: n
 
 function PullRequestTable({ items, onSelect }: { items: IacPullRequestSummary[]; onSelect: (number: number) => void }) {
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="PR 검사 결과 표. 좁은 화면에서는 가로로 스크롤하세요.">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="PR 점검 결과 표. 좁은 화면에서는 가로로 스크롤하세요.">
       <table>
         <thead>
           <tr>
@@ -245,7 +239,7 @@ function PullRequestTable({ items, onSelect }: { items: IacPullRequestSummary[];
             <th scope="col">PR</th>
             <th scope="col">변화</th>
             <th scope="col">사유</th>
-            <th scope="col">검사 시각</th>
+            <th scope="col">점검 시각</th>
             <th scope="col" aria-label="상세" />
           </tr>
         </thead>
@@ -268,7 +262,7 @@ function PullRequestTable({ items, onSelect }: { items: IacPullRequestSummary[];
                 <td>{pr.reason ? ruleTitle[pr.reason] ?? pr.reason : <span className="muted">—</span>}</td>
                 <td className="muted">{formatDateTime(pr.checkedAt)}</td>
                 <td>
-                  <button className="btn iac-nowrap" onClick={() => onSelect(pr.number)} aria-label={`PR #${pr.number} 검사 결과 보기`}>
+                  <button className="btn iac-nowrap" onClick={() => onSelect(pr.number)} aria-label={`PR #${pr.number} 점검 결과 보기`}>
                     상세
                   </button>
                 </td>

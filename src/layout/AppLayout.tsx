@@ -186,8 +186,8 @@ export function AppLayout() {
             </button>
           </div>
         </header>
-        <main id="main" className={inSecrets || inIac || inVulnerabilities ? 'security-workspace' : undefined} tabIndex={-1}>
-          {import.meta.env?.VITE_READ_ONLY_PREVIEW === 'true' && <p className="notice page-notice" role="status">로컬 미리보기 · 운영 조회 결과를 임시 보관해 보여줍니다. 저장, 검사 실행 등 운영 데이터를 바꾸는 작업은 차단됩니다.</p>}
+        <main id="main" className={inSecurity ? 'security-workspace' : undefined} tabIndex={-1}>
+          {import.meta.env?.VITE_READ_ONLY_PREVIEW === 'true' && <p className="notice page-notice" role="status">로컬 미리보기 · 운영 조회 결과를 임시 보관해 보여줍니다. 저장, 점검 실행 등 운영 데이터를 바꾸는 작업은 차단됩니다.</p>}
           {import.meta.env?.DEV && import.meta.env?.VITE_LOCAL_ACTION_PREVIEW === 'true' && <p className="notice page-notice" role="status">로컬 조치 기능 검증 · 예시 데이터만 사용합니다. 저장 내용은 로컬 테스트 DB에만 반영됩니다.</p>}
           {inSecrets && safeNavigation.get('searchRejected') === '1' && !['/secrets/findings', '/secrets/cases', '/secrets/triage'].includes(location.pathname)
             && <p className="notice error" role="alert">{secretSearchErrorMessage}</p>}

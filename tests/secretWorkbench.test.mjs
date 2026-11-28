@@ -44,16 +44,16 @@ test('actual work rows and their destination retain every filter and the exact s
   const caseLink = decodeLinks(html).find((url) => url.pathname === '/secrets/cases/7')
   assert.equal(caseLink.searchParams.get('origin'), 'ALL'); assert.equal(caseLink.searchParams.get('occurrence'), '8')
   for (const [key, value] of new URLSearchParams(query)) assert.equal(new URLSearchParams(caseLink.searchParams.get('returnQuery')).get(key), value)
-  assert.match(html, /최근 검사 상태/); assert.match(html, /최근 시도/)
+  assert.match(html, /최근 점검 상태/); assert.match(html, /최근 시도/)
   assert.ok(decodeLinks(html).some((url) => url.pathname === '/secrets/history/5'))
   assert.doesNotMatch(html, /선택 범위 전체 성공|secret-workbench-card|secret-workbench-stage-track|평균 위험|총 위험|높음 0|낮음 0/)
 })
 test('reason-based setup stays after actual security work and separates paused connections', () => {
   const html = render(modules.overview.SecretOverviewPage, `/secrets?${query}`, [[['secret-summary', filters], summary]])
-  assert.ok(html.indexOf('팀의 할 일') < html.indexOf('<summary>검사 대상 설정'))
-  assert.match(html, /검사 대상 설정 보완/); assert.match(html, /추가 설정 검토/); assert.match(html, /중지된 연결의 설정 보완/)
+  assert.ok(html.indexOf('팀의 할 일') < html.indexOf('<summary>점검 대상 설정'))
+  assert.match(html, /점검 대상 설정 보완/); assert.match(html, /추가 설정 검토/); assert.match(html, /중지된 연결의 설정 보완/)
   assert.match(html, /보관 정책 미설정 1/)
-  assert.doesNotMatch(html, /setup-title|분류·보관 규칙을 확인할 검사 대상/)
+  assert.doesNotMatch(html, /setup-title|분류·보관 규칙을 확인할 점검 대상/)
 })
 test('an empty unified work queue provides discovery and history entry without fake activity', () => {
   const operating = filters
@@ -157,7 +157,7 @@ test('three task selectors use server counts and open stable key details with th
   const html = render(modules.overview.SecretOverviewPage, `/secrets?${query}`, [[['secret-summary', filters], value]])
   assert.equal((html.match(/aria-controls="secret-overview-work-list"/g) ?? []).length, 3)
   assert.match(html, /확인 필요<span>4곳/)
-  assert.match(html, /검토 필요/)
+  assert.match(html, /확인 필요/)
   assert.match(html, /대응 생성 필요/)
   assert.doesNotMatch(html, /secret-overview-work-tabs|secret-summary-card coverageGapScopes/)
   const links = decodeLinks(html)
@@ -174,15 +174,15 @@ test('empty states distinguish missing connections, absent targets and skipped c
   const empty = { status: 'AVAILABLE', unit: 'Occurrence', total: 0, items: [], snapshotId }
   const value = { ...summary, workPreviews: { ...summary.workPreviews, review: empty } }
   const states = [
-    [{ configuredConnectionCount: 0, approvedScopeCount: 0 }, '검사할 연결을 등록하세요'],
-    [{ configuredConnectionCount: 2, approvedScopeCount: 0 }, '등록된 검사 대상이 없어요'],
-    [{ configuredConnectionCount: 2, approvedScopeCount: 8, counts: { ...summary.collectionHealth.counts, success: 0, partial: 0, failed: 0, notRun: 8 } }, '현재 검사 대상을 확인하세요'],
+    [{ configuredConnectionCount: 0, approvedScopeCount: 0 }, '점검할 연결을 등록하세요'],
+    [{ configuredConnectionCount: 2, approvedScopeCount: 0 }, '등록된 점검 대상이 없어요'],
+    [{ configuredConnectionCount: 2, approvedScopeCount: 8, counts: { ...summary.collectionHealth.counts, success: 0, partial: 0, failed: 0, notRun: 8 } }, '현재 점검 대상을 확인하세요'],
   ]
   for (const [health, text] of states) {
     const data = { ...value, collectionHealth: { ...summary.collectionHealth, ...health } }
     const html = render(modules.overview.SecretOverviewPage, `/secrets?${modules.lib.workbenchSearch(unfiltered)}`, [[['secret-summary', unfiltered], data]])
     assert.ok(html.includes(text))
-    assert.doesNotMatch(html, /모두 안전|첫 검사를/)
+    assert.doesNotMatch(html, /모두 안전|첫 점검을/)
   }
 })
 
@@ -192,10 +192,10 @@ test('source health uses complete provider counts and exact execution links with
     { source: 'AWS', approvedScopeCount: 5, gapScopeCount: 1, counts: { success: 4, partial: 0, failed: 0, notRun: 1, paused: 0, running: 0, incomplete: 0 }, lastAttempt: { runId: 82, status: 'SUCCEEDED', requestedAt: '2026-11-11T00:10:00Z' }, items: [] },
   ] } }
   const html = render(modules.overview.SecretOverviewPage, `/secrets?${query}`, [[['secret-summary', filters], value]])
-  assert.match(html, /검사 성공 <strong>8<\/strong> \/ 10개 대상/)
-  assert.match(html, /검사 성공 <strong>4<\/strong> \/ 5개 대상/)
+  assert.match(html, /점검 성공 <strong>8<\/strong> \/ 10개 대상/)
+  assert.match(html, /점검 성공 <strong>4<\/strong> \/ 5개 대상/)
   assert.match(html, /누락·지연 2개/)
-  assert.match(html, /미검사·건너뜀 1개/)
+  assert.match(html, /미점검·건너뜀 1개/)
   assert.doesNotMatch(html, /정상 확인|조건은 업무 목록에 적용/)
   const links = decodeLinks(html)
   assert.ok(links.some((url) => url.pathname === '/secrets/history/81' && !url.searchParams.has('origin')))

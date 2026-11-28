@@ -14,9 +14,9 @@ const health = { status: 'AVAILABLE', asOf: '2026-10-31T00:00:00Z', components: 
 function render(value, error, alerts) { const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } }); if (value) client.setQueryData(['secret-operations-health'], value); if (alerts) client.setQueryData(['secret-operations-alerts', 'OPEN', 0], alerts); if (error) { const query = client.getQueryCache().build(client, { queryKey: ['secret-operations-health'] }); query.setState({ status: 'error', error, fetchStatus: 'idle' }) } const html = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(api.SecretOperationsHealth)))); client.clear(); return html }
 test('component liveness, disabled settings and last successful processing stay distinct', () => {
   const html = render(health)
-  assert.match(html, /수집·재검사/); assert.match(html, /응답 지연/); assert.match(html, /중지됨/); assert.match(html, /최근 작업 확인 성공/)
+  assert.match(html, /수집·재점검/); assert.match(html, /응답 지연/); assert.match(html, /중지됨/); assert.match(html, /최근 작업 확인 성공/)
   assert.match(html, /2시간 0분/); assert.match(html, /30초마다 갱신/)
-  assert.doesNotMatch(html, /전체 검사 성공|모두 정상|실패 0/)
+  assert.doesNotMatch(html, /전체 점검 성공|모두 정상|실패 0/)
 })
 test('unavailable operational database data and denied scope never become healthy zero counts', () => {
   const unavailable = render({ ...health, status: 'UNAVAILABLE', components: [], queue: { status: 'UNAVAILABLE' }, reasonCode: 'DATABASE_UNAVAILABLE' })

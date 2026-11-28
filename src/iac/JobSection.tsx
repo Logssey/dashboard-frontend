@@ -3,7 +3,7 @@ import { Badge } from '@/components/Badge'
 import { fetchIacJobs } from './api'
 import { formatDateTime, jobLabel, jobStatusBadge } from './labels'
 
-/** 검사 주기와 상태 (S-01 H). 기다리는 작업이 있으면 5초마다 다시 읽는다 */
+/** 점검 주기와 상태 (S-01 H). 기다리는 작업이 있으면 5초마다 다시 읽는다 */
 export function JobSection() {
   const jobs = useQuery({
     queryKey: ['iac', 'jobs'],
@@ -14,7 +14,7 @@ export function JobSection() {
   return (
     <section className="card list-card" aria-labelledby="iac-jobs-title">
       <div className="card-head">
-        <h2 id="iac-jobs-title">검사 주기와 상태</h2>
+        <h2 id="iac-jobs-title">점검 주기와 상태</h2>
         <span className="caption">주기는 대시보드 호스트 타이머·CI 워크플로에서 바꿔요</span>
       </div>
       {jobs.isPending ? (
@@ -22,7 +22,7 @@ export function JobSection() {
       ) : jobs.isError ? (
         <p className="notice error iac-card-body">작업 상태를 불러오지 못했어요.</p>
       ) : (
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="검사 작업 표. 좁은 화면에서는 가로로 스크롤하세요.">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="점검 작업 표. 좁은 화면에서는 가로로 스크롤하세요.">
           <table>
             <thead>
               <tr>

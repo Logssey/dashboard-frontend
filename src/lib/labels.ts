@@ -124,8 +124,8 @@ export const secretEnvironmentLabel: Record<'PROD' | 'DEV' | 'UNKNOWN', string> 
 }
 
 export const runtimeReviewLabel: Record<RuntimeReviewStatus, string> = {
-  UNREVIEWED: '미확인',
-  REVIEWED: '확인함',
+  UNREVIEWED: '확인 필요',
+  REVIEWED: '확인 완료',
 }
 
 export const runtimeActionLabel: Record<RuntimeActionStatus, string> = {
@@ -142,9 +142,9 @@ export const runtimeDispositionLabel: Record<RuntimeDisposition, string> = {
 }
 
 export const runtimeEvaluationLabel: Record<RuntimeEvaluationStatus, string> = {
-  PENDING_CONTEXT: 'Context 확인 중',
+  PENDING_CONTEXT: '자산 정보 확인 중',
   EVALUATED: '평가 완료',
-  INSUFFICIENT_CONTEXT: 'Context 부족',
+  INSUFFICIENT_CONTEXT: '자산 정보 부족',
   EVALUATION_FAILED: '평가 실패',
 }
 

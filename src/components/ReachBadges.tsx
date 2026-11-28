@@ -65,7 +65,7 @@ export function ReachMethodTag({ method }: { method?: ReachMethod }) {
   )
 }
 
-/** 검사 연결 (SCR-04). 불일치는 경고, 검사 없음은 점선, 일치는 파랑 */
+/** 점검 연결 (SCR-04). 불일치는 경고, 점검 없음은 점선, 일치는 파랑 */
 export function ReachScanMatchBadge({ status }: { status: ReachScanMatchStatus }) {
   return (
     <span className={`badge reach-pill reach-match ${status.toLowerCase().replace('_', '-')}`}>
@@ -74,7 +74,7 @@ export function ReachScanMatchBadge({ status }: { status: ReachScanMatchStatus }
   )
 }
 
-/** 검사 상태 (SCR-05). 진행 중은 글자 앞에 점을 붙인다 */
+/** 점검 상태 (SCR-05). 진행 중은 글자 앞에 점을 붙인다 */
 export function ReachScanStatusBadge({ status }: { status: ReachScanStatus }) {
   return (
     <span className={`badge reach-pill reach-scan ${status.toLowerCase()}`}>

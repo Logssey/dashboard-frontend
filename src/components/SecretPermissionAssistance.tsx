@@ -39,13 +39,13 @@ export function PermissionPrerequisites({ context, collector, onCollector, disab
           <Link className="secret-permission-detail-link" to={withSecretOrigin(selected ? `/secrets/connections/${selected.connectionId}/scopes` : '/secrets/connections', location?.origin)}>{selected ? '선택한 연결의 승인 범위 확인' : '연결 관리에서 승인 범위 확인'}</Link>
         </>}
       </li>
-      <li><div className="secret-permission-step-title"><strong>조회 후 사람이 확인한 내용 저장</strong><span>직접 검토 필요</span></div><p>조회한 권한·대상·제한을 검토하고 자산 분류와 조사 기록을 연결하세요. 확인되지 않은 항목은 미확인으로 남기며, 저장한 검토와 현재 위험도 판단을 구분해요.</p></li>
+      <li><div className="secret-permission-step-title"><strong>조회 후 사람이 확인한 내용 저장</strong><span>직접 확인 필요</span></div><p>조회한 권한·대상·제한을 확인하고 자산 분류와 조사 기록을 연결하세요. 확인되지 않은 항목은 미확인으로 남기며, 저장한 확인 기록과 현재 위험도 판단을 구분해요.</p></li>
     </ol>
   </div>
 }
 function PermissionObservedFacts({ observation }: { observation: PermissionObservation }) {
   const options = observedPermissionOptions(observation)
-  return <section className="secret-permission-observed" aria-label="공급자 조회 자료"><div className="secret-permission-observed-title"><h4>조회한 권한 자료</h4><span>{observation.status === 'COMPLETE' ? '조회 완료' : observation.status === 'PARTIAL' ? '일부만 확인' : '조회 미지원'}</span></div>{observation.sourceBasis && <p className="secret-permission-source">{observation.sourceBasis === 'RECENT_VALIDATION_METADATA' ? '최근 키 인증 확인에서 수집한 토큰 정보' : observation.sourceBasis === 'APPROVED_IAM_POLICY_METADATA' ? '승인된 읽기 연결의 IAM 정책 정보 조회 결과' : '공급자 자료의 확인 범위 검토 필요'}</p>}<p className="caption">정책에 포함된 권한 기능 후보예요. 실제 접근 허용과 수용된 위험도 근거는 별도로 확인해요.</p>
+  return <section className="secret-permission-observed" aria-label="공급자 조회 자료"><div className="secret-permission-observed-title"><h4>조회한 권한 자료</h4><span>{observation.status === 'COMPLETE' ? '조회 완료' : observation.status === 'PARTIAL' ? '일부만 확인' : '조회 미지원'}</span></div>{observation.sourceBasis && <p className="secret-permission-source">{observation.sourceBasis === 'RECENT_VALIDATION_METADATA' ? '최근 키 인증 확인에서 수집한 토큰 정보' : observation.sourceBasis === 'APPROVED_IAM_POLICY_METADATA' ? '승인된 읽기 연결의 IAM 정책 정보 조회 결과' : '공급자 자료의 확인 범위 재확인 필요'}</p>}<p className="caption">정책에 포함된 권한 기능 후보예요. 실제 접근 허용과 수용된 위험도 근거는 별도로 확인해요.</p>
     {options.length ? <ul className="secret-permission-capabilities">{options.map((code) => <li key={code}>{riskOptionLabel(code)}</li>)}</ul> : <p className="caption">확정할 수 있는 권한 기능이 없어요. 권한이 없다는 뜻은 아니에요.</p>}
     <dl className="secret-permission-coverage">{Object.entries(permissionCoverageLabels).map(([field, label]) => <div key={field}><dt>{label}</dt><dd>{permissionCoverageValues[observation.coverage[field as keyof typeof observation.coverage]] ?? '미확인'}</dd></div>)}</dl><p className="caption">자료 관측 {scanDate(observation.observedAt)} · 자료 기한 {scanDate(observation.expiresAt)}</p>{observation.reasonCodes.length > 0 && <ul className="secret-safe-reasons">{[...new Set(observation.reasonCodes.map(permissionReason))].map((reason) => <li key={reason}>{reason}</li>)}</ul>}
   </section>

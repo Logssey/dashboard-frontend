@@ -2,7 +2,7 @@ import type { AssessmentStatus, RiskInput } from '../api/secretRisk'
 
 export const riskReasonLabels: Record<string, string> = {
   EXPOSURE_UNKNOWN: '보관·노출 판단 근거가 필요해요.', EXPOSURE_RANGE_UNKNOWN: '읽을 수 있는 대상과 범위를 확인해야 해요.', CREDENTIAL_UNCONFIRMED: '자격 증명의 구성·동일성 확인이 필요해요.',
-  IMPACT_UNKNOWN: '이 키의 실제 권한·대상·제한을 확인해야 해요.', IDENTITY_BINDING_UNRESOLVED: '발견된 키와 권한 주체의 연결을 확인해야 해요.',
+  IMPACT_UNKNOWN: '이 키의 실제 권한·대상·제한을 확인해야 해요.', IDENTITY_BINDING_UNRESOLVED: '탐지된 키와 권한 주체의 연결을 확인해야 해요.',
   PERMISSION_MAPPING_INCOMPLETE: '권한 해석이 일부만 확인됐어요.', TARGET_COVERAGE_INCOMPLETE: '접근 가능한 전체 대상은 확인되지 않았어요.',
   ASSET_CLASSIFICATION_UNKNOWN: '대상 자원의 운영·민감도 분류가 필요해요.', UNSUPPORTED_IMPACT_ANALYSIS: '이 유형의 영향 자동 분석은 지원하지 않아요.',
   STALE_EVIDENCE: '근거의 확인 기한이 지났어요.', TIME_UNCERTAIN: '근거의 관측 시각을 확인해야 해요.', CONFLICTING_EVIDENCE: '같은 사실에 대한 근거가 서로 충돌해요.',

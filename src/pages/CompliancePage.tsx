@@ -25,6 +25,7 @@ import { Icon } from '@/components/Icon'
 import { ComplianceScanDialog } from '@/components/ComplianceScanDialog'
 import { ComplianceTargetPanel } from '@/components/ComplianceTargetPanel'
 import { PageHeader } from '@/components/PageHeader'
+import { PageScopeBar } from '@/components/PageScopeBar'
 import { useMe } from '@/layout/useMe'
 import './compliance.css'
 
@@ -38,8 +39,8 @@ const timeFormat = new Intl.DateTimeFormat('ko-KR', {
 })
 
 const resultLabel: Record<ComplianceResult, string> = {
-  PASS: '통과',
-  FAIL: '실패',
+  PASS: '준수',
+  FAIL: '미준수',
   ERROR: '수집 오류',
   NEEDS_REVIEW: '확인 필요',
 }
@@ -88,13 +89,13 @@ function FrameworkCard({ framework }: { framework: FrameworkSummary }) {
         </div>
         <strong>{framework.technicalFail}</strong>
       </div>
-      <p className="caption">기술 점검 실패 통제</p>
+      <p className="caption">기술 점검 미준수 통제</p>
       <div className="compliance-progress" aria-label={`점검 근거 확보 ${coverage}%`}>
         <span style={{ width: `${coverage}%` }} />
       </div>
       <div className="compliance-framework-stats">
-        <span><b>{assessed}</b> 근거 있음</span>
-        <span><b>{framework.needsReview}</b> 검토 필요</span>
+        <span><b>{assessed}</b> 판단 근거 있음</span>
+        <span><b>{framework.needsReview}</b> 확인 필요</span>
         <span><b>{framework.notAssessed}</b> 미점검</span>
       </div>
     </article>
@@ -247,8 +248,8 @@ export function CompliancePage() {
         actions={
           <>
             <button className="btn outline" onClick={refresh}><Icon name="activity" />새로고침</button>
-            {latest && <a className="btn soft" href={complianceReportUrl(activeTargetKey, latest.runId, reportFramework)} target="_blank" rel="noreferrer">
-              <Icon name="download" />감사 보고서
+            {latest && <a className="btn outline" href={complianceReportUrl(activeTargetKey, latest.runId, reportFramework)} target="_blank" rel="noreferrer">
+              <Icon name="download" />보고서 보기
             </a>}
             {isAdmin && <button className="btn outline" onClick={() => fileInput.current?.click()} disabled={importer.isPending}>
               <Icon name="download" />{importer.isPending ? '가져오는 중' : '결과 가져오기'}
@@ -268,12 +269,10 @@ export function CompliancePage() {
         onClose={() => { if (!scanner.isPending) setScanOpen(false) }}
         onSubmit={(selectedEnvironment, scope) => scanner.mutate({ selectedEnvironment, scope })} />
 
-      <section className="compliance-scope-bar">
-        <div className="compliance-scope-copy">
-          <span className="status done">기술 점검</span>
-          <span>이 화면은 인증 합격 여부가 아니라 자동 수집 가능한 기술 근거를 보여줘요.</span>
-        </div>
-        <div className="row">
+      <PageScopeBar
+        label="기술 점검"
+        description="인증 합격 여부가 아니라 자동 수집 가능한 판단 근거를 제공합니다."
+        controls={<>
           <label className="compliance-import-environment">
             <span>점검 대상</span>
             <select className="select" value={activeTargetKey}
@@ -304,8 +303,8 @@ export function CompliancePage() {
             <option value="PROD">운영</option>
             <option value="DEV">개발</option>
           </select>
-        </div>
-      </section>
+        </>}
+      />
 
       {uploadError && <p className="notice error compliance-notice" role="alert">{uploadError}</p>}
       {overview.isError && <p className="notice error compliance-notice">컴플라이언스 현황을 불러오지 못했어요.</p>}

@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
+import { PageScopeBar } from '@/components/PageScopeBar'
 import {
   runtimeActionLabel,
   runtimeCollectionLabel,
@@ -43,7 +44,7 @@ function formatTime(value: string | null): string {
 }
 
 function processLine(finding: RuntimeFinding): string {
-  const parent = finding.process.parentExecutable ?? '부모 Process 미확인'
+  const parent = finding.process.parentExecutable ?? '부모 프로세스 확인 필요'
   const executable = finding.process.executable ?? '실행 파일 미확인'
   return `${parent} → ${executable}`
 }
@@ -88,7 +89,7 @@ export function RuntimePage() {
     <>
       <PageHeader
         title="런타임 보안"
-        description="실행 중인 워크로드의 Process 행위와 조사 근거를 확인하세요."
+        description="실행 중인 워크로드에서 탐지한 행위와 판단 근거를 확인하세요."
         actions={
           <button className="btn outline" onClick={refresh}>
             <Icon name="activity" />
@@ -97,48 +98,49 @@ export function RuntimePage() {
         }
       />
 
-      <div className="runtime-mode-bar">
-        <span className="status runtime-detect-only">탐지 전용</span>
-        <span>현재 Finding은 자동으로 차단하지 않아요.</span>
-        {collectionState && <Badge label={runtimeCollectionLabel[collectionState]} tone={collectionState === 'HEALTHY' ? 'success' : 'high'} />}
-      </div>
+      <PageScopeBar
+        label="탐지 전용"
+        description="탐지 결과는 자동 차단하지 않고 조사와 판단을 위한 근거로 제공합니다."
+        meta={collectionState && <Badge label={runtimeCollectionLabel[collectionState]} tone={collectionState === 'HEALTHY' ? 'success' : 'high'} />}
+        controls={<span className="caption">클러스터 {filter.clusterId}</span>}
+      />
 
       {collectionState === 'NOT_INSTALLED' && (
         <p className="notice runtime-sensor-notice" role="status">
-          Worker에 Falco와 Tetragon이 아직 연결되지 않았어요. 센서를 설치하면 실제 Event가 이 화면에 표시됩니다.
+          워커에 Falco와 Tetragon이 아직 연결되지 않았어요. 센서를 설치하면 실제 이벤트가 이 화면에 표시됩니다.
         </p>
       )}
 
       <div className="stack">
         <section className="runtime-metric-grid">
-          <MetricCard label="미확인 Finding" value={summary?.unreviewedFindingCount ?? '—'} unit="건" description="담당자가 아직 확인하지 않음" />
-          <MetricCard label="영향 Workload" value={summary?.affectedWorkloadCount ?? '—'} unit="개" description="최근 24시간 기준" />
-          <MetricCard label="Runtime Event" value={summary?.runtimeEventCount ?? '—'} unit="건" description="최근 24시간 정규화 Event" />
-          <MetricCard label="자산 연결 실패" value={summary?.unresolvedAssetEventCount ?? '—'} unit="건" description="Pod Context 재연결 필요" />
+          <MetricCard tone="critical" label="확인 필요" value={summary?.unreviewedFindingCount ?? '—'} unit="건" description="담당자 판단이 필요한 탐지 결과" />
+          <MetricCard tone="primary" label="영향 워크로드" value={summary?.affectedWorkloadCount ?? '—'} unit="개" description="최근 24시간 기준" />
+          <MetricCard label="런타임 이벤트" value={summary?.runtimeEventCount ?? '—'} unit="건" description="최근 24시간 정규화 이벤트" />
+          <MetricCard tone="warning" label="자산 연결 필요" value={summary?.unresolvedAssetEventCount ?? '—'} unit="건" description="Pod 정보 재연결 필요" />
         </section>
 
         <section className="card list-card">
           <div className="card-head">
             <div>
               <h2>탐지 결과</h2>
-              <p className="section-intro">반복 Event는 5분 단위 Finding으로 묶어 보여줘요.</p>
+              <p className="section-intro">반복 이벤트는 5분 단위 탐지 결과로 묶어 보여줍니다.</p>
             </div>
             <span className="caption">최근 발생순</span>
           </div>
           <div className="toolbar runtime-toolbar">
             <div className="row">
-              <select className="select" aria-label="Cluster" value={filter.clusterId} onChange={(event) => setFilter({ ...filter, clusterId: event.target.value })}>
+              <select className="select" aria-label="클러스터" value={filter.clusterId} onChange={(event) => setFilter({ ...filter, clusterId: event.target.value })}>
                 <option value="logssey-prod">logssey-prod</option>
               </select>
-              <select className="select" aria-label="Namespace" value={filter.namespace} onChange={(event) => setFilter({ ...filter, namespace: event.target.value })}>
-                <option value="ALL">모든 Namespace</option>
+              <select className="select" aria-label="네임스페이스" value={filter.namespace} onChange={(event) => setFilter({ ...filter, namespace: event.target.value })}>
+                <option value="ALL">모든 네임스페이스</option>
                 <option value="reused">reused</option>
                 <option value="attack-lab">attack-lab</option>
               </select>
-              <select className="select" aria-label="검토 상태" value={filter.reviewStatus} onChange={(event) => setFilter({ ...filter, reviewStatus: event.target.value as RuntimeFindingFilter['reviewStatus'] })}>
-                <option value="ALL">모든 검토 상태</option>
-                <option value="UNREVIEWED">미확인</option>
-                <option value="REVIEWED">확인함</option>
+              <select className="select" aria-label="확인 상태" value={filter.reviewStatus} onChange={(event) => setFilter({ ...filter, reviewStatus: event.target.value as RuntimeFindingFilter['reviewStatus'] })}>
+                <option value="ALL">모든 확인 상태</option>
+                <option value="UNREVIEWED">확인 필요</option>
+                <option value="REVIEWED">확인 완료</option>
               </select>
               <select className="select" aria-label="규칙" value={filter.ruleKey} onChange={(event) => setFilter({ ...filter, ruleKey: event.target.value })}>
                 <option value="ALL">모든 규칙</option>
@@ -155,12 +157,12 @@ export function RuntimePage() {
             <FindingTable items={findings.data.items} onSelect={setSelectedId} />
           ) : (
             <EmptyState
-              title={collectionState === 'NOT_INSTALLED' ? '연결된 런타임 센서가 없어요' : '조건에 맞는 Finding이 없어요'}
-              description={collectionState === 'NOT_INSTALLED' ? 'Sensor 상태에서 설치 대상을 확인하세요.' : '필터를 바꾸거나 수집 상태를 확인해 보세요.'}
+              title={collectionState === 'NOT_INSTALLED' ? '연결된 런타임 센서가 없어요' : '조건에 맞는 탐지 결과가 없어요'}
+              description={collectionState === 'NOT_INSTALLED' ? '센서 상태에서 설치할 자산을 확인하세요.' : '필터를 바꾸거나 수집 상태를 확인해 보세요.'}
             />
           )}
           <div className="table-foot" role="status">
-            {findings.data?.totalCount ?? 0}개 Finding · 마지막 갱신 {formatTime(overview.data?.generatedAt ?? null)}
+            탐지 결과 {findings.data?.totalCount ?? 0}건 · 마지막 갱신 {formatTime(overview.data?.generatedAt ?? null)}
           </div>
         </section>
 
@@ -186,13 +188,13 @@ export function RuntimePage() {
 
 function FindingTable({ items, onSelect }: { items: RuntimeFinding[]; onSelect: (id: number) => void }) {
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="런타임 Finding 목록">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="런타임 탐지 결과 목록">
       <table>
         <thead>
           <tr>
-            <th scope="col">Finding</th>
+            <th scope="col">탐지 결과</th>
             <th scope="col">발생 위치</th>
-            <th scope="col">Process</th>
+            <th scope="col">프로세스</th>
             <th scope="col">센서 등급</th>
             <th scope="col">판정</th>
             <th scope="col">최근 발생</th>
@@ -209,7 +211,7 @@ function FindingTable({ items, onSelect }: { items: RuntimeFinding[]; onSelect: 
               </td>
               <td>
                 {finding.asset?.workloadName ?? finding.asset?.podName ?? '자산 연결 대기'}
-                <span className="asset">{finding.asset ? `${finding.asset.namespace} / ${finding.asset.containerName ?? 'Container 미확인'}` : 'Context 재연결 중'}</span>
+                <span className="asset">{finding.asset ? `${finding.asset.namespace} / ${finding.asset.containerName ?? '컨테이너 확인 필요'}` : '자산 정보 재연결 중'}</span>
               </td>
               <td>
                 {finding.process.executable ?? '미확인'}
@@ -233,7 +235,7 @@ function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeo
   return (
     <section className="card list-card">
       <div className="card-head">
-        <div><h2>Sensor 상태</h2><p className="section-intro">Worker별 Falco·Tetragon 연결 상태입니다.</p></div>
+        <div><h2>센서 상태</h2><p className="section-intro">워커별 Falco·Tetragon 연결 상태입니다.</p></div>
         {sensors && <Badge label={runtimeCollectionLabel[sensors.collectionState]} tone={sensors.collectionState === 'HEALTHY' ? 'success' : 'high'} />}
       </div>
       {loading ? (
@@ -241,7 +243,7 @@ function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeo
       ) : sensors?.items.length ? (
         <div className="table-scroll">
           <table>
-            <thead><tr><th>Node</th><th>Sensor</th><th>상태</th><th>Version</th><th>마지막 Heartbeat</th><th>마지막 Event</th></tr></thead>
+            <thead><tr><th>노드</th><th>센서</th><th>상태</th><th>버전</th><th>마지막 연결</th><th>마지막 이벤트</th></tr></thead>
             <tbody>
               {sensors.items.map((sensor) => (
                 <tr key={sensor.sensorId}>
@@ -253,7 +255,7 @@ function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeo
           </table>
         </div>
       ) : (
-        <EmptyState title="등록된 Sensor가 없어요" description="Worker 3대의 Falco 설치부터 시작합니다." />
+        <EmptyState title="등록된 센서가 없어요" description="워커에 Falco를 설치하면 수집 상태를 확인할 수 있어요." />
       )}
     </section>
   )
@@ -291,9 +293,9 @@ function FindingDrawer({ finding, loading, onClose, onUpdated }: {
   })
 
   return (
-    <dialog className="drawer runtime-drawer" open aria-label="런타임 Finding 상세">
+    <dialog className="drawer runtime-drawer" open aria-label="런타임 탐지 결과 상세">
       <div className="drawer-head">
-        <div><span className="caption">{finding?.displayId ?? 'Finding 불러오는 중'}</span><h2>{finding?.rule.title ?? '런타임 Finding'}</h2></div>
+        <div><span className="caption">{finding?.displayId ?? '탐지 결과 불러오는 중'}</span><h2>{finding?.rule.title ?? '런타임 탐지 결과'}</h2></div>
         <button className="icon-btn" aria-label="상세 닫기" onClick={onClose}><Icon name="close" /></button>
       </div>
       {loading || !finding ? (
@@ -312,17 +314,17 @@ function FindingDrawer({ finding, loading, onClose, onUpdated }: {
             </div>
 
             <section><h3>발생 위치</h3><dl className="facts runtime-facts">
-              <dt>Cluster</dt><dd>{finding.asset?.clusterId ?? '연결 대기'}</dd>
-              <dt>Workload</dt><dd>{finding.asset ? `${finding.asset.namespace} / ${finding.asset.workloadName ?? finding.asset.podName}` : '연결 대기'}</dd>
+              <dt>클러스터</dt><dd>{finding.asset?.clusterId ?? '연결 대기'}</dd>
+              <dt>워크로드</dt><dd>{finding.asset ? `${finding.asset.namespace} / ${finding.asset.workloadName ?? finding.asset.podName}` : '연결 대기'}</dd>
               <dt>Pod</dt><dd>{finding.asset?.podName ?? '연결 대기'}</dd>
               <dt>Container</dt><dd>{finding.asset?.containerName ?? '연결 대기'}</dd>
-              <dt>Image</dt><dd>{finding.asset?.image ?? '미확인'}<span className="asset">{finding.asset?.imageDigest ?? 'Digest 미확인'}</span></dd>
-              <dt>Node</dt><dd>{finding.asset?.nodeName ?? '미확인'}</dd>
-              <dt>ServiceAccount</dt><dd>{finding.asset?.serviceAccountName ?? '미확인'}</dd>
+              <dt>이미지</dt><dd>{finding.asset?.image ?? '확인 필요'}<span className="asset">{finding.asset?.imageDigest ?? 'Digest 확인 필요'}</span></dd>
+              <dt>노드</dt><dd>{finding.asset?.nodeName ?? '확인 필요'}</dd>
+              <dt>서비스 계정</dt><dd>{finding.asset?.serviceAccountName ?? '확인 필요'}</dd>
             </dl></section>
 
             <section className="runtime-investigation"><h3>조사 정보</h3>
-              <label className="field">검토 상태<select className="select" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value as RuntimeReviewStatus)}><option value="UNREVIEWED">미확인</option><option value="REVIEWED">확인함</option></select></label>
+              <label className="field">확인 상태<select className="select" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value as RuntimeReviewStatus)}><option value="UNREVIEWED">확인 필요</option><option value="REVIEWED">확인 완료</option></select></label>
               <label className="field">조치 상태<select className="select" value={actionStatus} onChange={(event) => setActionStatus(event.target.value as RuntimeActionStatus)}>{Object.entries(runtimeActionLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label className="field">판정<select className="select" value={disposition} onChange={(event) => setDisposition(event.target.value as RuntimeDisposition)}>{Object.entries(runtimeDispositionLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label className="field">메모<textarea className="input runtime-note" maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="확인한 근거와 다음 조치를 기록하세요." /></label>

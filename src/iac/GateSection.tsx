@@ -3,7 +3,7 @@ import { Badge } from '@/components/Badge'
 import { fetchIacGates } from './api'
 import { formatDateTime, ruleTitle } from './labels'
 
-/** plan 전 검사 (S-01 E). 관문은 순서대로 돌고 하나라도 차단되면 뒤 관문은 돌지 않는다 */
+/** plan 전 점검 (S-01 E). 관문은 순서대로 돌고 하나라도 차단되면 뒤 관문은 돌지 않는다 */
 export function GateSection() {
   const gates = useQuery({ queryKey: ['iac', 'gates'], queryFn: fetchIacGates })
   const data = gates.data
@@ -12,7 +12,7 @@ export function GateSection() {
   return (
     <section className="card list-card" aria-labelledby="iac-gates-title">
       <div className="card-head">
-        <h2 id="iac-gates-title" tabIndex={-1}>plan 전 검사</h2>
+        <h2 id="iac-gates-title" tabIndex={-1}>plan 전 점검</h2>
         <span className="caption">main 기준 {formatDateTime(data?.mainCheckedAt ?? null)} · PR 차단은 최근 7일</span>
       </div>
       {gates.isPending ? (
@@ -21,7 +21,7 @@ export function GateSection() {
         <p className="notice error iac-card-body">관문 상태를 불러오지 못했어요.</p>
       ) : (
         <div className="iac-card-body">
-          {!checked && <p className="notice">main 브랜치 검사 기록이 아직 없어요. main 위반 수는 PR 검사만으로는 알 수 없어요.</p>}
+          {!checked && <p className="notice">main 브랜치 점검 기록이 아직 없어요. main 위반 수는 PR 점검만으로는 알 수 없어요.</p>}
           <ol className="iac-gates">
             {data.stages.map((stage) => (
               <li key={stage.stage}>

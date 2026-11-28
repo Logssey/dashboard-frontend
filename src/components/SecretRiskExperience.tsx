@@ -47,7 +47,7 @@ export function SecretRiskExperience({ experience, process, location, credential
   }
   return <div className="secret-risk-experience">
     <section className={`secret-risk-headline ${summary.status.toLowerCase()}`} aria-label="시크릿 노출 위험도 요약">
-      <div className="secret-risk-headline-status"><h3>시크릿 노출 위험도</h3><strong>{grade}</strong><span>{summary.held ? '기존 높은 판단 유지 · 독립 검토 필요' : summary.status === 'CURRENT' ? '현재 근거 기준' : summary.status === 'STALE' ? '이전 평가와 현재 사실 구분' : summary.status === 'METADATA_ONLY' ? '원문 노출 평가 대상 아님' : '위험 없음으로 판단하지 않음'}</span></div>
+      <div className="secret-risk-headline-status"><h3>시크릿 노출 위험도</h3><strong>{grade}</strong><span>{summary.held ? '기존 높은 판단 유지 · 별도 확인 필요' : summary.status === 'CURRENT' ? '현재 근거 기준' : summary.status === 'STALE' ? '이전 평가와 현재 사실 구분' : summary.status === 'METADATA_ONLY' ? '원문 노출 평가 대상 아님' : '위험 없음으로 판단하지 않음'}</span></div>
       {summary.held && <p>최근 자동 평가 {severityText(summary.automaticSeverity, summary.ruleId === 'R00' ? 'NOT_APPLICABLE' : undefined)} · 현재 유지 판단과 구분해요.</p>}
       <p role={processMessage ? 'status' : undefined}>{processMessage ?? experienceReason(experience)}</p>
       {process?.status === 'COMPLETED' && summary.ruleId === 'R99' && <p className="caption">평가는 완료됐지만 등급을 정할 근거가 부족해요. 아래 확인 항목을 보완하면 다시 평가해요.</p>}

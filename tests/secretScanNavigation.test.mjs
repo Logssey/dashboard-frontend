@@ -23,9 +23,9 @@ after(() => unlink(bundlePath))
 
 test('scan navigation asks for confirmation without registering an automatic scan', () => {
   const html = renderPage(SecretHistoryPage, '/secrets/history', '/secrets/history?request=scan')
-  assert.match(html, /승인된 범위를 검사할까요/)
-  assert.match(html, /검사 등록/)
-  assert.match(html, /disabled=""[^>]*>검사 등록/)
+  assert.match(html, /승인된 범위를 점검할까요/)
+  assert.match(html, /점검 등록/)
+  assert.match(html, /disabled=""[^>]*>점검 등록/)
 })
 
 test('scan request is an independent dialog and never silently chooses the first available connection', () => {
@@ -33,10 +33,10 @@ test('scan request is an independent dialog and never silently chooses the first
   const html = renderPage(SecretHistoryPage, '/secrets/history', '/secrets/history?request=scan', [[['secret-connections'], { items: [connection] }]])
   assert.match(html, /<dialog[^>]*secret-scan-request-dialog/)
   assert.match(html, /<option value="" selected="">연결 선택/)
-  assert.match(html, /disabled=""[^>]*>검사 등록/)
+  assert.match(html, /disabled=""[^>]*>점검 등록/)
   const explicit = renderPage(SecretHistoryPage, '/secrets/history', '/secrets/history?request=scan&connectionId=3', [[['secret-connections'], { items: [connection] }]])
   assert.match(explicit, /<option value="3" selected="">승인 연결/)
-  assert.doesNotMatch(explicit, /disabled=""[^>]*>검사 등록/)
+  assert.doesNotMatch(explicit, /disabled=""[^>]*>점검 등록/)
 })
 
 function renderPage(Component, path, url, entries = []) {
@@ -109,7 +109,7 @@ test('metadata skip reasons and unavailable legacy aggregates stay explicit', ()
   const run = { ...baseRun, status: 'SUCCEEDED', aggregationStatus: 'LEGACY_UNAVAILABLE', detection: stage('SKIPPED', 'NOT_APPLICABLE_METADATA', false), validation: stage('SKIPPED', 'NOT_APPLICABLE_METADATA', false), findingCount: null, distinctCredentialCount: null }
   const html = renderPage(SecretRunDetailPage, '/secrets/history/:runId', '/secrets/history/12', [[['secret-run', 12], run]])
   assert.match(html, /집계 확인 불가/)
-  assert.match(html, /키 값 검사 대상 아님/)
+  assert.match(html, /키 값 점검 대상 아님/)
   assert.match(html, /결과 확인 불가/)
   assert.doesNotMatch(html, /성공 범위<\/span><strong>7/)
 })
@@ -131,8 +131,8 @@ test('connection authentication success is separate from failed latest scan and 
   const html = renderPage(SecretConnectionsPage, '/secrets/connections', '/secrets/connections', [[['secret-connections-manage', 0, '', ''], { items: [connection], total: 1, page: 0, size: 12 }]])
   assert.match(html, /연결 확인됨/)
   assert.match(html, /SCAN-12 · 실패/)
-  assert.match(html, /SCAN-10 · 검사 완료/)
-  assert.match(html, /검사 대상<\/a>/)
+  assert.match(html, /SCAN-10 · 점검 완료/)
+  assert.match(html, /점검 대상<\/a>/)
   assert.match(html, /<button[^>]*disabled=""[^>]*>연결 테스트<\/button>/)
 })
 
@@ -172,8 +172,8 @@ test('Notion probe failure reasons explain connection configuration and access',
 })
 
 test('Notion incomplete source reasons identify the remaining collection gap', () => {
-  assert.match(scanReason('NOTION_CONTENT_CHANGED'), /검사 중 Notion 페이지가 변경/)
-  assert.match(scanReason('NOTION_UNSUPPORTED_BLOCK'), /일부 내용을 검사하지 못했어요/)
+  assert.match(scanReason('NOTION_CONTENT_CHANGED'), /점검 중 Notion 페이지가 변경/)
+  assert.match(scanReason('NOTION_UNSUPPORTED_BLOCK'), /일부 내용을 점검하지 못했어요/)
   assert.match(scanReason('NOTION_CURSOR_LOOP'), /이후 내용을 확인하지 못했어요/)
   assert.match(scanReason('NOTION_NOT_FOUND'), /연결 공유 설정/)
   for (const code of ['NOTION_BLOCK_LIMIT', 'NOTION_DEPTH_LIMIT', 'NOTION_TEXT_LIMIT', 'NOTION_REQUEST_LIMIT']) {
@@ -187,7 +187,7 @@ test('Notion connection probe explains authentication and uses server scan capab
   const connection = { connectionId: 9, provider: 'NOTION', safeDisplayAlias: '승인 문서 연결', connectionStatus: 'ACTIVE', approvedScopeCount: 1, scopeRevision: 1, latestProbe: { status: 'CONNECTED', reasonCode: null, checkedAt: '2026-11-06T00:00:00Z' }, lastFullScanAttempt: null, lastSuccessfulFullScan: null, nextDueAt: null, activeJob: null, capabilities: { canTest: true, canRun: true } }
   const html = renderPage(SecretConnectionsPage, '/secrets/connections', '/secrets/connections', [[['secret-connections-manage', 0, '', ''], { items: [connection], total: 1, page: 0, size: 12 }]])
   assert.match(html, /연결 확인됨/)
-  assert.match(html, /<button class="btn primary">검사 요청<\/button>/)
+  assert.match(html, /<button class="btn primary">점검 요청<\/button>/)
   assert.doesNotMatch(html, /신원·설치/)
 })
 
@@ -196,7 +196,7 @@ test('disabled Notion collection explains setup and blocks test and scan actions
   const html = renderPage(SecretConnectionsPage, '/secrets/connections', '/secrets/connections', [[['secret-connections-manage', 0, '', ''], { items: [connection], total: 1, page: 0, size: 12 }]])
   assert.match(html, /Notion 수집 연결 설정을 확인하세요/)
   assert.match(html, /<button[^>]*disabled=""[^>]*>연결 테스트<\/button>/)
-  assert.match(html, /<button[^>]*disabled=""[^>]*>검사 요청<\/button>/)
+  assert.match(html, /<button[^>]*disabled=""[^>]*>점검 요청<\/button>/)
   assert.doesNotMatch(html, /href="\/secrets\/history\?request=scan/)
 })
 test('history displays server total and real detail links without page-level metric cards', () => {
@@ -232,8 +232,8 @@ test('connection and scope entry ignore old modes while preserving object links'
   for (const origin of ['TEST', 'PRODUCTION']) {
     const connections = renderPage(SecretConnectionsPage, '/secrets/connections', `/secrets/connections?origin=${origin}`, [[['secret-connections-manage', 0, '', ''], { items: [connection], total: 1, page: 0, size: 12 }]])
     assert.match(connections, /결제 서비스/)
-    assert.match(connections, /검사 진행 중/)
-    assert.doesNotMatch(connections, /진행 중인 검사 보기/)
+    assert.match(connections, /점검 진행 중/)
+    assert.doesNotMatch(connections, /진행 중인 점검 보기/)
     assert.doesNotMatch(connections, /범위 출처|운영·시험|시험 출처/)
     assert.ok(hrefs(connections).some((href) => href.includes('/secrets/connections/3/scopes')))
     const coverage = { lastAttempt: connection.lastFullScanAttempt, lastSuccessfulScan: connection.lastSuccessfulFullScan, freshness: 'CURRENT', gapReasonCodes: [], nextDueAt: null }
@@ -241,7 +241,7 @@ test('connection and scope entry ignore old modes while preserving object links'
     assert.ok(hrefs(scopes).some((href) => navUrl(href).searchParams.get('settings') === 'validation'))
     assert.doesNotMatch(scopes, /출처·보관 규칙 확인|자료 용도|시험 출처/)
     const legacy = renderPage(SecretClassificationQueuePage, '/secrets/connections/review', `/secrets/connections/review?origin=${origin}`)
-    assert.match(legacy, /연결에서 검사 대상을 선택하세요/)
+    assert.match(legacy, /연결에서 점검 대상을 선택하세요/)
     assert.equal(hrefs(legacy)[0], '/secrets/connections')
   }
 })
@@ -271,7 +271,7 @@ test('scan request suppresses only known bootstrap labels and has a task-specifi
   const html = renderPage(SecretHistoryPage, '/secrets/history', '/secrets/history?request=scan&connectionId=3&origin=TEST', [[['secret-connections'], { items: [connection] }]])
   assert.match(html, /GitHub · 연결 3/)
   assert.doesNotMatch(html, /GitHub fixtures/)
-  assert.match(html, /aria-label="검사 요청 닫기"/)
+  assert.match(html, /aria-label="점검 요청 닫기"/)
   assert.equal(scanConnectionLabel({ ...connection, displayName: '결제 운영 저장소' }), '결제 운영 저장소')
   assert.equal(scanConnectionLabel({ ...connection, safeDisplayAlias: '팀 승인 연결' }), '팀 승인 연결')
   assert.equal(scanConnectionLabel({ ...connection, displayName: 'GitHub fixtures custom' }), 'GitHub fixtures custom')
@@ -282,10 +282,10 @@ test('actual findings lead the result page, with success scopes collapsed and fa
   const html = renderPage(SecretRunDetailPage, '/secrets/history/:runId', '/secrets/history/12?origin=TEST', [[['secret-run', 12], complete]])
   assert.ok(html.indexOf('id="results-title"') < html.indexOf('id="coverage-title"'))
   assert.ok(html.indexOf('이 실행의 탐지 근거') < html.indexOf('id="coverage-title"'))
-  assert.match(html, /탐지 근거 \(Finding\)<\/span><strong>23건/)
+  assert.match(html, /탐지 근거<\/span><strong>23건/)
   assert.match(html, /고유 키 후보<\/span><strong>9개/)
   assert.match(html, /처음 발견한 키 후보<\/span><strong>—/)
-  assert.match(html, /<details class="secret-run-scope-details"><summary>검사 범위 자세히/)
+  assert.match(html, /<details class="secret-run-scope-details"><summary>점검 범위 자세히/)
   const beforeTechnical = html.slice(0, html.indexOf('<details class="card secret-scan-technical"'))
   assert.doesNotMatch(beforeTechnical, /적용 여부 미기록|관측 시각 미기록/)
   assert.match(beforeTechnical, /키 인증 확인<\/span><strong>건너뜀/)
@@ -300,7 +300,7 @@ test('branch-level result and current target labels use structured coordinates i
   const currentHtml = renderPage(SecretConnectionScopesPage, '/secrets/connections/:connectionId/scopes', '/secrets/connections/3/scopes', [[['secret-connection-scopes', 3, 0, '', false], { items: [current], total: 1, page: 0, size: 20 }]])
   assert.match(currentHtml, /브랜치 develop/)
   assert.match(currentHtml, /폴더 config\//)
-  const old = { ...scope, contentType: 'GITHUB_REPOSITORY_FILES', safeDisplayAlias: '이전 검사', githubTarget: { repository: 'Logssey/application', branch: 'main', path: '' }, approvedRef: 'github://private-ref-must-not-render' }
+  const old = { ...scope, contentType: 'GITHUB_REPOSITORY_FILES', safeDisplayAlias: '이전 점검', githubTarget: { repository: 'Logssey/application', branch: 'main', path: '' }, approvedRef: 'github://private-ref-must-not-render' }
   const historyHtml = renderPage(SecretRunDetailPage, '/secrets/history/:runId', '/secrets/history/12', [[['secret-run', 12], { ...baseRun, provider: 'GITHUB', scopeResults: [old] }]])
   assert.match(historyHtml, /브랜치 main/)
   assert.match(historyHtml, /이 브랜치 전체/)

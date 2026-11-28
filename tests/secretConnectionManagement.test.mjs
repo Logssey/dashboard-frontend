@@ -431,7 +431,7 @@ test('creation form uses App credentials and never requests AWS access keys', ()
   const html = render(api.SecretConnectionManager, managerProps(null), [
     [['secret-connection-setup-options'], setup]
   ])
-  assert.match(html, /연결 정보 입력 → 검사 대상 선택/)
+  assert.match(html, /연결 정보 입력 → 점검 대상 선택/)
   assert.match(html, /App ID/)
   assert.match(html, /Installation ID/)
   assert.match(html, /autoComplete="off"|autocomplete="off"/)
@@ -567,7 +567,7 @@ test('Notion retains test and scan controls while GitHub/AWS receive settings', 
     ]
   ])
   assert.match(html, /연결 테스트/)
-  assert.match(html, /검사 요청/)
+  assert.match(html, /점검 요청/)
   assert.match(html, /\+ 연결 추가/)
   assert.doesNotMatch(html, />설정<\/button>/)
   const githubHtml = render(api.SecretConnectionsPage, {}, [
@@ -869,7 +869,7 @@ test('saved connection readiness exposes server and scope blockers without claim
       ],
     },
   } }))
-  assert.match(html, /검사 사용 중/)
+  assert.match(html, /점검 사용 중/)
   assert.match(html, /서버 기능 꺼짐/)
   assert.match(html, /2 \/ 6개 대상에서 허용/)
   assert.match(html, /서버와 워커의 검증 기능 설정을 맞춰야/)
@@ -881,9 +881,9 @@ test('default storage policy shows approved rules and keeps read-only users from
   const html = render(api.SecretDefaultStoragePolicy, { connectionId: 7 }, [[['secret-default-storage-policy', 7], {
     selectedPolicyId: 3, selectedPolicyVersion: 2, settingsVersion: 8, canManage: false,
     applicableScopeCount: 4, ruleUpdateRequiredScopeCount: 2,
-    policyOptions: [{ policyId: 3, version: 2, label: '보관 허용 · 검사 대상 4개' }],
+    policyOptions: [{ policyId: 3, version: 2, label: '보관 허용 · 점검 대상 4개' }],
   }]])
-  assert.match(html, /보관 허용 · 검사 대상 4개/)
+  assert.match(html, /보관 허용 · 점검 대상 4개/)
   assert.match(html, /규칙 보완 2개/)
   assert.match(html, /disabled=""/)
   assert.doesNotMatch(html, /모든 대상 정상|전체 안전/)

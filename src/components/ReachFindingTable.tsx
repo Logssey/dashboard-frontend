@@ -19,11 +19,11 @@ export function reachEvidenceText(item: ReachFindingListItem): string {
 /** 배포 묶음 제목의 설명. 목록은 실행 중 이미지부터 온다 (API-04 기본 정렬, SCR-02) */
 const deploymentGroupHint: Record<ReachDeployment, string> = {
   RUNNING: '운영 클러스터에서 지금 돌고 있는 이미지',
-  UNKNOWN: '저장소 검사거나 클러스터 조회가 없어 실행 여부를 모르는 대상',
+  UNKNOWN: '저장소 점검거나 클러스터 조회가 없어 실행 여부를 모르는 대상',
   NOT_RUNNING: '클러스터를 조회했는데 돌고 있지 않은 이미지',
 }
 
-/** 배포 상태가 둘 이상 섞였을 때만 묶음 제목을 단다. 검사 하나나 배포 필터 하나면 모두 같아서 달지 않는다 */
+/** 배포 상태가 둘 이상 섞였을 때만 묶음 제목을 단다. 점검 하나나 배포 필터 하나면 모두 같아서 달지 않는다 */
 export function deploymentGroupStarts(items: ReachFindingListItem[]): Set<number> {
   const starts = new Set<number>()
   if (new Set(items.map((item) => item.deployment)).size < 2) return starts
@@ -33,11 +33,11 @@ export function deploymentGroupStarts(items: ReachFindingListItem[]): Set<number
   return starts
 }
 
-/** SCR-02 취약점 목록. 같은 CVE라도 패키지 사본이 다르면 다른 행이다 */
+/** SCR-02 탐지 결과. 같은 CVE라도 패키지 사본이 다르면 다른 행이다 */
 export function ReachFindingTable({ items, onSelect }: { items: ReachFindingListItem[]; onSelect: (id: number) => void }) {
   const groupStarts = deploymentGroupStarts(items)
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="취약점 목록. 좁은 화면에서는 가로로 스크롤하세요.">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="탐지 결과. 좁은 화면에서는 가로로 스크롤하세요.">
       <table className="reach-table security-findings-table">
         <thead>
           <tr>

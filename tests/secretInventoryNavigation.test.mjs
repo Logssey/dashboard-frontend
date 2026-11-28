@@ -56,9 +56,9 @@ test('independent key detail displays present, missing and unknown together with
   const html = renderPage(SecretKeyDetailPage, '/secrets/:secretId', `/secrets/12?${params}`, [
     [['secret-detail', 12, 'ALL'], item], [['secret-key-locations', 12, filters, 0], locations],
   ])
-  assert.match(html, /마지막 검사에서 발견/)
-  assert.match(html, /마지막 검사에서 미발견/)
-  assert.match(html, /검사 근거 미확인/)
+  assert.match(html, /마지막 점검에서 발견/)
+  assert.match(html, /마지막 점검에서 미발견/)
+  assert.match(html, /점검 근거 미확인/)
   assert.match(html, /현재 존재 확인 불가/)
   assert.match(html, /열람 가능한 위치 기준/)
   assert.doesNotMatch(html, /시험 출처|합성 데이터 여부 미확인/)
@@ -69,7 +69,7 @@ test('independent key detail displays present, missing and unknown together with
   const linkedHtml = renderPage(SecretKeyDetailPage, '/secrets/:secretId', `/secrets/12?${params}`, [
     [['secret-detail', 12, 'ALL'], item], [['secret-key-locations', 12, filters, 0], linked],
   ])
-  assert.match(linkedHtml, /<details[^>]*><summary>조치·검사 근거 자세히<\/summary>/)
+  assert.match(linkedHtml, /<details[^>]*><summary>조치·점검 근거 자세히<\/summary>/)
   assert.match(linkedHtml, /조치 후 위치 미발견<\/dt><dd>근거 확인 필요/)
   assert.match(linkedHtml, /미발견과 체크 완료만으로 키 폐기·해결을 확정하지 않아요/)
   assert.doesNotMatch(linkedHtml, /must-not-render|해결 완료<\/button>/)
@@ -126,9 +126,9 @@ test('a failed latest scope scan preserves earlier success without claiming curr
       locationStateCounts: { presence: { PRESENT: 0, MISSING: 0, UNKNOWN: 1 } }, restrictedCoverage: true,
     }],
   ])
-  assert.match(html, /최근 검사 시도/)
-  assert.match(html, /마지막 검사 성공/)
-  assert.match(html, /최근 검사 일부 누락/)
+  assert.match(html, /최근 점검 시도/)
+  assert.match(html, /마지막 점검 성공/)
+  assert.match(html, /최근 점검 일부 누락/)
   assert.doesNotMatch(html, /기록된 승인 범위 확인|확인된 누락 없음/)
 })
 test('initial loading and malformed key links do not invent zero counts', () => {

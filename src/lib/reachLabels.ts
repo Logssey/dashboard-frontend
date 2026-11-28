@@ -40,14 +40,14 @@ export const reachStatusLabel: Record<ReachStatus, string> = {
 
 export const reachMethodLabel: Record<ReachMethod, string> = {
   CALLGRAPH: '코드 호출 경로 분석',
-  RULE: '검사 규칙',
-  MANUAL: '담당자 검토',
+  RULE: '점검 규칙',
+  MANUAL: '담당자 확인',
 }
 
 export const reachReviewLabel: Record<ReachReviewState, string> = {
-  UNREVIEWED: '검토 전',
+  UNREVIEWED: '확인 필요',
   PROVISIONAL: '임시 판단',
-  CONFIRMED: '확정',
+  CONFIRMED: '확인 완료',
 }
 
 export const reachL3Order: ReachL3Level[] = ['REGION', 'FUNCTION', 'NONE', 'NOT_RECORDED']
@@ -88,8 +88,8 @@ export const reachNotAnalyzedReasonLabel: Record<ReachNotAnalyzedReason, string>
 }
 
 export const reachResetReasonLabel: Record<ReachResetReason, string> = {
-  VERDICT_CHANGED: '재검토 필요: 판정 바뀜',
-  EVIDENCE_CHANGED: '재검토 필요: 근거 바뀜',
+  VERDICT_CHANGED: '재확인 필요: 판정 변경',
+  EVIDENCE_CHANGED: '재확인 필요: 판단 근거 변경',
 }
 
 export const reachMatchedConditionLabel: Record<string, string> = {
@@ -109,13 +109,13 @@ export const reachStatusTone: Record<ReachStatus, string> = {
 
 // ---- 워크로드 (SCR-04) ----
 
-/** 화면 기본 순서: 불일치 → 검사 없음 → 일치 (SCR-04-06). 손볼 것이 위로 온다 */
+/** 화면 기본 순서: 불일치 → 점검 없음 → 일치 (SCR-04-06). 손볼 것이 위로 온다 */
 export const reachScanMatchOrder: ReachScanMatchStatus[] = ['MISMATCH', 'NO_SCAN', 'MATCH']
 
 export const reachScanMatchLabel: Record<ReachScanMatchStatus, string> = {
   MATCH: '일치',
   MISMATCH: '불일치',
-  NO_SCAN: '검사 없음',
+  NO_SCAN: '점검 없음',
 }
 
 export const reachSourceLabel: Record<string, string> = {
@@ -123,7 +123,7 @@ export const reachSourceLabel: Record<string, string> = {
   CLUSTER_READER: '자동',
 }
 
-// ---- 검사 (SCR-05) ----
+// ---- 점검 (SCR-05) ----
 
 export const reachScanStatusOrder: ReachScanStatus[] = ['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED']
 export const reachTriggerOrder: ReachTrigger[] = ['MANUAL', 'PR', 'IMAGE_BUILD', 'SCHEDULE']
@@ -196,7 +196,7 @@ export const reachHistoryKindLabel: Record<string, string> = {
   RESET: '되돌림',
 }
 
-// ---- CI 검사 (SCR-05-10) ----
+// ---- CI 점검 (SCR-05-10) ----
 
 export const reachCiPolicyLabel: Record<string, string> = {
   REPORT_ONLY: '리포트 전용',

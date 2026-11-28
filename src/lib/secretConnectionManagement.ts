@@ -98,7 +98,7 @@ function encodeApprovedRefSegment(value: string): string {
 
 export function githubTargetsError(targets: GitHubScanTarget[]): string | null {
   if (targets.length > 100)
-    return '검사 대상은 한 연결에 최대 100개까지 등록할 수 있어요.'
+    return '점검 대상은 한 연결에 최대 100개까지 등록할 수 있어요.'
   const branchPaths = new Map<string, string[]>()
   for (const target of targets) {
     if (
@@ -188,7 +188,7 @@ export function connectionManagementError(error: unknown): string {
   if (error.status === 409)
     return '연결 설정이 변경되었거나 실행 조건이 달라졌어요. 최신 설정을 다시 조회하세요.'
   if (error.status === 400 || error.status === 422)
-    return '입력값과 검사 대상 형식을 확인하세요.'
+    return '입력값과 점검 대상 형식을 확인하세요.'
   if (error.status === 429) return '요청이 많아요. 잠시 후 다시 시도하세요.'
   if (error.status === 503)
     return '인증 저장소나 연결 서비스를 사용할 수 없어요. 서버 설정을 확인하세요.'

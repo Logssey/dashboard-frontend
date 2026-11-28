@@ -26,7 +26,7 @@ export function location(finding: Pick<CodeFinding, 'path' | 'line'>): string {
   return finding.line ? `${finding.path}:${finding.line}` : finding.path
 }
 
-/** 검사한 커밋의 그 줄 (GitHub) */
+/** 점검한 커밋의 그 줄 (GitHub) */
 export function sourceUrl(finding: Pick<CodeFinding, 'repository' | 'commit' | 'path' | 'line'>): string {
   const path = finding.path.split('/').map(encodeURIComponent).join('/')
   return `https://github.com/${finding.repository}/blob/${finding.commit}/${path}${finding.line ? `#L${finding.line}` : ''}`

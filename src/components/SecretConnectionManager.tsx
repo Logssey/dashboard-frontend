@@ -66,7 +66,7 @@ function CredentialFields({
         <ol>
           <li>GitHub 조직 설정의 Developer settings → GitHub Apps에서 App ID를 확인하세요.</li>
           <li>Install App의 설치 설정 주소에 있는 숫자가 Installation ID예요.</li>
-          <li>검사할 저장소와 Contents 읽기 권한을 허용하고, App의 개인 키 PEM 파일을 선택하세요.</li>
+          <li>점검할 저장소와 Contents 읽기 권한을 허용하고, App의 개인 키 PEM 파일을 선택하세요.</li>
         </ol>
       </details>
       <label htmlFor={`${prefix}-app`}>
@@ -213,7 +213,7 @@ function CreateConnectionForm({
         void submit()
       }}
     >
-      <p className="secret-manager-step">연결 정보 입력 → 검사 대상 선택</p>
+      <p className="secret-manager-step">연결 정보 입력 → 점검 대상 선택</p>
       <fieldset disabled={busy || !setup.enabled || !setup.canCreate}>
         <legend>연결 정보</legend>
         <label>
@@ -431,7 +431,7 @@ function GitHubTargetRow({
             onChange({ ...target, path: event.target.value })
           }
         />
-        <small>비워두면 저장소 전체를 검사해요.</small>
+        <small>비워두면 저장소 전체를 점검해요.</small>
       </label>
     </div>
   )
@@ -509,7 +509,7 @@ function GitHubTargetsForm({
                   path: target.path.trim()
                 }))
               }),
-            '검사 대상을 저장했어요. 아래에서 실행 준비 상태를 확인하세요.'
+            '점검 대상을 저장했어요. 아래에서 실행 준비 상태를 확인하세요.'
           )
       }}
     >
@@ -548,9 +548,9 @@ function GitHubTargetsForm({
         </button>
       )}
       <fieldset disabled={disabled} className="secret-manager-target-list">
-        <legend className="sr-only">GitHub 검사 대상</legend>
+        <legend className="sr-only">GitHub 점검 대상</legend>
         {!rows.length && (
-          <p className="secret-manager-empty">등록된 검사 대상이 없어요.</p>
+          <p className="secret-manager-empty">등록된 점검 대상이 없어요.</p>
         )}
         {rows.map((row) => (
           <GitHubTargetRow
@@ -596,7 +596,7 @@ function GitHubTargetsForm({
             ])
           }
         >
-          + 검사 대상 추가
+          + 점검 대상 추가
         </button>
       </fieldset>
       {error && (
@@ -605,20 +605,20 @@ function GitHubTargetsForm({
         </p>
       )}
       {changed && !targets.length && (
-        <p className="notice">검사 대상을 모두 삭제하면 연결이 일시중지돼요.</p>
+        <p className="notice">점검 대상을 모두 삭제하면 연결이 일시중지돼요.</p>
       )}
       {settings.capabilities?.activateTargets && targets.length > 0 && <label className="secret-manager-checkbox">
         <input type="checkbox" checked={activate} disabled={disabled} onChange={(event) => setActivate(event.target.checked)} />
-        <span><strong>저장 후 검사 사용</strong><small>수동 검사와 6시간 주기 검사를 사용할 수 있어요.</small></span>
+        <span><strong>저장 후 점검 사용</strong><small>수동 점검과 6시간 주기 점검을 사용할 수 있어요.</small></span>
       </label>}
-      {settings.scanLimits && <p className="caption">검사 한도 · 텍스트 {settings.scanLimits.maxFiles.toLocaleString()}개 · 파일당 {Math.round(settings.scanLimits.maxFileBytes / 1_048_576)}MB · 총 {Math.round(settings.scanLimits.maxTotalBytes / 1_048_576)}MB. 이미지 등 본문 검사 대상에서 제외한 파일과 읽지 못한 파일을 결과에서 구분해요.</p>}
+      {settings.scanLimits && <p className="caption">점검 한도 · 텍스트 {settings.scanLimits.maxFiles.toLocaleString()}개 · 파일당 {Math.round(settings.scanLimits.maxFileBytes / 1_048_576)}MB · 총 {Math.round(settings.scanLimits.maxTotalBytes / 1_048_576)}MB. 이미지 등 본문 점검 대상에서 제외한 파일과 읽지 못한 파일을 결과에서 구분해요.</p>}
       <div className="secret-manager-footer">
         <button
           className="btn primary"
           type="submit"
           disabled={disabled || !!error || !changed}
         >
-          검사 대상 저장
+          점검 대상 저장
         </button>
       </div>
     </form>
@@ -663,7 +663,7 @@ function AwsTargetsForm({
                 awsTargets: targets,
                 ...(settings.capabilities?.activateTargets ? { activate } : {})
               }),
-            '검사 대상을 저장했어요. 아래에서 실행 준비 상태를 확인하세요.'
+            '점검 대상을 저장했어요. 아래에서 실행 준비 상태를 확인하세요.'
           )
       }}
     >
@@ -719,11 +719,11 @@ function AwsTargetsForm({
         키 상태·버킷 설정·비밀 이름 등 메타데이터를 조회해요.
       </p>
       {changed && !targets.length && (
-        <p className="notice">검사 대상을 모두 삭제하면 연결이 일시중지돼요.</p>
+        <p className="notice">점검 대상을 모두 삭제하면 연결이 일시중지돼요.</p>
       )}
       {settings.capabilities?.activateTargets && targets.length > 0 && <label className="secret-manager-checkbox">
         <input type="checkbox" checked={activate} disabled={disabled} onChange={(event) => setActivate(event.target.checked)} />
-        <span><strong>저장 후 검사 사용</strong><small>선택한 메타데이터의 수동·정기 검사를 사용해요.</small></span>
+        <span><strong>저장 후 점검 사용</strong><small>선택한 메타데이터의 수동·정기 점검을 사용해요.</small></span>
       </label>}
       <div className="secret-manager-footer">
         <button
@@ -731,7 +731,7 @@ function AwsTargetsForm({
           type="submit"
           disabled={disabled || !changed}
         >
-          검사 대상 저장
+          점검 대상 저장
         </button>
       </div>
     </form>
@@ -793,13 +793,13 @@ function ConnectionInfoForm({
           />
           <span>
             <strong>연결 활성화</strong>
-            <small>활성 연결에서 정기 검사와 수동 검사를 실행해요.</small>
+            <small>활성 연결에서 정기 점검과 수동 점검을 실행해요.</small>
           </span>
         </label>
       </fieldset>
       {!active && (!settings.credentialConfigured || !hasTargets) && (
         <p className="caption">
-          인증과 검사 대상을 등록하면 활성화할 수 있어요.
+          인증과 점검 대상을 등록하면 활성화할 수 있어요.
         </p>
       )}
       <div className="secret-manager-footer">
@@ -857,7 +857,7 @@ export function SecretConnectionCredentialForm({
     try {
       await save(
         () => updateSecretConnection(settings.connectionId, payload),
-        '인증을 저장했어요. 검사 대상을 확인하고 연결을 활성화하세요.'
+        '인증을 저장했어요. 점검 대상을 확인하고 연결을 활성화하세요.'
       )
     } finally {
       setDraft((current) => ({ ...current, privateKey: '' }))
@@ -927,7 +927,7 @@ export function SecretConnectionCredentialForm({
                       settings.connectionId,
                       settings.scopeVersion
                     ),
-                  '인증을 복구했어요. 검사 대상을 확인하고 연결을 활성화하세요.'
+                  '인증을 복구했어요. 점검 대상을 확인하고 연결을 활성화하세요.'
                 )
               }
             >
@@ -1040,7 +1040,7 @@ function ConnectionEditor({
   const [tab, setTab] = useState<'targets' | 'info' | 'credential'>('targets')
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState(
-    newlyCreated ? '연결을 만들었어요. 검사 대상을 선택하세요.' : ''
+    newlyCreated ? '연결을 만들었어요. 점검 대상을 선택하세요.' : ''
   )
   const [stale, setStale] = useState(false)
   const disabled = busy || !settings.canManage || !setup.enabled || stale
@@ -1131,7 +1131,7 @@ function ConnectionEditor({
           disabled={busy}
           onClick={() => setTab('targets')}
         >
-          검사 대상
+          점검 대상
         </button>
         <button
           className={tab === 'info' ? 'active' : ''}
@@ -1203,7 +1203,7 @@ function ConnectionEditor({
                       displayName: settings.displayName,
                       status: 'ACTIVE'
                     }),
-                  '연결을 활성화했어요. 연결 테스트와 검사를 시작할 수 있어요.'
+                  '연결을 활성화했어요. 연결 테스트와 점검을 시작할 수 있어요.'
                 )
               }
             >

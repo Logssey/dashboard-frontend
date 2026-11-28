@@ -1,6 +1,6 @@
 import type { RunFilters } from '../api/secretRuns'
 
-export const scanTypes = { ALL: '전체 실행', SCHEDULED: '정기 전체 검사', MANUAL: '수동 전체 검사', REVALIDATION: '위치별 재검증' } as const
+export const scanTypes = { ALL: '전체 실행', SCHEDULED: '정기 전체 점검', MANUAL: '수동 전체 점검', REVALIDATION: '위치별 재검증' } as const
 export const scanPlatforms = { GITHUB: 'GitHub', AWS: 'AWS', NOTION: 'Notion', KUBERNETES: 'Kubernetes' } as const
 export const scanStatuses = { PENDING: '대기', RUNNING: '진행 중', SUCCEEDED: '정상 종료', PARTIAL: '부분 실패', FAILED: '실패', CANCELLED: '취소' } as const
 export const terminalRunStatuses = new Set(['SUCCEEDED', 'PARTIAL', 'FAILED', 'CANCELLED'])
@@ -10,7 +10,7 @@ export function scanConnectionLabel(connection: { connectionId: number; provider
   if (connection.safeDisplayAlias) return connection.safeDisplayAlias
   const legacyNames = ['GitHub fixtures (local)', 'AWS IAM metadata (dev)']
   if (connection.displayName && !legacyNames.includes(connection.displayName)) return connection.displayName
-  const provider = scanPlatforms[connection.provider as keyof typeof scanPlatforms] ?? '검사 연결'
+  const provider = scanPlatforms[connection.provider as keyof typeof scanPlatforms] ?? '점검 연결'
   return `${provider} · 연결 ${connection.connectionId}`
 }
 
@@ -80,7 +80,7 @@ export function scanStatus(status: string): string {
   return Object.hasOwn(scanStatuses, status) ? scanStatuses[status as keyof typeof scanStatuses] : status === 'SKIPPED' ? '건너뜀' : status === 'LEASED' ? '진행 중' : '미확인'
 }
 export function scanRunStatus(status: string): string {
-  return ['SUCCEEDED', 'PARTIAL', 'SKIPPED'].includes(status) ? '검사 완료' : scanStatus(status)
+  return ['SUCCEEDED', 'PARTIAL', 'SKIPPED'].includes(status) ? '점검 완료' : scanStatus(status)
 }
 /** datetime-local is explicitly KST, independent of the browser's local timezone. */
 export function kstInput(value: string | null): string {
@@ -96,7 +96,7 @@ export function scopeTypeLabel(type: string): string {
 export function scanReason(code: string | null | undefined): string {
   if (!code) return '상세 근거 미기록'
   const reasonLabels: Record<string, string> = {
-    NO_OBJECTS: '검사할 수집 항목 없음',
+    NO_OBJECTS: '점검할 수집 항목 없음',
     NO_CANDIDATES: '유효성을 확인할 키 후보 없음',
     NO_SUPPORTED_VALIDATOR: '지원되는 키 인증 확인 방식 없음',
     DETECTION_NOT_RUN: '탐지 단계 미실행',
@@ -119,11 +119,11 @@ export function scanReason(code: string | null | undefined): string {
     NOTION_PROVIDER_ACCESS_BLOCKED: 'Notion에서 API 접근을 제한했어요. 연결 설정과 관리자 정책을 확인하세요.',
     NOTION_SOURCE_UNAVAILABLE: 'Notion 페이지 응답을 확인하지 못했어요.',
     NOTION_TIMEOUT: 'Notion 읽기 시간이 초과돼 일부 내용을 확인하지 못했어요.',
-    NOTION_MALFORMED_RESPONSE: 'Notion 응답 형식을 확인하지 못해 검사를 마치지 못했어요.',
+    NOTION_MALFORMED_RESPONSE: 'Notion 응답 형식을 확인하지 못해 점검을 마치지 못했어요.',
     NOTION_RESPONSE_TOO_LARGE: 'Notion 응답이 읽기 크기 제한을 초과했어요.',
     NOTION_IN_TRASH: '승인 페이지가 휴지통에 있어 본문을 확인하지 못했어요.',
-    NOTION_CONTENT_CHANGED: '검사 중 Notion 페이지가 변경됐어요. 다시 검사해 확인하세요.',
-    NOTION_UNSUPPORTED_BLOCK: '지원 범위 밖 블록이 있어 일부 내용을 검사하지 못했어요.',
+    NOTION_CONTENT_CHANGED: '점검 중 Notion 페이지가 변경됐어요. 다시 점검해 확인하세요.',
+    NOTION_UNSUPPORTED_BLOCK: '지원 범위 밖 블록이 있어 일부 내용을 점검하지 못했어요.',
     NOTION_BLOCK_LIMIT: '블록 수 제한에 도달해 나머지 내용을 확인하지 못했어요.',
     NOTION_DEPTH_LIMIT: '블록 중첩 깊이 제한에 도달해 일부 내용을 확인하지 못했어요.',
     NOTION_TEXT_LIMIT: '본문 크기 제한에 도달해 일부 내용을 확인하지 못했어요.',
@@ -133,21 +133,21 @@ export function scanReason(code: string | null | undefined): string {
   }
   if (Object.hasOwn(reasonLabels, code)) return reasonLabels[code]
   if (code.includes('ACCESS_DENIED') || code.includes('ACCOUNT_MISMATCH')) return '접근 권한 확인 필요'
-  if (code.includes('NOT_APPLICABLE') || code.includes('METADATA')) return '키 값 검사 대상 아님'
-  if (code.includes('NEVER_SCANNED') || code.includes('REVISION_UNCHECKED')) return '현재 승인 범위 검사 전'
-  if (code.includes('OVERDUE')) return '검사 예정 시각 지남'
+  if (code.includes('NOT_APPLICABLE') || code.includes('METADATA')) return '키 값 점검 대상 아님'
+  if (code.includes('NEVER_SCANNED') || code.includes('REVISION_UNCHECKED')) return '현재 승인 범위 점검 전'
+  if (code.includes('OVERDUE')) return '점검 예정 시각 지남'
   if (code.includes('PAUSED')) return '연결 또는 범위 일시중지'
-  if (code.includes('NOT_SCHEDULED')) return '정기 검사 일정 없음'
+  if (code.includes('NOT_SCHEDULED')) return '정기 점검 일정 없음'
   if (code.includes('RATE_LIMITED')) return '요청 한도 도달'
-  if (code.includes('CANCELLED')) return '작업 취소로 미검사'
-  if (code.includes('UNSUPPORTED') || code.includes('NOT_SUPPORTED')) return '지원하지 않는 검사'
-  if (code.includes('DISABLED')) return '검사 설정 비활성'
+  if (code.includes('CANCELLED')) return '작업 취소로 미점검'
+  if (code.includes('UNSUPPORTED') || code.includes('NOT_SUPPORTED')) return '지원하지 않는 점검'
+  if (code.includes('DISABLED')) return '점검 설정 비활성'
   if (code.includes('NON_TEXT') || code.includes('BINARY')) return '텍스트가 아닌 항목 제외'
   if (code.includes('TOO_LARGE') || code.includes('LIMIT')) return '읽기 제한 도달'
   if (code.includes('LEGACY') || code.includes('NOT_RECORDED') || code.includes('LINK_UNAVAILABLE')) return '확인 근거 미기록'
   if (code.includes('UNAVAILABLE') || code.includes('TEMPORARY')) return '원천 응답 확인 불가'
-  if (code.includes('INCOMPLETE')) return '최근 검사 일부 누락'
-  return '검사 근거 확인 필요'
+  if (code.includes('INCOMPLETE')) return '최근 점검 일부 누락'
+  return '점검 근거 확인 필요'
 }
 export function hasScopeAggregation(run: { aggregationStatus: string; successfulScopeCount: number | null; scopeCount: number }): boolean {
   return ['AVAILABLE', 'COMPLETE', 'VERIFIED'].includes(run.aggregationStatus) && run.successfulScopeCount != null && run.scopeCount > 0
