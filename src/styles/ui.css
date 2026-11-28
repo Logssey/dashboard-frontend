@@ -135,6 +135,8 @@ main { padding: 36px 40px 24px; max-width: var(--content-max); margin: auto; }
 .summary-metric-label { color: var(--text-muted); font-size: 13px; font-weight: 600; }
 .page-state { min-height: 220px; display: grid; justify-items: center; align-content: center; gap: 16px; padding: 44px 28px; text-align: center; }
 .page-state.compact { min-height: 140px; padding-block: 28px; }
+.page-state.embedded { min-height: 180px; border: 0; border-radius: 0; background: transparent; }
+.page-state.embedded.compact { min-height: 140px; }
 .page-state-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; color: var(--primary-text); background: var(--primary-soft); }
 .page-state-icon .icon { width: 23px; height: 23px; }
 .page-state.error .page-state-icon { color: var(--critical); background: var(--critical-soft); }

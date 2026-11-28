@@ -15,11 +15,11 @@ import type {
   RuntimeReviewStatus,
 } from '@/api/types'
 import { Badge } from '@/components/Badge'
-import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import {
   runtimeActionLabel,
   runtimeCollectionLabel,
@@ -111,12 +111,20 @@ export function RuntimePage() {
       )}
 
       <div className="stack">
-        <section className="runtime-metric-grid summary-metric-grid">
-          <MetricCard tone="critical" label="확인 필요" value={summary?.unreviewedFindingCount ?? '—'} unit="건" description="담당자 판단이 필요한 탐지 결과" />
-          <MetricCard tone="primary" label="영향 워크로드" value={summary?.affectedWorkloadCount ?? '—'} unit="개" description="최근 24시간 기준" />
-          <MetricCard label="런타임 이벤트" value={summary?.runtimeEventCount ?? '—'} unit="건" description="최근 24시간 정규화 이벤트" />
-          <MetricCard tone="warning" label="자산 연결 필요" value={summary?.unresolvedAssetEventCount ?? '—'} unit="건" description="Pod 정보 재연결 필요" />
-        </section>
+        {overview.isPending ? (
+          <PageState compact kind="loading" title="런타임 보안 현황을 불러오는 중이에요" description="최근 24시간 탐지 결과와 워크로드 영향을 집계하고 있습니다." />
+        ) : overview.isError ? (
+          <PageState compact kind="error" title="런타임 보안 현황을 불러오지 못했어요"
+            description="수집 상태를 확인한 뒤 다시 시도해 주세요. 조회 실패는 탐지 결과 0건을 의미하지 않습니다."
+            action={<button className="btn outline" type="button" onClick={() => void overview.refetch()}>다시 시도</button>} />
+        ) : (
+          <section className="runtime-metric-grid summary-metric-grid">
+            <MetricCard tone="critical" label="확인 필요" value={summary?.unreviewedFindingCount ?? '—'} unit="건" description="담당자 판단이 필요한 탐지 결과" />
+            <MetricCard tone="primary" label="영향 워크로드" value={summary?.affectedWorkloadCount ?? '—'} unit="개" description="최근 24시간 기준" />
+            <MetricCard label="런타임 이벤트" value={summary?.runtimeEventCount ?? '—'} unit="건" description="최근 24시간 정규화 이벤트" />
+            <MetricCard tone="warning" label="자산 연결 필요" value={summary?.unresolvedAssetEventCount ?? '—'} unit="건" description="Pod 정보 재연결 필요" />
+          </section>
+        )}
 
         <section className="card list-card">
           <div className="card-head">
@@ -149,23 +157,25 @@ export function RuntimePage() {
           </div>
 
           {findings.isPending ? (
-            <div className="runtime-loading"><div className="skeleton" /><div className="skeleton" /></div>
+            <PageState embedded compact kind="loading" title="런타임 탐지 결과를 불러오는 중이에요" description="선택한 범위의 최근 탐지 결과를 확인하고 있습니다." />
           ) : findings.isError ? (
-            <div className="runtime-loading"><p className="notice error">런타임 탐지 결과를 불러오지 못했어요.</p></div>
+            <PageState embedded compact kind="error" title="런타임 탐지 결과를 불러오지 못했어요"
+              description="조회 실패는 탐지 결과 0건을 의미하지 않습니다."
+              action={<button className="btn outline" type="button" onClick={() => void findings.refetch()}>다시 시도</button>} />
           ) : findings.data.items.length ? (
             <FindingTable items={findings.data.items} onSelect={setSelectedId} />
           ) : (
-            <EmptyState
+            <PageState embedded compact kind="empty"
               title={collectionState === 'NOT_INSTALLED' ? '연결된 런타임 센서가 없어요' : '조건에 맞는 탐지 결과가 없어요'}
               description={collectionState === 'NOT_INSTALLED' ? '센서 상태에서 설치할 자산을 확인하세요.' : '필터를 바꾸거나 수집 상태를 확인해 보세요.'}
             />
           )}
-          <div className="table-foot" role="status">
+          {findings.isSuccess && <div className="table-foot" role="status">
             탐지 결과 {findings.data?.totalCount ?? 0}건 · 마지막 갱신 {formatTime(overview.data?.generatedAt ?? null)}
-          </div>
+          </div>}
         </section>
 
-        <SensorSection sensors={sensors.data} loading={sensors.isPending} />
+        <SensorSection sensors={sensors.data} loading={sensors.isPending} error={sensors.isError} onRetry={() => void sensors.refetch()} />
       </div>
 
       {selectedId !== null && (
@@ -230,7 +240,12 @@ function FindingTable({ items, onSelect }: { items: RuntimeFinding[]; onSelect: 
   )
 }
 
-function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeof fetchRuntimeSensors>> | undefined; loading: boolean }) {
+function SensorSection({ sensors, loading, error, onRetry }: {
+  sensors: Awaited<ReturnType<typeof fetchRuntimeSensors>> | undefined
+  loading: boolean
+  error: boolean
+  onRetry: () => void
+}) {
   return (
     <section className="card list-card">
       <div className="card-head">
@@ -238,7 +253,11 @@ function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeo
         {sensors && <Badge label={runtimeCollectionLabel[sensors.collectionState]} tone={sensors.collectionState === 'HEALTHY' ? 'success' : 'high'} />}
       </div>
       {loading ? (
-        <div className="runtime-loading"><div className="skeleton" /></div>
+        <PageState embedded compact kind="loading" title="센서 상태를 불러오는 중이에요" description="워커별 연결 상태와 마지막 이벤트를 확인하고 있습니다." />
+      ) : error ? (
+        <PageState embedded compact kind="error" title="센서 상태를 불러오지 못했어요"
+          description="조회 실패를 센서 미등록으로 표시하지 않습니다."
+          action={<button className="btn outline" type="button" onClick={onRetry}>다시 시도</button>} />
       ) : sensors?.items.length ? (
         <div className="table-scroll">
           <table>
@@ -254,7 +273,7 @@ function SensorSection({ sensors, loading }: { sensors: Awaited<ReturnType<typeo
           </table>
         </div>
       ) : (
-        <EmptyState title="등록된 센서가 없어요" description="워커에 Falco를 설치하면 수집 상태를 확인할 수 있어요." />
+        <PageState embedded compact kind="empty" title="등록된 센서가 없어요" description="워커에 Falco를 설치하면 수집 상태를 확인할 수 있어요." />
       )}
     </section>
   )

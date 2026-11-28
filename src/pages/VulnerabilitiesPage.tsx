@@ -28,7 +28,7 @@ import {
 import { VULNERABILITY_FINDINGS_PATH, VULNERABILITY_RULES_PATH, VULNERABILITY_SCANS_PATH, VULNERABILITY_WORKLOADS_PATH } from '@/lib/reachRoutes'
 import './reach.css'
 
-// 취약점 관리(Reach). 사이드바 하위 메뉴로 요약(/vulnerabilities)과 탐지 결과(/vulnerabilities/findings)을 나눈다.
+// 취약점 관리(Reach). 사이드바 하위 메뉴로 요약(/vulnerabilities)과 탐지 결과(/vulnerabilities/findings)를 나눈다.
 // 목록의 필터와 열린 Finding은 주소 쿼리에 둔다 (SCR-02-03 "고른 값은 주소 쿼리에 남는다")
 
 const FILTER_KEYS = ['status', 'severity', 'review', 'deployment', 'l3', 'cve', 'scan'] as const
@@ -194,7 +194,7 @@ function FilterSelect<T extends string>({ label, values, options, optionLabel, o
   )
 }
 
-/** SCR-01 요약 (/vulnerabilities). 카드·표 칸을 누르면 그 조건으로 탐지 결과을 연다 */
+/** SCR-01 요약 (/vulnerabilities). 카드·표 칸을 누르면 그 조건으로 탐지 결과를 연다 */
 export function VulnerabilitySummaryPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -377,21 +377,18 @@ export function VulnerabilityFindingsPage() {
           </div>
 
           {findings.isError && (
-            <p className="notice error reach-table-notice" role="alert">
-              탐지 결과을 불러오지 못했어요.{' '}
-              <button type="button" className="btn outline small" onClick={() => void findings.refetch()}>
-                다시 시도
-              </button>
-            </p>
+            <PageState embedded compact kind="error" title="탐지 결과를 불러오지 못했어요"
+              description="조회 실패는 탐지 결과 0건을 의미하지 않습니다."
+              action={<button type="button" className="btn outline" onClick={() => void findings.refetch()}>다시 시도</button>} />
           )}
 
-          {findings.isPending && <Loading />}
+          {findings.isPending && <PageState embedded compact kind="loading" title="이미지 탐지 결과를 불러오는 중이에요" description="선택한 범위와 필터에 맞는 결과를 확인하고 있습니다." />}
 
           {findings.isSuccess && items.length === 0 && (
             filtered ? (
-              <EmptyState title="조건에 맞는 취약점이 없어요" description="필터를 바꾸거나 초기화해 보세요." />
+              <PageState embedded compact kind="empty" title="조건에 맞는 취약점이 없어요" description="필터를 바꾸거나 초기화해 보세요." />
             ) : (
-              <EmptyState title="이 자산에서 찾은 취약점이 없어요" description="점검 결과가 들어오면 여기에 표시돼요." />
+              <PageState embedded compact kind="empty" title="이 자산에서 찾은 취약점이 없어요" description="점검 결과가 들어오면 여기에 표시돼요." />
             )
           )}
 

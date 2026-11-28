@@ -242,6 +242,13 @@ export function CompliancePage() {
     && selectedTarget?.enabled === true
     && selectedTarget.connectionStatus === 'VERIFIED'
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['compliance'] })
+  const scopeMeta = overview.isPending
+    ? '점검 현황 확인 중'
+    : overview.isError
+      ? '점검 현황 조회 실패'
+      : latest
+        ? <>최근 점검 {timeFormat.format(new Date(latest.finishedAt))} · {latest.environment === 'prod' ? '운영' : '개발'}</>
+        : '점검 이력 없음'
 
   return (
     <>
@@ -275,15 +282,19 @@ export function CompliancePage() {
       <PageScopeBar
         label="기술 점검"
         description="인증 합격 여부가 아니라 자동 수집 가능한 판단 근거를 제공합니다."
-        meta={latest ? <>최근 점검 {timeFormat.format(new Date(latest.finishedAt))} · {latest.environment === 'prod' ? '운영' : '개발'}</> : '점검 이력 없음'}
+        meta={scopeMeta}
       />
       <PageFilterBar title="조회 조건" description="점검 대상과 환경, 보고서 기준을 선택합니다.">
         <>
           <label className="compliance-import-environment">
             <span>점검 대상</span>
-            <select className="select" value={activeTargetKey}
+            <select className="select" value={activeTargetKey} disabled={targets.isPending || targets.isError}
               onChange={(event) => setSelectedTargetKey(event.target.value)}>
-              {targets.data?.items.length
+              {targets.isPending
+                ? <option value={activeTargetKey}>불러오는 중</option>
+                : targets.isError
+                  ? <option value={activeTargetKey}>대상 조회 실패</option>
+                  : targets.data?.items.length
                 ? targets.data.items.map((target) => <option key={target.targetKey} value={target.targetKey}>{target.displayName}</option>)
                 : <option value="reused">등록된 대상 없음</option>}
             </select>
@@ -313,16 +324,24 @@ export function CompliancePage() {
       </PageFilterBar>
 
       {uploadError && <p className="notice error compliance-notice" role="alert">{uploadError}</p>}
-      {overview.isError && <p className="notice error compliance-notice">컴플라이언스 현황을 불러오지 못했어요.</p>}
       {jobActionError && <p className="notice error compliance-notice" role="alert">{jobActionError}</p>}
+      {jobs.isError && <p className="notice error compliance-notice" role="alert">자동 점검 상태를 불러오지 못했어요. <button className="btn outline small" type="button" onClick={() => void jobs.refetch()}>다시 시도</button></p>}
       {isAdmin && scopeCatalog.data && !executionEnabled && <p className="notice compliance-notice">
         자동 점검은 AWS 운영 연결을 준비 중이에요. 기존 결과 조회, JSON 가져오기와 보고서 생성은 사용할 수 있어요.
       </p>}
 
-      <ComplianceTargetPanel isAdmin={isAdmin} targets={targets.data?.items ?? []}
-        selected={selectedTarget} selectedKey={activeTargetKey}
-        connectionTestsEnabled={scopeCatalog.data?.connectionTestsEnabled === true}
-        onSelect={setSelectedTargetKey} />
+      {targets.isPending ? (
+        <PageState compact kind="loading" title="AWS 점검 대상을 불러오는 중이에요" description="등록된 계정과 연결 상태를 확인하고 있습니다." />
+      ) : targets.isError ? (
+        <PageState compact kind="error" title="AWS 점검 대상을 불러오지 못했어요"
+          description="조회 실패를 등록된 대상 없음으로 표시하지 않습니다."
+          action={<button className="btn outline" type="button" onClick={() => void targets.refetch()}>다시 시도</button>} />
+      ) : (
+        <ComplianceTargetPanel isAdmin={isAdmin} targets={targets.data?.items ?? []}
+          selected={selectedTarget} selectedKey={activeTargetKey}
+          connectionTestsEnabled={scopeCatalog.data?.connectionTestsEnabled === true}
+          onSelect={setSelectedTargetKey} />
+      )}
 
       {!!jobs.data?.items.length && <section className="card list-card compliance-job-card">
         <div className="card-head">
@@ -348,7 +367,13 @@ export function CompliancePage() {
       </section>}
 
       <div className="stack">
-        {!latest && !overview.isLoading ? (
+        {overview.isPending ? (
+          <PageState kind="loading" title="컴플라이언스 현황을 불러오는 중이에요" description="최근 기술 점검과 규제별 판단 근거를 집계하고 있습니다." />
+        ) : overview.isError ? (
+          <PageState kind="error" title="컴플라이언스 현황을 불러오지 못했어요"
+            description="조회 실패는 점검 이력이나 미준수 항목이 없다는 의미가 아닙니다."
+            action={<button className="btn outline" type="button" onClick={() => void overview.refetch()}>다시 시도</button>} />
+        ) : !latest ? (
           <PageState kind="setup"
             title={canScan ? '첫 AWS 점검을 시작할 수 있어요.' : 'AWS 점검 대상을 먼저 연결해 주세요.'}
             description={canScan
@@ -381,7 +406,13 @@ export function CompliancePage() {
               <div><h2>점검 이력</h2><p className="section-intro">환경별로 가져온 결과와 평가 시점을 확인하세요.</p></div>
               <span className="caption">최근 20회</span>
             </div>
-            {runs.data?.items.length ? <div className="table-scroll"><table>
+            {runs.isPending ? (
+              <PageState embedded compact kind="loading" title="점검 이력을 불러오는 중이에요" description="최근 완료된 기술 점검을 확인하고 있습니다." />
+            ) : runs.isError ? (
+              <PageState embedded compact kind="error" title="점검 이력을 불러오지 못했어요"
+                description="조회 실패를 이력 없음으로 표시하지 않습니다."
+                action={<button className="btn outline" type="button" onClick={() => void runs.refetch()}>다시 시도</button>} />
+            ) : runs.data.items.length ? <div className="table-scroll"><table>
               <thead><tr><th>점검</th><th>환경</th><th>결과</th><th>실패</th><th>확인 필요</th><th>완료 시각</th></tr></thead>
               <tbody>{runs.data.items.map((run) => <tr key={run.runId} className={selectedRunId === run.runId ? 'compliance-selected-row' : ''}>
                 <td><button className="finding-link" aria-controls="compliance-run-detail"
@@ -390,7 +421,7 @@ export function CompliancePage() {
                 <td>{run.counts.total.toLocaleString()}건</td><td className="compliance-fail-count">{run.counts.fail}</td><td>{run.counts.needsReview}</td>
                 <td>{timeFormat.format(new Date(run.finishedAt))}</td>
               </tr>)}</tbody>
-            </table></div> : <EmptyState title="점검 이력이 없어요" description="자동 점검을 실행하거나 점검 결과를 가져오면 이곳에 이력이 쌓여요." />}
+            </table></div> : <PageState embedded compact kind="empty" title="점검 이력이 없어요" description="자동 점검을 실행하거나 점검 결과를 가져오면 이곳에 이력이 쌓여요." />}
           </section>
 
           </>
