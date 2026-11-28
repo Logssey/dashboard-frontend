@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/Badge'
+import { PageState } from '@/components/PageState'
 import { fetchIacGates } from './api'
 import { formatDateTime, ruleTitle } from './labels'
 
@@ -16,9 +17,11 @@ export function GateSection() {
         <span className="caption">main 기준 {formatDateTime(data?.mainCheckedAt ?? null)} · PR 차단은 최근 7일</span>
       </div>
       {gates.isPending ? (
-        <div className="iac-card-body"><div className="skeleton" /></div>
+        <PageState embedded compact kind="loading" title="plan 전 점검을 불러오는 중이에요" description="main 기준 관문과 최근 PR 차단 결과를 확인하고 있습니다." />
       ) : gates.isError || !data ? (
-        <p className="notice error iac-card-body">관문 상태를 불러오지 못했어요.</p>
+        <PageState embedded compact kind="error" title="관문 상태를 불러오지 못했어요"
+          description="조회 실패는 관문을 통과했다는 의미가 아닙니다."
+          action={<button className="btn outline" type="button" onClick={() => void gates.refetch()}>다시 시도</button>} />
       ) : (
         <div className="iac-card-body">
           {!checked && <p className="notice">main 브랜치 점검 기록이 아직 없어요. main 위반 수는 PR 점검만으로는 알 수 없어요.</p>}

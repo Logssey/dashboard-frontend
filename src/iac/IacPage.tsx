@@ -2,11 +2,11 @@ import { Fragment } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/Badge'
-import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import { fetchIacPaths, fetchIacPullRequests, fetchIacSummary, triggerIacJob } from './api'
 import { GateSection } from './GateSection'
 import { JobSection } from './JobSection'
@@ -19,10 +19,6 @@ import type { IacPath, IacPullRequestSummary, IacSeverity } from './types'
 import './iac.css'
 
 const severities: IacSeverity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
-
-function Loading() {
-  return <div className="skeleton" />
-}
 
 /** 아직 계산하지 않는 지표는 0 이 아니라 — 로 둔다 */
 function metricValue(value: number | null | undefined) {
@@ -120,11 +116,13 @@ export function IacPage() {
             <span className="caption">인터넷에서 등급이 매겨진 데이터까지 · 6단계 이내</span>
           </div>
           {paths.isPending ? (
-            <div className="iac-card-body"><Loading /></div>
+            <PageState embedded compact kind="loading" title="공격 경로를 불러오는 중이에요" description="현재 열린 경로와 영향을 받는 자산을 확인하고 있습니다." />
           ) : paths.isError ? (
-            <p className="notice error iac-card-body">열린 경로를 불러오지 못했어요.</p>
+            <PageState embedded compact kind="error" title="열린 경로를 불러오지 못했어요"
+              description="조회 실패는 열린 경로가 없다는 의미가 아닙니다."
+              action={<button className="btn outline" type="button" onClick={() => void paths.refetch()}>다시 시도</button>} />
           ) : openPaths.length === 0 ? (
-            <EmptyState title="1등급 데이터까지 열린 경로 없음"
+            <PageState embedded compact kind="empty" title="1등급 데이터까지 열린 경로 없음"
               description={`마지막 계산 ${formatDateTime(summary.data?.lastFullCheckAt ?? null)}`} />
           ) : (
             <PathTable items={openPaths} onSelect={(id) => openDetail('paths', id)} />
@@ -146,11 +144,13 @@ export function IacPage() {
             <span className="caption">PR 마다 최신 커밋 기준 · 최근 50개</span>
           </div>
           {pullRequests.isPending ? (
-            <div className="iac-card-body"><Loading /></div>
+            <PageState embedded compact kind="loading" title="PR 점검 결과를 불러오는 중이에요" description="최근 커밋의 변경 경로와 정책 판정을 확인하고 있습니다." />
           ) : pullRequests.isError ? (
-            <p className="notice error iac-card-body">PR 점검 결과를 불러오지 못했어요.</p>
+            <PageState embedded compact kind="error" title="PR 점검 결과를 불러오지 못했어요"
+              description="조회 실패는 점검한 PR이 없다는 의미가 아닙니다."
+              action={<button className="btn outline" type="button" onClick={() => void pullRequests.refetch()}>다시 시도</button>} />
           ) : pullRequests.data.length === 0 ? (
-            <EmptyState title="점검한 PR이 없어요" description="인프라 저장소에 PR이 올라오면 여기에 판정이 표시돼요." />
+            <PageState embedded compact kind="empty" title="점검한 PR이 없어요" description="인프라 저장소에 PR이 올라오면 여기에 판정이 표시돼요." />
           ) : (
             <PullRequestTable items={pullRequests.data} onSelect={(id) => openDetail('prs', id)} />
           )}

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/Badge'
+import { PageState } from '@/components/PageState'
 import { fetchIacJobs } from './api'
 import { formatDateTime, jobLabel, jobStatusBadge } from './labels'
 
@@ -18,9 +19,13 @@ export function JobSection() {
         <span className="caption">주기는 대시보드 호스트 타이머·CI 워크플로에서 바꿔요</span>
       </div>
       {jobs.isPending ? (
-        <div className="iac-card-body"><div className="skeleton" /></div>
+        <PageState embedded compact kind="loading" title="점검 작업 상태를 불러오는 중이에요" description="정기 작업과 최근 실행 결과를 확인하고 있습니다." />
       ) : jobs.isError ? (
-        <p className="notice error iac-card-body">작업 상태를 불러오지 못했어요.</p>
+        <PageState embedded compact kind="error" title="작업 상태를 불러오지 못했어요"
+          description="조회 실패는 실행 중인 작업이 없다는 의미가 아닙니다."
+          action={<button className="btn outline" type="button" onClick={() => void jobs.refetch()}>다시 시도</button>} />
+      ) : jobs.data.length === 0 ? (
+        <PageState embedded compact kind="empty" title="등록된 점검 작업이 없어요" description="점검 작업이 등록되면 주기와 최근 실행 상태를 표시합니다." />
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-label="점검 작업 표. 좁은 화면에서는 가로로 스크롤하세요.">
           <table>

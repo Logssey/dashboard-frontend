@@ -9,6 +9,8 @@ import { safeWorkbenchReturn } from '@/lib/secretWorkbench'
 import { withSecretOrigin } from '@/lib/secretNavigation'
 import { Icon } from '@/components/Icon'
 import { SecretExplanation } from '@/components/SecretExplanation'
+import { PageHeader } from '@/components/PageHeader'
+import { PageState } from '@/components/PageState'
 import { findingCountLabel, hasScopeAggregation, historyReturnPath, objectCountLabel, positiveId, scanDate, scanDetailPath, scanDuration, scanConnectionLabel, scanPlatforms, scanReason, scanRunStatus, scanStatus, scanTypes, scopeTypeLabel, terminalRunStatuses } from '@/lib/secretScan'
 import './secret-scan.css'
 
@@ -114,7 +116,8 @@ export function SecretRunDetailPage() {
   const error = detail.error
   return <>
     <Link className="secret-scan-back" to={withSecretOrigin(returnPath, params)}>← 이전 목록으로 돌아가기</Link>
-    <section className="page-head"><div><h1 ref={title} tabIndex={-1}>{runId ? `SCAN-${runId}` : '실행 상세'}</h1><p className="subtitle">이 실행의 점검 범위와 확인 결과예요.</p></div>{detail.data && <Link className="btn outline" to={`/secrets/connections?connectionId=${detail.data.connectionId}&runId=${detail.data.runId}`}>단계별 실행 보기</Link>}</section>
-    {!runId ? <div className="card secret-scan-message" role="alert">올바른 실행 주소가 아니에요. 실행 ID는 양의 정수여야 해요.</div> : detail.isPending ? <div className="card secret-scan-message" role="status">실행 상세를 불러오는 중이에요.</div> : detail.isError ? <div className="card secret-scan-message" role="alert"><h2>{error instanceof ApiError && error.status === 403 ? '접근 권한이 없어요' : error instanceof ApiError && error.status === 404 ? '실행을 찾을 수 없어요' : '실행 상세를 불러오지 못했어요'}</h2><p>허용된 이력 목록으로 돌아가거나 다시 조회해 주세요.</p>{!(error instanceof ApiError && [403, 404].includes(error.status)) && <button className="btn outline" onClick={() => void detail.refetch()}>다시 조회</button>}</div> : <RunContent key={runId} run={detail.data} />}
+    <PageHeader title={runId ? `SCAN-${runId}` : '실행 상세'} description="이 실행의 점검 범위와 확인 결과예요." headingRef={title} headingTabIndex={-1}
+      actions={detail.data && <Link className="btn outline" to={`/secrets/connections?connectionId=${detail.data.connectionId}&runId=${detail.data.runId}`}>단계별 실행 보기</Link>} />
+    {!runId ? <PageState compact kind="error" title="올바른 실행 주소가 아니에요" description="실행 ID를 확인하거나 점검 이력에서 다시 선택해 주세요." /> : detail.isPending ? <PageState compact kind="loading" title="실행 상세를 불러오는 중이에요" description="점검 범위와 단계별 확인 결과를 확인하고 있습니다." /> : detail.isError ? <PageState compact kind="error" title={error instanceof ApiError && error.status === 403 ? '접근 권한이 없어요' : error instanceof ApiError && error.status === 404 ? '실행을 찾을 수 없어요' : '실행 상세를 불러오지 못했어요'} description="허용된 이력 목록으로 돌아가거나 다시 조회해 주세요." action={!(error instanceof ApiError && [403, 404].includes(error.status)) && <button className="btn outline" onClick={() => void detail.refetch()}>다시 조회</button>} /> : <RunContent key={runId} run={detail.data} />}
   </>
 }

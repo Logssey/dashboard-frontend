@@ -13,6 +13,8 @@ import { SecretExplanation } from '@/components/SecretExplanation'
 import { SecretCaseVerification } from '@/components/SecretCaseVerification'
 import { SecretCaseStatus } from '@/components/SecretCaseStatus'
 import { SecretSourceCoordinates } from '@/components/SecretDiscoveryContext'
+import { PageHeader } from '@/components/PageHeader'
+import { PageState } from '@/components/PageState'
 import { caseActionLabels, caseAssigneeLabel, caseReturnPath, caseStageLabels, locationNextAction, responseNextAction, recommendedCaseLocation } from '@/lib/secretResponse'
 import { presenceLabels } from '@/lib/secretInventory'
 import { positiveId, scanDate, scanDetailPath } from '@/lib/secretScan'
@@ -189,8 +191,9 @@ export function SecretCaseDetailPage() {
   }, [dirty])
   const confirmLeave = () => { if (dirty && !window.confirm('저장하지 않은 입력이 있어요. 입력을 지우고 계속할까요?')) return false; setDirty(false); return true }
   const reload = () => { setDirty(false); setRefreshing(true); refresh(); void detail.refetch().then((result) => { if (result.isSuccess) { setStale(false); setRefreshVersion((current) => current + 1) } }).finally(() => setRefreshing(false)) }
-  return <div onChangeCapture={(event) => { if (event.target instanceof Element && event.target.closest('.secret-governance-form')) setDirty(true) }}><Link className="secret-scan-back" to={commonReturn.current ?? caseReturnPath(params, caseId)}>← 이전 목록으로 돌아가기</Link><section className="page-head"><div><h1 ref={heading} tabIndex={-1}>시크릿 조치 #{caseId ?? '—'}</h1><p className="subtitle">위치별 실제 조치와 그 이후의 확인 근거를 관리하세요.</p></div><button className="btn outline" disabled={refreshing} onClick={() => { if (confirmLeave()) reload() }}>결과 새로고침</button></section>
+  return <div onChangeCapture={(event) => { if (event.target instanceof Element && event.target.closest('.secret-governance-form')) setDirty(true) }}><Link className="secret-scan-back" to={commonReturn.current ?? caseReturnPath(params, caseId)}>← 이전 목록으로 돌아가기</Link><PageHeader title={`시크릿 조치 #${caseId ?? '—'}`} description="위치별 실제 조치와 그 이후의 확인 근거를 관리하세요." headingRef={heading} headingTabIndex={-1}
+      actions={<button className="btn outline" disabled={refreshing} onClick={() => { if (confirmLeave()) reload() }}>결과 새로고침</button>} />
     {stale && <p className="notice error" role="alert">담당자·권한 또는 근거가 바뀌었어요. <button className="btn outline" onClick={() => { if (confirmLeave()) reload() }}>최신 상태 확인 후 계속</button></p>}
-    {!caseId ? <p className="card secret-scan-message" role="alert">대응 건 주소가 올바르지 않아요.</p> : detail.isPending ? <p className="card secret-scan-message" role="status">현재 대응 근거를 불러오는 중이에요.</p> : detail.isError ? <section className="card secret-scan-message" role="alert"><p>{detail.error instanceof ApiError && [403, 404].includes(detail.error.status) ? '대응 건을 찾을 수 없거나 접근 권한이 없어요.' : '대응 건을 불러오지 못했어요.'}</p><button className="btn outline" onClick={reload}>다시 조회</button></section> : detail.data.caseId !== caseId ? <p className="notice error" role="alert">조회한 대응 건이 주소와 일치하지 않아요.</p> : <CaseWorkspace key={`case:${detail.data.caseId}`} detail={detail.data} onReload={reload} onStale={() => setStale(true)} disabled={stale || refreshing} refreshVersion={refreshVersion} confirmLeave={confirmLeave} />}
+    {!caseId ? <PageState compact kind="error" title="대응 건 주소가 올바르지 않아요" description="조치 관리 목록에서 대응 건을 다시 선택해 주세요." /> : detail.isPending ? <PageState compact kind="loading" title="현재 대응 근거를 불러오는 중이에요" description="위치별 조치와 확인 근거를 확인하고 있습니다." /> : detail.isError ? <PageState compact kind="error" title={detail.error instanceof ApiError && [403, 404].includes(detail.error.status) ? '대응 건을 찾을 수 없거나 접근 권한이 없어요' : '대응 건을 불러오지 못했어요'} description="목록으로 돌아가거나 다시 조회해 주세요." action={<button className="btn outline" onClick={reload}>다시 조회</button>} /> : detail.data.caseId !== caseId ? <PageState compact kind="error" title="조회한 대응 건이 주소와 일치하지 않아요" description="조치 관리 목록에서 최신 대응 건을 다시 선택해 주세요." /> : <CaseWorkspace key={`case:${detail.data.caseId}`} detail={detail.data} onReload={reload} onStale={() => setStale(true)} disabled={stale || refreshing} refreshVersion={refreshVersion} confirmLeave={confirmLeave} />}
   </div>
 }

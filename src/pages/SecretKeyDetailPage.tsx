@@ -15,6 +15,8 @@ import { severityText } from '@/lib/secretRisk'
 import { immediateSecretCaseGuide } from '@/lib/secretCaseGuide'
 import { Badge } from '@/components/Badge'
 import { SecretValidationCard } from '@/components/SecretValidation'
+import { PageHeader } from '@/components/PageHeader'
+import { PageState } from '@/components/PageState'
 import { componentStateLabel, credentialTypeLabel, issuerLabel, secretEnvironmentLabel, secretValidationLabel, secretValidationReasonLabel } from '@/lib/labels'
 import { actionLabels, exposureLabels, inventoryReturnPath, parseLocationFilters, presenceLabels, whyLabel } from '@/lib/secretInventory'
 import { positiveId, scanDate, scanReason } from '@/lib/secretScan'
@@ -133,8 +135,9 @@ export function SecretKeyDetailPage() {
   const activeTab = params.get('tab') === 'cases' ? 'cases' : 'results'
   return <>
     <Link className="secret-scan-back" to={withSecretOrigin(inventoryReturnPath(params, secretId), params)}>← 탐지 결과로 돌아가기</Link>
-    <section className="page-head"><div><h1 ref={heading} tabIndex={-1}>{displayDetail?.maskedLabel || (secretId ? `키 #${secretId}` : '키 상세')}</h1><p className="subtitle">키가 발견된 위치와 인증 결과, 필요한 조치를 확인하세요.</p></div><button className="btn outline" onClick={refresh} disabled={!secretId || detail.isFetching || locations.isFetching}>새로고침</button></section>
-    {!secretId || errors.length ? <div className="card secret-scan-message" role="alert">키 주소 또는 위치 조회 조건이 올바르지 않아요.</div> : detail.isPending ? <p className="card secret-scan-message" role="status">키 정보를 불러오는 중이에요.</p> : detail.isError ? <div className="card secret-scan-message" role="alert"><h2>{error instanceof ApiError && error.status === 403 ? '키를 조회할 권한이 없어요' : error instanceof ApiError && error.status === 404 ? '키를 찾을 수 없어요' : '키 정보를 불러오지 못했어요'}</h2><p>허용된 탐지 목록으로 돌아가거나 다시 조회해 주세요.</p>{!(error instanceof ApiError && [403, 404].includes(error.status)) && <button className="btn outline" onClick={() => void detail.refetch()}>다시 조회</button>}</div> : <>
+    <PageHeader title={displayDetail?.maskedLabel || (secretId ? `키 #${secretId}` : '키 상세')} description="키가 발견된 위치와 인증 결과, 필요한 조치를 확인하세요." headingRef={heading} headingTabIndex={-1}
+      actions={<button className="btn outline" onClick={refresh} disabled={!secretId || detail.isFetching || locations.isFetching}>새로고침</button>} />
+    {!secretId || errors.length ? <PageState compact kind="error" title="키 주소 또는 위치 조회 조건이 올바르지 않아요" description="탐지 결과 목록에서 키를 다시 선택해 주세요." /> : detail.isPending ? <PageState compact kind="loading" title="키 정보를 불러오는 중이에요" description="발견 위치와 인증 결과, 필요한 조치를 확인하고 있습니다." /> : detail.isError ? <PageState compact kind="error" title={error instanceof ApiError && error.status === 403 ? '키를 조회할 권한이 없어요' : error instanceof ApiError && error.status === 404 ? '키를 찾을 수 없어요' : '키 정보를 불러오지 못했어요'} description="허용된 탐지 목록으로 돌아가거나 다시 조회해 주세요." action={!(error instanceof ApiError && [403, 404].includes(error.status)) && <button className="btn outline" onClick={() => void detail.refetch()}>다시 조회</button>} /> : <>
       <KeyInfo detail={detail.data} />
       <p className="caption secret-key-scan-time">최근 점검 시도 {locations.isSuccess ? scanDate(locations.data.items.map(item => item.coverage?.lastAttempt?.requestedAt).filter((value): value is string => !!value).sort().at(-1)) : '—'}{(data?.restrictedCoverage || detail.data.restrictedCoverage) && ' · 열람 가능한 위치 기준'}</p>
       <nav className="secret-key-tabs" aria-label="키 상세 보기">{[['results', '점검 결과'], ['cases', '조치 기록']].map(([tab, label]) => <button key={tab} className={activeTab === tab ? 'active' : ''} aria-current={activeTab === tab ? 'page' : undefined} onClick={() => { const next = new URLSearchParams(params); if (tab === 'results') next.delete('tab'); else next.set('tab', tab); next.delete('locationPanel'); setParams(next) }}>{label}</button>)}</nav>
