@@ -4,6 +4,17 @@
 
 모든 영상은 **업무 상황 → 우선순위 → 판단 근거 → AI 챗봇 → AI 보고서 → AI 조치 안내** 흐름을 공통으로 사용한다. AI가 보안 결과를 새로 만들어 내는 것처럼 연출하지 않는다. 점검 결과와 수치는 기존 엔진이 만들고, AI는 설명·요약·조치 방법 작성을 보조한다.
 
+## 기능별 촬영 문서
+
+촬영할 때는 아래 기능별 문서를 사용한다. 각 문서에는 해당 기능의 구현 상태, 준비 데이터, 60초 대본, AI 입력 문구와 대체 동선이 포함되어 있다.
+
+- [런타임 보안](./demo-scenarios/runtime-security.md)
+- [시크릿 보안](./demo-scenarios/secret-security.md)
+- [IaC 보안](./demo-scenarios/iac-security.md)
+- [이미지 보안](./demo-scenarios/image-security.md)
+- [코드 보안](./demo-scenarios/code-security.md)
+- [컴플라이언스](./demo-scenarios/compliance.md)
+
 녹화 전에는 브라우저 배율을 100%로 맞추고, 사이드바와 본문이 한 화면에 보이는 크기를 사용한다. 로딩 화면이 길게 잡히지 않도록 각 페이지는 한 번씩 미리 열어 둔다. 계정 ID, 역할 ARN, 저장소의 민감한 경로처럼 영상에 불필요한 값은 노출되지 않는지 먼저 확인한다.
 
 ## 촬영 전 구현 상태
