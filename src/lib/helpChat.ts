@@ -350,9 +350,12 @@ export function helpScreenRoute(screen: unknown): { path: string; title: string 
   return HELP_SCREEN_ROUTES[screen] ?? undefined
 }
 
+/** 체크리스트 카드 최대 수 (서버 HelpChecklist.MAX_CARDS). 한 확인 항목이 다음 카드에서 다른 화면으로 이어질 수 있어 10장보다 많다 */
+export const HELP_MAX_CARDS = 20
+
 /** 서버나 sessionStorage에서 온 카드 목록이 그릴 수 있는 모양인지 본다. 아니면 일반 텍스트로 보여 준다 */
 export function usableCards(cards: unknown): HelpCard[] | undefined {
-  if (!Array.isArray(cards) || cards.length === 0 || cards.length > 10) return undefined
+  if (!Array.isArray(cards) || cards.length === 0 || cards.length > HELP_MAX_CARDS) return undefined
   const ok = cards.every(
     (card) =>
       card !== null &&
