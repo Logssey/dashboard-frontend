@@ -6,6 +6,7 @@ import { fetchSecretSummary, type CollectionProviderHealth, type WorkbenchFilter
 import type { WorkbenchQueueItem } from '@/api/secretWorkbenchQueue'
 import { useSecretListParams } from '@/lib/useSecretListParams'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 import { SecretCommonCauses } from '@/components/SecretCommonCauses'
 import { SecretRiskDistribution } from '@/components/SecretRiskDistribution'
 import { withSecretOrigin } from '@/lib/secretNavigation'
@@ -253,6 +254,7 @@ export function SecretOverviewPage() {
 
   return <>
     <PageHeader title="시크릿 현황" description="발견한 키를 확인하고 조치 결과까지 추적하세요." actions={<><button className="btn outline" disabled={refreshing || !valid} onClick={() => void refresh()}>{refreshing ? '갱신 중…' : '새로고침'}</button><Link className="btn outline" to={inventoryPath(filters)}>키·발견 위치</Link><Link className="btn primary" to={withSecretOrigin('/secrets/history?request=scan', filters.origin)}>검사 요청</Link></>} />
+    <ScanCadence area="secret" />
     {refreshMessage && !query.isError && <p className="notice error" role="alert">{refreshMessage}</p>}
     {!valid ? <p className="notice error" role="alert">현황 조회 조건을 확인해 주세요. <Link to="/secrets">조건 초기화</Link></p>
       : invalidated ? <section className="card secret-overview-empty"><h2>조회 기준이 변경됐어요</h2><button className="btn primary" onClick={() => void refresh()}>최신 현황 조회</button></section>
