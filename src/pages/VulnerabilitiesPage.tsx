@@ -5,6 +5,7 @@ import { Navigate, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchReachFindings, fetchReachSummary, type ReachBasis, type ReachFindingFilter, type ReachSummary } from '@/api/reach'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 
 import { ReachFindingTable } from '@/components/ReachFindingTable'
 import { ReachRescanButton } from '@/components/ReachRescanButton'
@@ -224,6 +225,7 @@ export function VulnerabilitySummaryPage() {
         description="발견한 취약점의 호출 가능 여부와 실행 기록을 확인하세요."
         actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">리포트 만들기</Link>}
       />
+      <ScanCadence area="image" />
       <SampleNotice parts={[summary.data?.sample ? '현황' : null]} />
       <div className="reach-scope-row">
         <ScopeLine summary={summaryData} />
