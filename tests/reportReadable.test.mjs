@@ -113,3 +113,26 @@ test('동일 조치 묶음은 원래 상세 항목을 펼침 안에 보존한다
   assert.match(html, /우선순위 항목 2건에 같은 조치/)
   assert.ok(html.indexOf('가상 항목 1') < html.indexOf('가상 항목 2'))
 })
+
+test('위험 신호와 먼저 볼 대상을 요약에 보여주고, 없는 예전 리포트에서는 숨긴다', () => {
+  const riskSignals = {
+    items: [
+      { label: '가상 신호 있음', found: true, count: 30, unit: '곳', origins: '운영 0 · 테스트 0 · 미분류 30', meaning: '가상 의미' },
+      { label: '가상 신호 없음', found: false, count: 0, unit: '개 키', origins: null, meaning: '가상 범위 안내' },
+    ],
+    attention: [{ rank: 1, label: '키 1 (AWS · 테스트)', reasons: ['진짜 키 가능성', '검사에서 빠진 위치 2곳'] }],
+  }
+  const html = render(fixture({ part: 'SECRET', riskSignals }))
+  assert.match(html, /위험 신호/)
+  assert.match(html, /1개 신호 확인/)
+  assert.match(html, /있음 30곳/)
+  assert.match(html, /출처별: 운영 0 · 테스트 0 · 미분류 30/)
+  assert.match(html, /가상 신호 없음[\s\S]*없음/)
+  assert.match(html, /키 1 \(AWS · 테스트\)/)
+  assert.match(html, /진짜 키 가능성 · 검사에서 빠진 위치 2곳/)
+
+  const old = render(fixture({ part: 'SECRET' }))
+  assert.doesNotMatch(old, /report-signals/)
+  const disconnected = render(fixture({ part: 'SECRET', riskSignals, overview: { connected: false } }))
+  assert.doesNotMatch(disconnected, /report-signals/)
+})
