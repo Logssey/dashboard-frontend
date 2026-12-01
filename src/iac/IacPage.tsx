@@ -5,6 +5,7 @@ import { Badge } from '@/components/Badge'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 import { fetchIacPaths, fetchIacPullRequests, fetchIacSummary, triggerIacJob } from './api'
 import { GateSection } from './GateSection'
 import { JobSection } from './JobSection'
@@ -64,7 +65,7 @@ export function IacPage() {
 
       {/* A 상단 상태줄 */}
       <div className="iac-status-bar">
-        <Badge label="매일 03:00 수집 · PR 마다 분석" tone="primary" />
+        <ScanCadence area="iac" inline />
         <span className="caption">마지막 전체 점검 {formatDateTime(summary.data?.lastFullCheckAt ?? null)}</span>
         <span className="caption">그래프 기준 {formatDateTime(summary.data?.graphAsOf ?? null)}</span>
         <div className="iac-status-actions">

@@ -25,6 +25,7 @@ import { Icon } from '@/components/Icon'
 import { ComplianceScanDialog } from '@/components/ComplianceScanDialog'
 import { ComplianceTargetPanel } from '@/components/ComplianceTargetPanel'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 import { useMe } from '@/layout/useMe'
 import './compliance.css'
 
@@ -262,6 +263,7 @@ export function CompliancePage() {
         }
       />
 
+      <ScanCadence area="compliance" />
       <input ref={fileInput} className="compliance-file" type="file" accept="application/json,.json" onChange={onFile} />
       <ComplianceScanDialog open={scanOpen} catalog={scopeCatalog.data} busy={scanner.isPending} error={scanError}
         defaultRegions={selectedTarget?.defaultRegions}
