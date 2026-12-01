@@ -79,6 +79,31 @@ export interface ReportContent {
   remediation: { actions: ReportRemediationAction[]; advice: ReportAdvice }
   priorities: Array<{ rank: number; finding: ReportFinding; overdue: boolean }>
   appendix: { scope: ReportItem[]; criteria: string[]; links: ReportLink[] }
+  /** 건수로 드러나지 않는 위험 신호. 파트가 주지 않았거나 예전 리포트면 없다 */
+  riskSignals?: ReportRiskSignals | null
+}
+
+/** 위험 신호 한 줄. found 가 false 면 "없음" (meaning 으로 범위를 함께 읽는다) */
+export interface ReportSignal {
+  label: string
+  found: boolean
+  count: number
+  unit: string
+  /** 출처별 수 (예: "운영 0 · 테스트 1 · 미분류 0"). 의미 없으면 null */
+  origins: string | null
+  meaning: string
+}
+
+/** 먼저 볼 대상. label 은 이름·위치 없이 "키 1 (AWS · 테스트)" 형태다 */
+export interface ReportAttention {
+  rank: number
+  label: string
+  reasons: string[]
+}
+
+export interface ReportRiskSignals {
+  items: ReportSignal[]
+  attention: ReportAttention[]
 }
 
 export interface ReportDetail {

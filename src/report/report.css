@@ -124,3 +124,18 @@
 .report-covers .badge { text-decoration: none; }
 .report-row-end { margin-left: auto; }
 .report-advice-box { padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface-subtle); }
+
+/* 위험 신호 (시크릿 리포트) */
+.report-signals { margin: 18px 0 8px; }
+.report-signals-count { color: var(--text-muted); font-size: 13px; }
+.report-signals-count.found { color: var(--critical); font-weight: 600; }
+.report-signals-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.report-signals-list li { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.report-signals-list li.found { border-left: 4px solid var(--critical); }
+.report-signals-list li.none { color: var(--text-muted); }
+.report-signals-list p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; }
+.report-signals-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.report-signals-result { font-weight: 700; white-space: nowrap; }
+.report-signals-origins { color: var(--text-muted); }
+.report-signals-attention { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 20px; }
+.report-signals-attention li span { display: block; color: var(--text-muted); font-size: 13px; }

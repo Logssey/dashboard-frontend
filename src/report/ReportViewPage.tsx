@@ -7,7 +7,7 @@ import { adviseFinding, deleteReport, fetchReport, fetchReportOptions, reportPri
 import {
   SECTIONS, SEVERITIES, adviceReason, dueText, formatDay, formatTime, partLabel, severityLabel, severityTone,
 } from './labels'
-import type { ReportAdvice, ReportContent, ReportDetail, ReportFinding } from './types'
+import type { ReportAdvice, ReportContent, ReportDetail, ReportFinding, ReportRiskSignals } from './types'
 import './report.css'
 
 /** 리포트 보기. 스냅샷 요약과 네 개의 상세 절을 제공한다. */
@@ -131,6 +131,7 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
         <p className="report-readable-note">데이터 기준 시각이 제공되지 않아 검사 완료 여부를 확인할 수 없습니다. 표시된 0건은 리포트 집계이며 전체가 안전하다는 뜻은 아닙니다.</p>
       )}
       {overview.connected && overview.note && <p className="report-readable-note"><b>확인할 한계:</b> {overview.note}</p>}
+      {overview.connected && <RiskSignals signals={content.riskSignals} />}
       {overview.connected && (
         <>
           <div className="report-readable-heading"><h3>리포트에 잡힌 위험도</h3><a href="#report-vulnerabilities">전체 집계 보기</a></div>
@@ -180,6 +181,47 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
 }
 
 /** 데이터 연결 전 리포트의 빈칸은 '없음'이 아니라 '비어 있음'으로 쓴다 */
+/** 건수로 드러나지 않는 위험 신호. 신호가 없는 파트나 예전 리포트면 그리지 않는다 */
+export function RiskSignals({ signals }: { signals?: ReportRiskSignals | null }) {
+  if (!signals || (signals.items.length === 0 && signals.attention.length === 0)) return null
+  const found = signals.items.filter((s) => s.found).length
+  return (
+    <div className="report-signals">
+      <div className="report-readable-heading">
+        <h3>위험 신호</h3>
+        <span className={found ? 'report-signals-count found' : 'report-signals-count'}>
+          {found ? `${found}개 신호 확인 · 위에서부터 확인하세요` : '확인된 신호 없음 · 범위도 함께 확인하세요'}
+        </span>
+      </div>
+      {signals.items.length > 0 && (
+        <ul className="report-signals-list">
+          {signals.items.map((s) => (
+            <li key={s.label} className={s.found ? 'found' : 'none'}>
+              <div className="report-signals-row">
+                <strong>{s.label}</strong>
+                <span className="report-signals-result">{s.found ? `있음 ${s.count}${s.unit}` : '없음'}</span>
+              </div>
+              {s.origins && <p className="report-signals-origins">출처별: {s.origins}</p>}
+              <p>{s.meaning}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {signals.attention.length > 0 && (
+        <>
+          <div className="report-readable-heading"><h3>먼저 볼 대상</h3><span className="report-signals-count">신호가 겹친 순</span></div>
+          <ol className="report-signals-attention">
+            {signals.attention.map((a) => (
+              <li key={a.rank}><strong>{a.label}</strong><span>{a.reasons.join(' · ')}</span></li>
+            ))}
+          </ol>
+          <p className="report-readable-note">이름과 위치는 싣지 않았어요. 권한이 있는 담당자가 시크릿 화면에서 실제 대상을 확인하세요.</p>
+        </>
+      )}
+    </div>
+  )
+}
+
 function emptyText(content: ReportContent, whenConnected: string) {
   return content.overview.connected ? whenConnected : '데이터 연결 전이라 비어 있어요.'
 }
