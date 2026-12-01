@@ -542,7 +542,7 @@ test('report draft: AI sentences plus code-filled time and Logssey numbers, note
   const text = help.reportText(draft, status, at, now)
   assert.ok(text.startsWith('보안 사고 대응 기록 (초안)\n작성 시각: 2026-11-25 14:05 (자동)'))
   assert.ok(text.includes('Logssey 현황 (2026-11-25 14:03 조회, 자동):'))
-  assert.ok(text.includes('- 열린 공격 경로 72개(1순위 54개), 드리프트 5건'))
+  assert.ok(text.includes('- 열린 공격 경로 72개(1순위 54개), 코드 밖 설정 변경 5건'))
   assert.ok(text.includes('- 시크릿: 볼 권한 없음'))
   assert.ok(text.includes('요약: 웹 서버 2대를 격리했습니다.'))
   assert.ok(text.includes('남은 일:\n- (메모에 없음)'))
@@ -672,4 +672,16 @@ test('the chat panel points to the current vulnerability menu name', async () =>
   const source = await readFile(resolve('src/components/HelpChat.tsx'), 'utf8')
   assert.ok(!source.includes('Finding 목록'), 'old menu name "Finding 목록" is still shown')
   assert.ok(source.includes('이미지 보안 &gt; 취약점 목록'))
+})
+
+test('incident status uses the IaC screen words, not drift or State', () => {
+  const status = { ...fullStatus(), exposure: { openPaths: 10, tier1OpenPaths: 4, drifts: 2, stateSecrets: 1 } }
+  const shown = [
+    ...help.incidentRows(status).flatMap((group) => group.rows.map(([label]) => label)),
+    ...help.incidentPriorities(status).map((p) => p.text),
+    ...help.incidentSignals(snap({ drifts: 0 }), snap({ drifts: 3 })).map((s) => s.text),
+  ].join('\n')
+  assert.ok(!/드리프트|State 속/.test(shown), shown)
+  assert.ok(shown.includes('코드 밖 설정 변경 2건') && shown.includes('코드 밖 설정 변경 +3'))
+  assert.ok(shown.includes('IaC 상태 파일에 포함된 시크릿 1개'))
 })
