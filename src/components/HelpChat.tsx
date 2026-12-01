@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '@/api/client'
@@ -50,6 +50,7 @@ import {
   type HelpMessage,
 } from '@/lib/helpChat'
 import { Icon } from './Icon'
+import { useChatPanelWidth } from './useChatPanelWidth'
 import './help-chat.css'
 
 /** 새 보안 신호를 확인하는 주기. 탭이 보일 때만 읽는다 */
@@ -170,6 +171,7 @@ export function HelpChat({ page }: { page: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  const panel = useChatPanelWidth(open)
   const [messages, setMessages] = useState<HelpMessage[]>(() => loadHelpMessages())
   const [draft, setDraft] = useState('')
   const [inputError, setInputError] = useState<string | null>(null)
@@ -367,13 +369,24 @@ export function HelpChat({ page }: { page: string }) {
       </button>
       <dialog
         ref={dialogRef}
-        className="drawer help-drawer"
+        id="help-panel"
+        className={`drawer help-drawer${panel.resizing ? ' is-resizing' : ''}`}
+        style={{ '--help-panel-width': `${panel.width}px` } as CSSProperties}
         aria-labelledby="help-title"
         onClose={() => setOpen(false)}
         onClick={handleBackdropClick}
       >
         {open && (
           <>
+            <div
+              className="help-resize-handle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="챗봇 너비 조절"
+              aria-controls="help-panel"
+              title="드래그하거나 좌우 방향키로 너비 조절 · 두 번 클릭하면 기본 너비"
+              {...panel.separatorProps}
+            />
             <div className="drawer-head">
               <h2 id="help-title">사용법 도우미</h2>
               <button className="icon-btn" onClick={() => setOpen(false)} aria-label="도움말 닫기">
