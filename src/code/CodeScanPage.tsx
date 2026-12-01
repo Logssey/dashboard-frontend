@@ -4,6 +4,7 @@ import { Badge } from '@/components/Badge'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 import { formatTime } from '@/report/labels'
 import { CODE_REPORT_URL, fetchCodeOverview } from './api'
 import { SEVERITIES, commitUrl, location, repoName, ruleName, severityLabel, severityTone, sourceUrl, toolLabel } from './labels'
@@ -18,11 +19,12 @@ export function CodeScanPage() {
     <>
       <PageHeader
         title="코드 취약점"
-        description="서비스 코드를 정적 분석(Semgrep · SpotBugs·FindSecBugs)으로 검사한 결과예요. develop에 반영될 때마다 다시 검사해요."
+        description="서비스 코드를 정적 분석(Semgrep · SpotBugs·FindSecBugs)으로 검사한 결과예요."
         actions={overview.data && overview.data.scans.length > 0 && (
           <a className="btn soft" href={CODE_REPORT_URL} target="_blank" rel="noreferrer"><Icon name="download" />리포트 (HTML)</a>
         )}
       />
+      <ScanCadence area="code" />
       <div className="stack">
         {overview.isPending ? (
           <section className="card"><div className="code-card-body"><div className="skeleton" /></div></section>

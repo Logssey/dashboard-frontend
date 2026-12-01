@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
+import { ScanCadence } from '@/components/ScanCadence'
 import {
   runtimeActionLabel,
   runtimeCollectionLabel,
@@ -97,6 +98,7 @@ export function RuntimePage() {
         }
       />
 
+      <ScanCadence area="runtime" />
       <div className="runtime-mode-bar">
         <span className="status runtime-detect-only">탐지 전용</span>
         <span>현재 Finding은 자동으로 차단하지 않아요.</span>
