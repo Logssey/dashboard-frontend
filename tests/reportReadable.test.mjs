@@ -114,25 +114,57 @@ test('동일 조치 묶음은 원래 상세 항목을 펼침 안에 보존한다
   assert.ok(html.indexOf('가상 항목 1') < html.indexOf('가상 항목 2'))
 })
 
-test('위험 신호와 먼저 볼 대상을 요약에 보여주고, 없는 예전 리포트에서는 숨긴다', () => {
+test('결론을 0 숫자보다 먼저 보여주고, 먼저 할 일과 묶음별 신호를 이어서 보여준다', () => {
   const riskSignals = {
+    verdict: { level: 'WARNING', title: '가상 결론 제목', detail: '가상 결론 설명' },
     items: [
-      { label: '가상 신호 있음', found: true, count: 30, unit: '곳', origins: '운영 0 · 테스트 0 · 미분류 30', meaning: '가상 의미' },
-      { label: '가상 신호 없음', found: false, count: 0, unit: '개 키', origins: null, meaning: '가상 범위 안내' },
+      { group: 'KEY_RISK', label: '가상 키 신호 있음', found: true, count: 1, unit: '개 키', origins: '테스트 1', meaning: '가상 의미' },
+      { group: 'KEY_RISK', label: '가상 키 신호 없음', found: false, count: 0, unit: '개 키', origins: null, meaning: '숨김 의미' },
+      { group: 'COVERAGE', label: '가상 검사 신호', found: true, count: 30, unit: '곳', origins: '미분류 30', meaning: '가상 멈춤' },
     ],
-    attention: [{ rank: 1, label: '키 1 (AWS · 테스트)', reasons: ['진짜 키 가능성', '검사에서 빠진 위치 2곳'] }],
+    attention: [{ rank: 1, label: '키 1 (AWS · 테스트)', reasons: ['진짜일 수 있는 테스트 키', '있는지 모름 1곳'] }],
   }
-  const html = render(fixture({ part: 'SECRET', riskSignals }))
-  assert.match(html, /위험 신호/)
-  assert.match(html, /1개 신호 확인/)
-  assert.match(html, /있음 30곳/)
-  assert.match(html, /출처별: 운영 0 · 테스트 0 · 미분류 30/)
-  assert.match(html, /가상 신호 없음[\s\S]*없음/)
-  assert.match(html, /키 1 \(AWS · 테스트\)/)
-  assert.match(html, /진짜 키 가능성 · 검사에서 빠진 위치 2곳/)
+  const remediation = { actions: [
+    { rank: 1, title: '가상 신호 조치', how: '가상 방법', impact: '키 1개', link: '/secrets', findingIds: [] },
+  ], advice: null }
+  const html = render(fixture({ part: 'SECRET', riskSignals, remediation, priorities: [], overview: { connected: true, headline: '운영 기준 조치 검토 0건', keyMetric: { label: '운영 기준 조치 검토', value: 0 }, dataAsOf: '2026-12-01', stale: false, note: null } }))
+  assert.match(html, /verdict-warning/)
+  assert.match(html, /가상 결론 제목/)
+  assert.match(html, /가상 결론 설명/)
+  assert.match(html, /report-readable-metric muted/)
+  // 결론 → 먼저 할 일 → 신호 순서
+  assert.ok(html.indexOf('가상 결론 제목') < html.indexOf('먼저 할 일'))
+  assert.ok(html.indexOf('먼저 할 일') < html.indexOf('키가 위험한가'))
+  assert.ok(html.indexOf('키가 위험한가') < html.indexOf('검사 결과를 믿을 수 있나'))
+  assert.match(html, /가상 신호 조치/)
+  assert.match(html, /href="\/secrets"/)
+  assert.doesNotMatch(html, /관련 항목 0건/)
+  // 있음은 자세히, 없음은 한 줄
+  assert.match(html, /가상 의미/)
+  assert.match(html, /없음: 가상 키 신호 없음/)
+  assert.doesNotMatch(html, /숨김 의미/)
+  assert.match(html, /미분류 30/)
+  assert.match(html, /먼저 볼 키/)
+  assert.match(html, /진짜일 수 있는 테스트 키 · 있는지 모름 1곳/)
+  // 결론이 있으면 빈 근거 안내를 반복하지 않는다
+  assert.doesNotMatch(html, /요약에 표시할 개별 근거가 없습니다/)
+  // 먼저 할 일은 한 번만
+  assert.equal(html.split('먼저 할 일').length - 1, 1)
+})
 
-  const old = render(fixture({ part: 'SECRET' }))
-  assert.doesNotMatch(old, /report-signals/)
-  const disconnected = render(fixture({ part: 'SECRET', riskSignals, overview: { connected: false } }))
-  assert.doesNotMatch(disconnected, /report-signals/)
+test('결론·묶음이 없는 이전 형식 신호는 한 묶음으로, 신호가 없는 리포트는 이전처럼 보여준다', () => {
+  const old = render(fixture({ part: 'SECRET', riskSignals: { items: [
+    { label: '이전 신호', found: true, count: 30, unit: '곳', origins: '운영 0 · 테스트 0 · 미분류 30', meaning: '이전 의미' },
+  ], attention: [] } }))
+  assert.match(old, /위험 신호/)
+  assert.match(old, /이전 신호/)
+  assert.doesNotMatch(old, /verdict-/)
+  assert.match(old, /먼저 읽는 요약/)
+
+  const plain = render(fixture({ part: 'SECRET' }))
+  assert.doesNotMatch(plain, /report-signals/)
+  assert.doesNotMatch(plain, /verdict-/)
+  assert.match(plain, /먼저 할 일/)
+  const disconnected = render(fixture({ part: 'SECRET', riskSignals: { items: [], attention: [], verdict: { level: 'DANGER', title: '숨겨야 함', detail: null } }, overview: { connected: false } }))
+  assert.doesNotMatch(disconnected, /숨겨야 함/)
 })
