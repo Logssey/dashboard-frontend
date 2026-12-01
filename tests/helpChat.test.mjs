@@ -142,7 +142,19 @@ test('only well-formed cards are drawn, otherwise the text answer is shown', () 
   assert.equal(help.usableCards([]), undefined)
   assert.equal(help.usableCards([{ ...card, titles: [] }]), undefined)
   assert.equal(help.usableCards([{ ...card, focus: 3 }]), undefined)
-  assert.equal(help.usableCards(Array(11).fill(card)), undefined)
+  assert.equal(help.usableCards(Array(help.HELP_MAX_CARDS + 1).fill(card)), undefined)
+})
+
+test('a check split over two screens (14 cards) is still drawn as cards', () => {
+  const card = (checks, screen) => ({ checks, titles: checks.map((n) => `${n}. 확인`), screen, focus: '볼 곳' })
+  const split = [
+    card([1], 'VULN_FINDINGS'), card([2], 'VULN_FINDINGS'), card([3], 'VULN_WORKLOADS'), card([4], 'IAC'),
+    card([5], 'RUNTIME'), card([5], 'OUTSIDE'), card([6], 'OUTSIDE'), card([7], 'SECRET_FINDINGS'),
+    card([8], 'COMPLIANCE'), card([8], 'IAC'), card([8], 'OUTSIDE'), card([9], 'VULN_SCANS'),
+    card([10], 'SECRET_CASES'), card([10], 'OUTSIDE'),
+  ]
+  assert.equal(help.HELP_MAX_CARDS, 20)
+  assert.deepEqual(help.usableCards(split), split)
 })
 
 test('the open-screen button navigates only through the route table', async () => {
