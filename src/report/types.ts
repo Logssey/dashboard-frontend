@@ -85,11 +85,13 @@ export interface ReportContent {
 
 /** 위험 신호 한 줄. found 가 false 면 "없음" (meaning 으로 범위를 함께 읽는다) */
 export interface ReportSignal {
+  /** KEY_RISK(키가 위험한가) · COVERAGE(검사 결과를 믿을 수 있나). 이전 형식이면 없다 */
+  group?: string | null
   label: string
   found: boolean
   count: number
   unit: string
-  /** 출처별 수 (예: "운영 0 · 테스트 1 · 미분류 0"). 의미 없으면 null */
+  /** 0이 아닌 출처별 수 (예: "테스트 1"). 없으면 null */
   origins: string | null
   meaning: string
 }
@@ -101,9 +103,18 @@ export interface ReportAttention {
   reasons: string[]
 }
 
+/** 신호를 한 문장으로 읽은 결론. level: DANGER · WARNING · CAUTION · OK */
+export interface ReportVerdict {
+  level: string
+  title: string
+  detail: string | null
+}
+
 export interface ReportRiskSignals {
   items: ReportSignal[]
   attention: ReportAttention[]
+  /** 이전 형식 리포트에는 없다 */
+  verdict?: ReportVerdict | null
 }
 
 export interface ReportDetail {

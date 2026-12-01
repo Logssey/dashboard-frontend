@@ -106,18 +106,43 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
     evidenceKeys.add(text)
     return true
   }).slice(0, 3)
+  const verdict = overview.connected ? content.riskSignals?.verdict ?? null : null
+  const actionList = (
+    <>
+      <div className="report-readable-heading"><h3>먼저 할 일</h3><a href="#report-remediation">전체 조치 보기</a></div>
+      {actions.length ? (
+        <ol className="report-readable-actions">
+          {actions.map((action) => (
+            <li key={`${action.rank}-${action.title}`}>
+              <span className="report-readable-rank">{action.rank}</span>
+              <div><h4>{action.title}</h4><p>{action.how}</p>
+                {action.impact && <p className="report-readable-impact"><b>{action.findingIds.length ? '리포트가 제시한 영향:' : '대상:'}</b> {action.impact}</p>}
+                <p className="report-readable-meta">
+                  {action.findingIds.length > 0 && `관련 항목 ${action.findingIds.length}건 · `}적용 후 다시 확인하세요.
+                  {action.link?.startsWith('/') && <> · <a href={action.link}>바로 가기</a></>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="notice">리포트에 제시된 공통 조치가 없습니다. 아래 상세 내용을 확인하세요.</p>}
+    </>
+  )
   return (
-    <section className="report-readable" aria-labelledby="report-readable-title">
+    <section className={verdict ? `report-readable verdict-${verdictLevel(verdict.level)}` : 'report-readable'} aria-labelledby="report-readable-title">
       <div className="report-readable-head">
         <div>
-          <span className="report-readable-label">먼저 읽는 요약</span>
-          <h2 id="report-readable-title">{overview.connected ? '지금 확인할 내용' : '아직 판단할 데이터가 없어요'}</h2>
-          <p>{overview.connected ? overview.headline : '리포트 데이터가 연결되지 않았습니다. 발견 건수를 0건으로 해석하지 마세요.'}</p>
+          <span className="report-readable-label">{verdict ? '결론' : '먼저 읽는 요약'}</span>
+          <h2 id="report-readable-title">{!overview.connected ? '아직 판단할 데이터가 없어요' : verdict ? verdict.title : '지금 확인할 내용'}</h2>
+          {verdict?.detail && <p className="report-readable-verdict-detail">{verdict.detail}</p>}
+          <p className={verdict ? 'report-readable-subline' : undefined}>{overview.connected ? overview.headline : '리포트 데이터가 연결되지 않았습니다. 발견 건수를 0건으로 해석하지 마세요.'}</p>
         </div>
         {overview.connected && overview.keyMetric && (
-          <div className="report-readable-metric"><span>{overview.keyMetric.label}</span><strong>{overview.keyMetric.value}</strong></div>
+          <div className={verdict ? 'report-readable-metric muted' : 'report-readable-metric'}><span>{overview.keyMetric.label}</span><strong>{overview.keyMetric.value}</strong></div>
         )}
       </div>
+      {verdict && actionList}
+      {overview.connected && <RiskSignals signals={content.riskSignals} />}
       {overview.connected && content.part === 'IAC' && (
         <div className="report-readable-note"><p>경로는 설정을 바탕으로 분석한 위험입니다. 외부 요청이 서버에 닿는 것만으로 자격 증명을 얻는다는 뜻은 아니며, 서버의 취약점 등이 별도로 악용돼야 할 수 있습니다. 실제 침해나 유출 여부는 이 경로만으로 알 수 없습니다.</p><p>예를 들어 AWS의 <b>임시 자격 증명</b>은 일정 시간 작업을 허용하는 정보이고, <b>역할</b>은 가능한 작업의 범위를 정합니다. EC2의 <b>IMDS</b>는 인스턴스가 설정 정보와 자격 증명 등을 얻는 서비스입니다.</p></div>
       )}
@@ -131,7 +156,6 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
         <p className="report-readable-note">데이터 기준 시각이 제공되지 않아 검사 완료 여부를 확인할 수 없습니다. 표시된 0건은 리포트 집계이며 전체가 안전하다는 뜻은 아닙니다.</p>
       )}
       {overview.connected && overview.note && <p className="report-readable-note"><b>확인할 한계:</b> {overview.note}</p>}
-      {overview.connected && <RiskSignals signals={content.riskSignals} />}
       {overview.connected && (
         <>
           <div className="report-readable-heading"><h3>리포트에 잡힌 위험도</h3><a href="#report-vulnerabilities">전체 집계 보기</a></div>
@@ -141,33 +165,25 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
               <div key={severity}><span>{severityLabel[severity]}</span><strong>{content.vulnerabilities.severityCounts[severity] ?? '—'}</strong><small>{content.vulnerabilities.severityCounts[severity] == null ? '값이 제공되지 않았어요' : '리포트 집계'}</small></div>
             ))}
           </div>
-          <div className="report-readable-heading"><h3>왜 확인해야 하나요?</h3><a href="#report-priorities">우선순위 상세 보기</a></div>
-          {evidence.length ? (
-            <div className="report-readable-evidence">
-              {evidence.map((finding) => (
-                <article key={finding.id}>
-                  <div className="report-readable-evidence-title"><SeverityBadge severity={finding.severity} /><strong>{finding.title}</strong></div>
-                  <p><b>리포트가 제공한 정보:</b> {finding.evidence}</p>
-                  {finding.asset && <p><b>영향 대상:</b> {finding.asset}</p>}
-                  {finding.location && <p><b>위치:</b> {finding.location}</p>}
-                </article>
-              ))}
-            </div>
-          ) : <p className="report-readable-note">요약에 표시할 개별 근거가 없습니다. 아래 상세 목록과 점검 범위를 확인하세요.</p>}
-          <div className="report-readable-heading"><h3>먼저 할 일</h3><a href="#report-remediation">전체 조치 보기</a></div>
-          {actions.length ? (
-            <ol className="report-readable-actions">
-              {actions.map((action) => (
-                <li key={`${action.rank}-${action.title}`}>
-                  <span className="report-readable-rank">{action.rank}</span>
-                  <div><h4>{action.title}</h4><p>{action.how}</p>
-                    {action.impact && <p className="report-readable-impact"><b>리포트가 제시한 영향:</b> {action.impact}</p>}
-                    <p className="report-readable-meta">관련 항목 {action.findingIds.length}건 · 적용 후 다시 확인하세요.</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : <p className="notice">리포트에 제시된 공통 조치가 없습니다. 아래 상세 내용을 확인하세요.</p>}
+          {/* 결론이 이미 이유를 말할 때는 빈 근거 안내를 반복하지 않는다 */}
+          {(evidence.length > 0 || !verdict) && (
+            <>
+              <div className="report-readable-heading"><h3>왜 확인해야 하나요?</h3><a href="#report-priorities">우선순위 상세 보기</a></div>
+              {evidence.length ? (
+                <div className="report-readable-evidence">
+                  {evidence.map((finding) => (
+                    <article key={finding.id}>
+                      <div className="report-readable-evidence-title"><SeverityBadge severity={finding.severity} /><strong>{finding.title}</strong></div>
+                      <p><b>리포트가 제공한 정보:</b> {finding.evidence}</p>
+                      {finding.asset && <p><b>영향 대상:</b> {finding.asset}</p>}
+                      {finding.location && <p><b>위치:</b> {finding.location}</p>}
+                    </article>
+                  ))}
+                </div>
+              ) : <p className="report-readable-note">요약에 표시할 개별 근거가 없습니다. 아래 상세 목록과 점검 범위를 확인하세요.</p>}
+            </>
+          )}
+          {!verdict && actionList}
           <p className="report-readable-note"><b>완료 확인:</b> 담당자가 변경 영향과 호환성을 먼저 검토하고, 적용 후 다시 점검해 결과를 확인하세요.</p>
           {appendix.scope.length > 0 && (
             <details className="report-readable-scope"><summary>판단에 사용한 점검 범위 보기</summary>
@@ -180,48 +196,66 @@ export function ReadableSummary({ content }: { content: ReportContent }) {
   )
 }
 
-/** 데이터 연결 전 리포트의 빈칸은 '없음'이 아니라 '비어 있음'으로 쓴다 */
-/** 건수로 드러나지 않는 위험 신호. 신호가 없는 파트나 예전 리포트면 그리지 않는다 */
+const VERDICT_LEVELS = ['danger', 'warning', 'caution', 'ok']
+function verdictLevel(level: string | null | undefined) {
+  const value = (level ?? '').toLowerCase()
+  return VERDICT_LEVELS.includes(value) ? value : 'caution'
+}
+
+const SIGNAL_GROUPS: Record<string, string> = { KEY_RISK: '키가 위험한가', COVERAGE: '검사 결과를 믿을 수 있나' }
+
+/** 위험 신호를 묶음별로 보여 준다. 있음만 자세히, 없음은 한 줄로. 신호가 없는 파트나 예전 리포트면 그리지 않는다 */
 export function RiskSignals({ signals }: { signals?: ReportRiskSignals | null }) {
   if (!signals || (signals.items.length === 0 && signals.attention.length === 0)) return null
-  const found = signals.items.filter((s) => s.found).length
+  // 묶음을 모르는 이전 형식은 한 묶음으로 보여 준다
+  const groups = new Map<string, ReportRiskSignals['items']>()
+  for (const s of signals.items) {
+    const key = s.group ?? ''
+    groups.set(key, [...(groups.get(key) ?? []), s])
+  }
   return (
     <div className="report-signals">
-      <div className="report-readable-heading">
-        <h3>위험 신호</h3>
-        <span className={found ? 'report-signals-count found' : 'report-signals-count'}>
-          {found ? `${found}개 신호 확인 · 위에서부터 확인하세요` : '확인된 신호 없음 · 범위도 함께 확인하세요'}
-        </span>
-      </div>
-      {signals.items.length > 0 && (
-        <ul className="report-signals-list">
-          {signals.items.map((s) => (
-            <li key={s.label} className={s.found ? 'found' : 'none'}>
-              <div className="report-signals-row">
-                <strong>{s.label}</strong>
-                <span className="report-signals-result">{s.found ? `있음 ${s.count}${s.unit}` : '없음'}</span>
-              </div>
-              {s.origins && <p className="report-signals-origins">출처별: {s.origins}</p>}
-              <p>{s.meaning}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {[...groups.entries()].map(([group, items]) => {
+        const found = items.filter((s) => s.found)
+        const none = items.filter((s) => !s.found).map((s) => s.label)
+        return (
+          <div key={group || 'all'} className="report-signals-group">
+            <div className="report-readable-heading">
+              <h3>{SIGNAL_GROUPS[group] ?? '위험 신호'}</h3>
+              <span className={found.length ? 'report-signals-count found' : 'report-signals-count'}>{found.length ? `${found.length}개 신호` : '신호 없음'}</span>
+            </div>
+            {found.length > 0 && (
+              <ul className="report-signals-list">
+                {found.map((s) => (
+                  <li key={s.label} className="found">
+                    <div className="report-signals-row">
+                      <strong>{s.label}</strong>
+                      <span className="report-signals-result">{s.count}{s.unit}{s.origins && <small> · {s.origins}</small>}</span>
+                    </div>
+                    <p>{s.meaning}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {none.length > 0 && <p className="report-signals-none">없음: {none.join(' · ')}</p>}
+          </div>
+        )
+      })}
       {signals.attention.length > 0 && (
         <>
-          <div className="report-readable-heading"><h3>먼저 볼 대상</h3><span className="report-signals-count">신호가 겹친 순</span></div>
+          <div className="report-readable-heading"><h3>먼저 볼 키</h3><span className="report-signals-count">이름·위치는 싣지 않았어요</span></div>
           <ol className="report-signals-attention">
             {signals.attention.map((a) => (
               <li key={a.rank}><strong>{a.label}</strong><span>{a.reasons.join(' · ')}</span></li>
             ))}
           </ol>
-          <p className="report-readable-note">이름과 위치는 싣지 않았어요. 권한이 있는 담당자가 시크릿 화면에서 실제 대상을 확인하세요.</p>
         </>
       )}
     </div>
   )
 }
 
+/** 데이터 연결 전 리포트의 빈칸은 '없음'이 아니라 '비어 있음'으로 쓴다 */
 function emptyText(content: ReportContent, whenConnected: string) {
   return content.overview.connected ? whenConnected : '데이터 연결 전이라 비어 있어요.'
 }
