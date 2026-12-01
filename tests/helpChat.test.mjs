@@ -667,3 +667,9 @@ test('the compliance screen suggests an ISMS-P evidence question', () => {
   assert.ok(questions.includes('ISMS-P 2.11.2는 어디서 증적을 봐요?'), questions.join(' / '))
   for (const q of questions) assert.ok(q.length <= help.HELP_QUESTION_MAX)
 })
+
+test('the chat panel points to the current vulnerability menu name', async () => {
+  const source = await readFile(resolve('src/components/HelpChat.tsx'), 'utf8')
+  assert.ok(!source.includes('Finding 목록'), 'old menu name "Finding 목록" is still shown')
+  assert.ok(source.includes('이미지 보안 &gt; 취약점 목록'))
+})
