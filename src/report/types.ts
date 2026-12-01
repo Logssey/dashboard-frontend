@@ -94,7 +94,7 @@ export interface ReportListItem {
   name: string
   periodFrom: string
   periodTo: string
-  critical: number
+  critical: number | null
   overdue: number
   connected: boolean
   createdAt: string

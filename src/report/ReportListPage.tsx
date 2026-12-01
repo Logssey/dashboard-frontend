@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
 import { createReport, deleteReport, fetchReportOptions, fetchReports, reportPrintUrl } from './api'
-import { PARTS, defaultName, defaultPeriod, formatTime, partLabel, partsFromQuery } from './labels'
+import { PARTS, criticalListLabel, defaultName, defaultPeriod, formatTime, partLabel, partsFromQuery } from './labels'
 import type { ReportListItem, ReportOptions, ReportPart } from './types'
 import './report.css'
 
@@ -89,9 +89,8 @@ function ReportTable({ items }: { items: ReportListItem[] }) {
                 </td>
                 <td><Badge label={partLabel[item.part]} /></td>
                 <td>{item.periodFrom} ~ {item.periodTo}</td>
-                <td>{item.connected
-                  ? <Badge label={`Critical ${item.critical}`} tone={item.critical ? 'critical' : ''} />
-                  : <Badge label="데이터 연결 전" />}</td>
+                <td><Badge label={criticalListLabel(item.connected, item.critical)}
+                  tone={item.connected && item.critical != null && item.critical > 0 ? 'critical' : ''} /></td>
                 <td>
                   {formatTime(item.createdAt)}
                   <div className="caption">{item.createdBy}</div>
@@ -124,7 +123,6 @@ function NewReportForm({ options, initialParts, onCancel, onCreatedMany }: {
   const [from, setFrom] = useState(period.from)
   const [to, setTo] = useState(period.to)
   const [parts, setParts] = useState<ReportPart[]>(initialParts)
-  const [aiRequest, setAiRequest] = useState('')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -144,7 +142,8 @@ function NewReportForm({ options, initialParts, onCancel, onCreatedMany }: {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (invalidPeriod || parts.length === 0) return
-    create.mutate({ name: name.trim() || null, periodFrom: from, periodTo: to, parts, aiRequest: aiRequest.trim() || null })
+    if (options.aiEnabled && !window.confirm('리포트를 만들면 파트와 위험도 집계 등 보안 정보가 Anthropic에 전달됩니다. 서버의 마스킹이 적용되지 않았다면 취약점 제목·자산·위치·근거 등도 전달될 수 있습니다. 계속할까요?')) return
+    create.mutate({ name: name.trim() || null, periodFrom: from, periodTo: to, parts, aiRequest: null })
   }
 
   return (
@@ -185,17 +184,7 @@ function NewReportForm({ options, initialParts, onCancel, onCreatedMany }: {
           </label>
         </div>
         {invalidPeriod && <p className="field-error">기간을 다시 골라 주세요. 끝은 오늘보다 늦을 수 없어요.</p>}
-        <label className="field">
-          <span>AI 추천 시 고려할 조건 (선택)</span>
-          <textarea className="input report-ai-input" value={aiRequest} maxLength={1000} rows={3}
-            onChange={(e) => setAiRequest(e.target.value)}
-            placeholder="예: 다음 배포 전까지 / 운영 중단 없이 / 이번 주는 Critical만" />
-          <span className="caption">
-            {options.aiEnabled
-              ? '일정·운영 제약을 적으면 AI 추천의 순서와 단계에 반영돼요. 리포트의 숫자와 목록은 바뀌지 않아요. 비밀값이나 계정 정보는 쓰지 마세요.'
-              : 'AI 추천이 꺼져 있어 공통 조치 방안만 들어가요. 적은 내용은 리포트에 요청 내용으로 남아요.'}
-          </span>
-        </label>
+        {options.aiEnabled && <p className="notice">리포트 생성 시 AI 추천을 위해 정보가 Anthropic 서비스로 전송될 수 있습니다. 전송 범위는 서버 보안 설정에 따릅니다.</p>}
         {create.isError && (
           <p className="notice error" role="alert">
             리포트를 만들지 못했어요.{create.error instanceof ApiError && create.error.message ? ` ${create.error.message}` : ''}

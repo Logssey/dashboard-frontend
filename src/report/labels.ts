@@ -35,6 +35,12 @@ export const severityTone: Record<ReportSeverity, string> = {
   UNASSESSED: '',
 }
 
+/** 미제공은 실제 0건과 구분한다. 기존 서버의 필드 누락도 미제공으로 본다. */
+export function criticalListLabel(connected: boolean, critical: number | null | undefined): string {
+  if (!connected) return '데이터 연결 전'
+  return critical == null ? 'Critical 미제공' : `Critical ${critical}`
+}
+
 const KST = 'Asia/Seoul'
 
 /** 2026-11-23 14:05 KST */
