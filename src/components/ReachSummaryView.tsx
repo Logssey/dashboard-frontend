@@ -66,7 +66,7 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
       ? '판정한 취약점 없음'
       : byStatus.UNREACHABLE === judged
         ? '모두 취약 조건 미충족'
-        : `호출 가능 ${byStatus.REACHABLE} · 미확인 ${byStatus.UNKNOWN} · 취약 조건 미충족 ${byStatus.UNREACHABLE}`
+        : `${reachStatusLabel.REACHABLE} ${byStatus.REACHABLE} · ${reachStatusLabel.UNKNOWN} ${byStatus.UNKNOWN} · ${reachStatusLabel.UNREACHABLE} ${byStatus.UNREACHABLE}`
   const severityParts = reachSeverityOrder
     .filter((severity) => summary.bySeverity[severity] > 0)
     .map((severity) => `${securitySeverityLabel[severity] ?? severity} ${summary.bySeverity[severity]}`)
