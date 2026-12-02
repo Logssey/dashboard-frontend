@@ -60,9 +60,11 @@ test('policy grades are shown without replacing them with authentication status'
     assert.doesNotMatch(html, /평가는 완료됐지만 등급을 정할 근거가 부족/)
   }
 })
-test('risk explanation shows six read-only facts, candidates, current authentication and only the missing question', () => {
+test('risk explanation shows read-only facts without the incident row, candidates, current authentication and only the missing question', () => {
   const html = render(api.SecretRiskExperience, props)
-  for (const label of ['보관·공유 적정성', '접근 가능 범위', '키 구성 확인', '권한과 자원 영향', '중대한 사고 근거', '현재 인증 상태']) assert.match(html, new RegExp(label))
+  for (const label of ['보관·공유 적정성', '접근 가능 범위', '키 구성 확인', '권한과 자원 영향', '현재 인증 상태']) assert.match(html, new RegExp(label))
+  assert.doesNotMatch(html, /중대한 사고 근거/)
+  assert.match(html, /로그인 없이 외부에서 자동으로 열어 본 결과/)
   assert.match(html, /후보 · 확인 필요/)
   assert.match(html, /미평가/)
   assert.match(html, /같은 시점에 함께 있었는지/)
@@ -155,4 +157,17 @@ test('explicit applicability has a half-open interval, no generated defaults and
   assert.match(html, /사실이 적용된 기간/)
   assert.match(html, /자료로 확인한 기간만 입력/)
   assert.equal((html.match(/value=""/g) ?? []).length, 2)
+})
+
+test('storage appropriateness is one button to the location review screen', () => {
+  const capabilities = { canReview: true, canViewCase: true, canRecordAction: false, canRequestRevalidation: false, canViewCoverage: false, canOpenSafeSource: false }
+  const base = { occurrenceId: 7, origin: 'GITHUB', capabilities }
+  const noCase = render(api.SecretRiskExperience, { ...props, credentialSetId: 3, location: { ...base, caseId: null } })
+  assert.match(noCase, /href="\/secrets\/triage\/3\?origin=GITHUB&amp;occurrence=7"[^>]*>보관 위치 검토하기</)
+  assert.doesNotMatch(noCase, /보관 위치 검토 내용/)
+  const withCase = render(api.SecretRiskExperience, { ...props, credentialSetId: 3, location: { ...base, caseId: 11 } })
+  assert.match(withCase, />보관 위치 검토 내용</)
+  const noPermission = render(api.SecretRiskExperience, { ...props, credentialSetId: 3, location: { ...base, caseId: null, capabilities: { ...capabilities, canReview: false } } })
+  assert.doesNotMatch(noPermission, /보관 위치 검토하기|보관 위치 검토 내용/)
+  assert.match(noPermission, /보관 위치 검토를 요청하세요/)
 })
