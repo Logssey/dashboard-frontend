@@ -4,6 +4,8 @@ import type {
   RuntimeFindingListResponse,
   RuntimeFindingUpdate,
   RuntimeOverviewResponse,
+  RuntimeReport,
+  RuntimeReportListResponse,
   RuntimeSensorListResponse,
 } from './types'
 
@@ -33,3 +35,12 @@ export const updateRuntimeFinding = (findingId: number, update: RuntimeFindingUp
 
 export const fetchRuntimeSensors = (clusterId: string) =>
   apiRequest<RuntimeSensorListResponse>(`/api/v1/runtime/sensors?clusterId=${encodeURIComponent(clusterId)}`)
+
+export const requestRuntimeReport = (findingId: number) =>
+  apiRequest<RuntimeReport>(`/api/v1/runtime/findings/${findingId}/reports`, { method: 'POST' })
+
+export const fetchRuntimeReports = (findingId: number) =>
+  apiRequest<RuntimeReportListResponse>(`/api/v1/runtime/findings/${findingId}/reports`)
+
+export const fetchRuntimeReport = (reportId: number) =>
+  apiRequest<RuntimeReport>(`/api/v1/runtime/reports/${reportId}`)
