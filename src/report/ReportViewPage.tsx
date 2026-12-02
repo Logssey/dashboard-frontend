@@ -416,7 +416,7 @@ function AdviceBody({ advice }: { advice: ReportAdvice }) {
   )
 }
 
-function Remediation({ content }: { content: ReportContent }) {
+export function Remediation({ content }: { content: ReportContent }) {
   const { actions, advice } = content.remediation
   return (
     <section className="card" id="report-remediation" aria-labelledby="report-remediation-title">
@@ -432,7 +432,10 @@ function Remediation({ content }: { content: ReportContent }) {
               </div>
               <p className="report-text">{a.how}</p>
               <div className="report-covers">
-                <span className="caption">관련 항목 <strong>{a.findingIds.length}건</strong>{a.impact ? ` · 리포트가 제시한 영향: ${a.impact}` : ''}</span>
+                {/* 위험 신호에서 나온 조치는 관련 항목이 없으므로 "관련 항목 0건" 대신 대상만 적는다 */}
+                {a.findingIds.length > 0
+                  ? <span className="caption">관련 항목 <strong>{a.findingIds.length}건</strong>{a.impact ? ` · 리포트가 제시한 영향: ${a.impact}` : ''}</span>
+                  : a.impact && <span className="caption">대상: {a.impact}</span>}
                 <div className="report-part-chips">
                   {a.findingIds.slice(0, 12).map((id) => <a key={id} className="badge" href={`#finding-${id}`}>{id}</a>)}
                   {a.findingIds.length > 12 && <span className="caption">외 {a.findingIds.length - 12}건</span>}
