@@ -122,6 +122,8 @@ export interface ReportDetail {
   content: ReportContent
   /** 취약점별로 이미 만든 AI 대응 방법 (finding ID → 대응 방법) */
   findingAdvice: Record<string, ReportAdvice>
+  /** 이번에 열면서 최신 값으로 다시 계산했다 (시크릿 리포트). 없거나 false 면 저장된 스냅샷 그대로 */
+  live?: boolean
 }
 
 export interface ReportListItem {

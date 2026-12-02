@@ -99,3 +99,15 @@ const adviceReasons: Record<string, string> = {
 export function adviceReason(advice: ReportAdvice): string {
   return adviceReasons[advice.reason ?? ''] ?? `AI 추천을 받지 못했어요 (${advice.reason ?? '알 수 없음'})`
 }
+
+/** 머리 배지: 다시 계산한 리포트는 계산 시각, 나머지는 스냅샷 시각 */
+export function snapshotBadge(live: boolean | undefined, createdAt: string): string {
+  return `${live ? '최신 계산' : '스냅샷'} · ${formatTime(createdAt)}`
+}
+
+/** 머리 아래 안내: 다시 계산한 리포트인지, 만든 시각에 고정된 스냅샷인지 */
+export function snapshotNote(live: boolean | undefined): string {
+  return live
+    ? '이 리포트는 열 때마다 최신 값으로 다시 계산해요. 인쇄·PDF는 마지막으로 연 내용과 같고, AI 추천은 처음 만든 시각 기준이에요.'
+    : '이 내용은 리포트 생성 당시의 스냅샷입니다. 현재 상태는 달라졌을 수 있습니다.'
+}

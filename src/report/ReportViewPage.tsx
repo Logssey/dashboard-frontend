@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon'
 import { adviseFinding, deleteReport, fetchReport, fetchReportOptions, reportPrintUrl } from './api'
 import {
   SECTIONS, SEVERITIES, adviceReason, dueText, formatDay, formatTime, partLabel, severityLabel, severityTone,
+  snapshotBadge, snapshotNote,
 } from './labels'
 import type { ReportAdvice, ReportContent, ReportDetail, ReportFinding, ReportRiskSignals } from './types'
 import './report.css'
@@ -46,7 +47,7 @@ export function ReportViewPage() {
           <p className="subtitle">{c.overview.headline}</p>
           <div className="row report-head-badges">
             <Badge label={partLabel[c.part]} tone="primary" />
-            <Badge label={`스냅샷 · ${formatTime(c.createdAt)}`} />
+            <Badge label={snapshotBadge(report.data.live, c.createdAt)} />
             <span className="caption">RPT-{reportId} · 보고 기간 {c.periodFrom} ~ {c.periodTo} · {c.createdBy} 생성</span>
           </div>
         </div>
@@ -59,7 +60,7 @@ export function ReportViewPage() {
         </div>
       </section>
       {remove.isError && <p className="notice error" role="alert">리포트를 삭제하지 못했어요.</p>}
-      <p className="caption report-snapshot-note">이 내용은 리포트 생성 당시의 스냅샷입니다. 현재 상태는 달라졌을 수 있습니다. 데이터 기준 시각: {c.overview.dataAsOf ? formatTime(c.overview.dataAsOf) : '제공되지 않음'}</p>
+      <p className="caption report-snapshot-note">{snapshotNote(report.data.live)} 데이터 기준 시각: {c.overview.dataAsOf ? formatTime(c.overview.dataAsOf) : '제공되지 않음'}</p>
       {!c.overview.connected && (
         <p className="notice" role="status">
           이 파트는 아직 리포트 데이터를 연결하지 않았어요. 아래 빈칸은 0건이 아니라 비어 있는 거예요. 현황은 {partLabel[c.part]} 화면에서 확인하세요.

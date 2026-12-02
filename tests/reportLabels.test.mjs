@@ -61,3 +61,12 @@ test('목록의 미연결, 누락 및 실제 0건을 구분한다', () => {
   assert.equal(labels.criticalListLabel(true, 0), 'Critical 0')
   assert.equal(labels.criticalListLabel(true, 4), 'Critical 4')
 })
+
+test('a recalculated report says so instead of calling itself a fixed snapshot', () => {
+  const at = '2026-12-03T01:10:00+09:00'
+  assert.match(labels.snapshotBadge(true, at), /^최신 계산 · /)
+  assert.match(labels.snapshotBadge(false, at), /^스냅샷 · /)
+  assert.match(labels.snapshotBadge(undefined, at), /^스냅샷 · /)
+  assert.match(labels.snapshotNote(true), /열 때마다 최신 값으로 다시 계산/)
+  assert.match(labels.snapshotNote(false), /생성 당시의 스냅샷/)
+})
