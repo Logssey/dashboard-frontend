@@ -36,6 +36,9 @@ export function SecretRiskExperience({ experience, process, location, credential
     : summary.status === 'STALE' ? '다시 확인 필요' : summary.status === 'METADATA_ONLY' ? '메타데이터' : '미평가'
   const canReview = location?.capabilities?.canReview === true
   const triagePath = location && credentialSetId && `/secrets/triage/${credentialSetId}?origin=${location.origin}&occurrence=${location.occurrenceId}`
+  const storageReview = canReview && triagePath
+    ? <Link className={`btn ${location?.caseId ? 'outline' : 'primary'}`} to={triagePath}>{location?.caseId ? '보관 위치 검토 내용' : '보관 위치 검토하기'}</Link>
+    : <p className="caption">이 위치의 보안 담당자에게 보관 위치 검토를 요청하세요.</p>
   function actionControl(action: string, evidenceType?: string | null) {
     const label = riskActionLabel(action)
     if (!label) return null
@@ -65,9 +68,10 @@ export function SecretRiskExperience({ experience, process, location, credential
     </section>
 
     <section className="secret-risk-facts" aria-label="판단에 필요한 확인 사실"><h3>확인한 사실</h3><p className="caption">값을 직접 지정하는 양식이 아니라, 이 위치의 근거 확인 상태예요.</p>
-      <dl>{Object.keys(riskAxisLabels).map((axis) => {
+      <dl>{Object.keys(riskAxisLabels).filter((axis) => axis !== 'abuse').map((axis) => {
+        if (axis === 'exposure') return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd>{storageReview}</dd></div>
         const criterion = experience.criteria.find((item) => item.axis === axis)
-        return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd><div><strong>{criterion ? riskAxisValue(axis, criterion.value) : '확인 정보 없음'}</strong><span className={`secret-risk-fact-status ${(criterion?.status ?? 'UNKNOWN').toLowerCase()}`}>{criterionStatusLabel(criterion?.status ?? 'UNKNOWN')}</span></div>{criterion?.reasonCodes.length ? <p>{[...new Set(criterion.reasonCodes.map(riskReason))].join(' ')}</p> : null}{axis === 'credential' && <small>구성 확인은 실제 발급·현재 인증 성공과 구분해요.</small>}{axis === 'validity' && <small>현재 인증 상태가 과거 노출 위험도를 자동으로 낮추지 않아요.</small>}</dd></div>
+        return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd><div><strong>{criterion ? riskAxisValue(axis, criterion.value) : '확인 정보 없음'}</strong><span className={`secret-risk-fact-status ${(criterion?.status ?? 'UNKNOWN').toLowerCase()}`}>{criterionStatusLabel(criterion?.status ?? 'UNKNOWN')}</span></div>{criterion?.reasonCodes.length ? <p>{[...new Set(criterion.reasonCodes.map(riskReason))].join(' ')}</p> : null}{axis === 'credential' && <small>구성 확인은 실제 발급·현재 인증 성공과 구분해요.</small>}{axis === 'exposureRange' && <small>노션·GitHub 위치는 로그인 없이 외부에서 자동으로 열어 본 결과로 기록해요.</small>}{axis === 'validity' && <small>현재 인증 상태가 과거 노출 위험도를 자동으로 낮추지 않아요.</small>}</dd></div>
       })}</dl>
     </section>
 
