@@ -188,3 +188,13 @@ test('storage appropriateness is one button to the location review screen', () =
   assert.doesNotMatch(noPermission, /보관 위치 검토하기|보관 위치 검토 내용/)
   assert.match(noPermission, /보관 위치 검토를 요청하세요/)
 })
+
+test('impact estimated from the key type is shown as high (estimated) with the key-type reason', () => {
+  const criteria = experience.criteria.map((item) => item.axis === 'impact'
+    ? { ...item, value: 'IMPORTANT', status: 'ESTIMATED', reasonCodes: ['IMPACT_ESTIMATED_AWS_KEY'] } : item)
+  const html = render(api.SecretRiskExperience, { ...props, experience: { ...experience, criteria } })
+  assert.match(html, /높음 \(추정\)/)
+  assert.match(html, /키 종류 기준 추정/)
+  assert.match(html, /클라우드 자원 전체에 닿을 수 있어요/)
+  assert.doesNotMatch(html, /중요 자원·데이터/)
+})

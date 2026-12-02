@@ -7,7 +7,7 @@ const actionLabels: Record<string, string> = {
   REFRESH_EVIDENCE: '현재 근거 다시 확인', INVESTIGATE_CONFLICT: '충돌 자료 검토', REQUEST_ASSESSMENT: '현재 근거로 평가',
 }
 export const riskActionLabel = (code: string) => Object.hasOwn(actionLabels, code) ? actionLabels[code] : null
-const criterionStatuses: Record<string, string> = { CONFIRMED: '근거 확인', CANDIDATE: '후보 · 확인 필요', UNKNOWN: '미확인', STALE: '이전 근거 · 재확인', CONFLICT: '근거 충돌' }
+const criterionStatuses: Record<string, string> = { CONFIRMED: '근거 확인', CANDIDATE: '후보 · 확인 필요', UNKNOWN: '미확인', STALE: '이전 근거 · 재확인', CONFLICT: '근거 충돌', ESTIMATED: '키 종류 기준 추정' }
 const priorities: Record<string, string> = { IMMEDIATE: '즉시 대응', PRIORITY: '우선 확인', GENERAL: '일반 처리', PLANNED: '계획 처리', INVENTORY: '관리 기록' }
 export const criterionStatusLabel = (status: string) => Object.hasOwn(criterionStatuses, status) ? criterionStatuses[status] : '상태 확인 필요'
 export const priorityLabel = (level: string) => Object.hasOwn(priorities, level) ? priorities[level] : '우선순위 확인 필요'

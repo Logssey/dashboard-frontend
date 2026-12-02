@@ -55,7 +55,7 @@ export interface SecretRisk {
 }
 export interface RiskCriterion {
   axis: 'exposure' | 'exposureRange' | 'credential' | 'impact' | 'abuse' | 'validity'
-  label: string; value: string; status: 'CONFIRMED' | 'CANDIDATE' | 'UNKNOWN' | 'STALE' | 'CONFLICT'
+  label: string; value: string; status: 'CONFIRMED' | 'CANDIDATE' | 'UNKNOWN' | 'STALE' | 'CONFLICT' | 'ESTIMATED'
   evidenceIds: number[]; reasonCodes: string[]; nextAction: string
 }
 export interface RiskExperience {
