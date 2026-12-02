@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { RiskExperience, SecretRisk } from '@/api/secretRisk'
 import type { KeyLocation } from '@/api/secrets'
 import { criterionStatusLabel, experienceReason, permissionSupportReason, priorityLabel, priorityReason, riskActionLabel } from '@/lib/secretRiskExperience'
-import { provisionalText, riskAxisLabels, riskAxisValue, riskReason, severityText } from '@/lib/secretRisk'
+import { riskAxisLabels, riskAxisValue, riskReason, severityText } from '@/lib/secretRisk'
 import { scanDate } from '@/lib/secretScan'
 
 interface Props {
@@ -32,7 +32,7 @@ export function SecretRiskExperience({ experience, process, location, credential
   }
   const missing = [...questions.values()]
   const first = missing.find((fact) => riskActionLabel(fact.action))
-  const grade = summary.held ? severityText(summary.severity) : summary.status === 'CURRENT' ? provisionalText(severityText(summary.severity, summary.ruleId === 'R00' ? 'NOT_APPLICABLE' : undefined), summary.provisional)
+  const grade = summary.held ? severityText(summary.severity) : summary.status === 'CURRENT' ? severityText(summary.severity, summary.ruleId === 'R00' ? 'NOT_APPLICABLE' : undefined)
     : summary.status === 'STALE' ? '다시 확인 필요' : summary.status === 'METADATA_ONLY' ? '메타데이터' : '미평가'
   const canReview = location?.capabilities?.canReview === true
   const triagePath = location && credentialSetId && `/secrets/triage/${credentialSetId}?origin=${location.origin}&occurrence=${location.occurrenceId}`
@@ -50,10 +50,9 @@ export function SecretRiskExperience({ experience, process, location, credential
   }
   return <div className="secret-risk-experience">
     <section className={`secret-risk-headline ${summary.status.toLowerCase()}`} aria-label="시크릿 노출 위험도 요약">
-      <div className="secret-risk-headline-status"><h3>시크릿 노출 위험도</h3><strong>{grade}</strong><span>{summary.held ? '기존 높은 판단 유지 · 별도 확인 필요' : summary.status === 'CURRENT' ? (summary.provisional ? '확인 못 한 칸은 위험한 쪽으로 가정' : '현재 근거 기준') : summary.status === 'STALE' ? '이전 평가와 현재 사실 구분' : summary.status === 'METADATA_ONLY' ? '원문 노출 평가 대상 아님' : '위험 없음으로 판단하지 않음'}</span></div>
+      <div className="secret-risk-headline-status"><h3>시크릿 노출 위험도</h3><strong>{grade}</strong><span>{summary.held ? '기존 높은 판단 유지 · 별도 확인 필요' : summary.status === 'CURRENT' ? '현재 근거 기준' : summary.status === 'STALE' ? '이전 평가와 현재 사실 구분' : summary.status === 'METADATA_ONLY' ? '원문 노출 평가 대상 아님' : '위험 없음으로 판단하지 않음'}</span></div>
       {summary.held && <p>최근 자동 평가 {severityText(summary.automaticSeverity, summary.ruleId === 'R00' ? 'NOT_APPLICABLE' : undefined)} · 현재 유지 판단과 구분해요.</p>}
       <p role={processMessage ? 'status' : undefined}>{processMessage ?? experienceReason(experience)}</p>
-      {process?.status === 'COMPLETED' && summary.status === 'CURRENT' && summary.provisional && !summary.held && <p className="caption">확인된 근거만으로 매긴 잠정 등급이에요. 아래 확인 항목을 보완하면 다시 평가해서 등급을 확정해요.</p>}
       {process?.status === 'COMPLETED' && summary.ruleId === 'R99' && <p className="caption">평가는 완료됐지만 등급을 정할 근거가 부족해요. 아래 확인 항목을 보완하면 다시 평가해요.</p>}
       {first && <div className="secret-risk-next"><div><span>다음 행동</span><strong>{riskReason(first.codes[0])}</strong></div>{actionControl(first.action, first.evidenceType)}</div>}
       <p className="caption">원문 관찰 {experience.sourcePresenceObservedAt ? scanDate(experience.sourcePresenceObservedAt) : '현재 관찰 시점 미확인'} · 판단 조회 {scanDate(experience.readAt)}</p>

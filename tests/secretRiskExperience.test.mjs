@@ -60,14 +60,13 @@ test('policy grades are shown without replacing them with authentication status'
     assert.doesNotMatch(html, /평가는 완료됐지만 등급을 정할 근거가 부족/)
   }
 })
-test('provisional grades show the grade with a provisional mark and the remaining questions', () => {
+test('provisional grades show only the grade, without a provisional mark', () => {
   const html = render(api.SecretRiskExperience, { ...props, experience: { ...experience,
     summary: { ...experience.summary, status: 'CURRENT', severity: 'HIGH', ruleId: 'R11', reasonCode: 'RULE_R11', provisional: true } },
     process: { status: 'COMPLETED', workerAvailable: true } })
-  assert.match(html, /<strong>High \(잠정\)<\/strong>/)
-  assert.match(html, /확인 못 한 칸은 위험한 쪽으로 가정/)
-  assert.match(html, /권한을 확인하지 못해 높음 등급으로 잠정 평가했어요/)
-  assert.match(html, /확인 항목을 보완하면 다시 평가해서 등급을 확정해요/)
+  assert.match(html, /<strong>High<\/strong>/)
+  assert.match(html, /권한을 확인하지 못해 높음 등급으로 평가했어요/)
+  assert.doesNotMatch(html, /잠정/)
   assert.doesNotMatch(html, /평가는 완료됐지만 등급을 정할 근거가 부족/)
   assert.doesNotMatch(html, /미평가/)
   const confirmed = render(api.SecretRiskExperience, { ...props, experience: { ...experience,

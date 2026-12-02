@@ -6,7 +6,7 @@ import type { KeyLocation } from '@/api/secrets'
 import { safeMutationMessage } from '@/lib/secretEvidence'
 import { positiveId, scanDate } from '@/lib/secretScan'
 import { riskOptionLabel } from '@/lib/secretRiskForms'
-import { provisionalText, riskEvidenceState, riskRuleLabels, riskAxisLabels, riskAxisValue, riskEvidenceLabels, riskReason, severityText, verificationLabel } from '@/lib/secretRisk'
+import { riskEvidenceState, riskRuleLabels, riskAxisLabels, riskAxisValue, riskEvidenceLabels, riskReason, severityText, verificationLabel, visibleRiskReasons } from '@/lib/secretRisk'
 import { SecretRiskActions } from './SecretRiskActions'
 import { SecretRiskContext } from './SecretRiskContext'
 import { SecretPermissionAssistance } from './SecretPermissionAssistance'
@@ -14,7 +14,7 @@ import { SecretRiskExperience } from './SecretRiskExperience'
 import './secret-validation-risk.css'
 
 function AssessmentResult({ label, assessment }: { label: string; assessment: RiskAssessment | null }) {
-  return <section className={`secret-risk-result${assessment?.held ? ' held' : ''}`}><h3>{label}</h3><strong>{assessment ? provisionalText(severityText(assessment.severity, assessment.assessmentStatus), assessment.provisional) : '평가 전'}</strong>{(assessment?.policyVersion === 'severity-v2' || assessment?.policyVersion === 'severity-v3') && assessment.ruleId && <p>{riskRuleLabels[assessment.ruleId] ?? '입력과 근거를 확인해 주세요.'}</p>}{assessment?.held && <p className="notice">기존 판단 유지 · 재확인 필요</p>}{assessment?.holdReasonCodes?.map((code) => <p key={code}>{riskReason(code)}</p>)}<details><summary>평가 시각·규칙</summary><dl><div><dt>규칙·정책</dt><dd>{assessment?.ruleId ?? '—'} · {assessment?.policyVersion ?? '—'}</dd></div><div><dt>평가 시각</dt><dd>{assessment?.assessedAt ? scanDate(assessment.assessedAt) : '—'}</dd></div><div><dt>원평가</dt><dd>{assessment?.assessmentId == null ? '—' : `#${assessment.sourceAssessmentId ?? assessment.assessmentId}`}</dd></div></dl></details></section>
+  return <section className={`secret-risk-result${assessment?.held ? ' held' : ''}`}><h3>{label}</h3><strong>{assessment ? severityText(assessment.severity, assessment.assessmentStatus) : '평가 전'}</strong>{(assessment?.policyVersion === 'severity-v2' || assessment?.policyVersion === 'severity-v3') && assessment.ruleId && <p>{riskRuleLabels[assessment.ruleId] ?? '입력과 근거를 확인해 주세요.'}</p>}{assessment?.held && <p className="notice">기존 판단 유지 · 재확인 필요</p>}{assessment?.holdReasonCodes?.map((code) => <p key={code}>{riskReason(code)}</p>)}<details><summary>평가 시각·규칙</summary><dl><div><dt>규칙·정책</dt><dd>{assessment?.ruleId ?? '—'} · {assessment?.policyVersion ?? '—'}</dd></div><div><dt>평가 시각</dt><dd>{assessment?.assessedAt ? scanDate(assessment.assessedAt) : '—'}</dd></div><div><dt>원평가</dt><dd>{assessment?.assessmentId == null ? '—' : `#${assessment.sourceAssessmentId ?? assessment.assessmentId}`}</dd></div></dl></details></section>
 }
 export function SecretRiskPanel({ occurrenceId, location, credentialSetId }: { occurrenceId: number; location?: KeyLocation; credentialSetId?: number }) {
   const actions = useRef<HTMLDetailsElement>(null), [assetRequest, setAssetRequest] = useState({ occurrenceId: 0, sequence: 0, evidenceType: 'ASSET_CLASSIFICATION' })
@@ -25,7 +25,7 @@ export function SecretRiskPanel({ occurrenceId, location, credentialSetId }: { o
   const history = useQuery({ queryKey: ['secret-assessment-history', occurrenceId, page], queryFn: () => fetchAssessmentHistory(occurrenceId, page), enabled: historyMode, retry: false, refetchOnWindowFocus: false })
   const automatic = risk.data?.latestAutomaticAssessment, effective = risk.data?.effectiveAssessment
   const sameResult = !!automatic && !!effective && !effective.held && automatic.assessmentId === effective.assessmentId && automatic.assessmentStatus === effective.assessmentStatus && automatic.severity === effective.severity
-  const missing = [...new Set([...(risk.data?.missingReasonCodes ?? []), ...(risk.data?.conflictReasonCodes ?? [])].map(riskReason))]
+  const missing = [...new Set(visibleRiskReasons([...(risk.data?.missingReasonCodes ?? []), ...(risk.data?.conflictReasonCodes ?? [])]).map(riskReason))]
   const axes = Object.entries(riskAxisLabels).filter(([axis]) => risk.data?.inputs?.[axis] != null)
   const experience = risk.data?.riskExperience
   const view = historyMode ? 'history' : evidenceMode && experience ? 'evidence' : 'current'

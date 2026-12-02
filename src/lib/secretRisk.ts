@@ -1,7 +1,7 @@
 import type { AssessmentStatus, RiskInput } from '../api/secretRisk'
 
 export const riskReasonLabels: Record<string, string> = {
-  PROVISIONAL_SEVERITY: '확인된 근거만으로 매긴 잠정 등급이에요.', EXPOSURE_UNKNOWN: '보관·노출 판단 근거가 필요해요.', EXPOSURE_RANGE_UNKNOWN: '읽을 수 있는 대상과 범위를 확인해야 해요.', CREDENTIAL_UNCONFIRMED: '자격 증명의 구성·동일성 확인이 필요해요.',
+  PROVISIONAL_SEVERITY: '확인하지 못한 근거가 있어요.', EXPOSURE_UNKNOWN: '보관·노출 판단 근거가 필요해요.', EXPOSURE_RANGE_UNKNOWN: '읽을 수 있는 대상과 범위를 확인해야 해요.', CREDENTIAL_UNCONFIRMED: '자격 증명의 구성·동일성 확인이 필요해요.',
   IMPACT_UNKNOWN: '이 키의 실제 권한·대상·제한을 확인해야 해요.', IDENTITY_BINDING_UNRESOLVED: '탐지된 키와 권한 주체의 연결을 확인해야 해요.',
   PERMISSION_MAPPING_INCOMPLETE: '권한 해석이 일부만 확인됐어요.', TARGET_COVERAGE_INCOMPLETE: '접근 가능한 전체 대상은 확인되지 않았어요.',
   ASSET_CLASSIFICATION_UNKNOWN: '대상 자원의 운영·민감도 분류가 필요해요.', UNSUPPORTED_IMPACT_ANALYSIS: '이 유형의 영향 자동 분석은 지원하지 않아요.',
@@ -31,10 +31,9 @@ export const riskReasonLabels: Record<string, string> = {
   ASSESSMENT_REFRESH_REQUIRED: '현재 근거가 이전 평가 기준과 달라요. 저장된 근거로 다시 평가하세요.',
 }
 export const riskReason = (code: string) => Object.hasOwn(riskReasonLabels, code) ? riskReasonLabels[code] : '판단에 필요한 근거 또는 적용 조건을 확인해 주세요.'
-/** 잠정 등급이면 등급 뒤에 (잠정)을 붙인다 */
-export function provisionalText(text: string, provisional?: boolean): string {
-  return provisional ? `${text} (잠정)` : text
-}
+/** 화면에 싣지 않는 이유 코드. 잠정 등급 여부는 표시하지 않고, 빈 근거는 확인한 사실의 '미확인'으로 보여 준다 */
+const hiddenRiskReasons = new Set(['PROVISIONAL_SEVERITY'])
+export const visibleRiskReasons = (codes: string[]) => codes.filter((code) => !hiddenRiskReasons.has(code))
 export function severityText(severity?: string | null, status?: AssessmentStatus | string): string {
   if (status === 'NOT_APPLICABLE') return '위험도 적용 대상 아님'
   return ({ CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' } as Record<string, string>)[severity ?? ''] ?? '미평가'
@@ -49,7 +48,7 @@ export const riskInputValue = (input: RiskInput | undefined) => typeof input ===
 export const riskAxisValue = (axis: string, input: RiskInput | undefined) => axisValues[axis]?.[riskInputValue(input) ?? ''] ?? '이 규칙에 사용한 확인 값 없음'
 export const verificationLabel = (level: string) => ({ PROVIDER_OBSERVED: '공급자 자동 관측', ASSET_CLASSIFIED: '자산 분류', MANUAL_SUBMITTED: '담당자 제출 · 수용 대기', MANUAL_ACCEPTED: '담당자 확인' } as Record<string, string>)[level] ?? '확인 수준 확인 필요'
 export const riskEvidenceLabels: Record<string, string> = { ACCESS_SCOPE: '접근 대상·노출 범위', PERMISSION_MAPPING: '권한·대상·제한', ASSET_CLASSIFICATION: '자산 중요도', ABUSE_LINK: '사고 연관 근거', ABUSE_COVERAGE: '악용 조사 범위' }
-export const riskRuleLabels: Record<string, string> = { R00: '유효한 보관 허용 근거가 확인된 위치예요.', R01: '해당 노출에 연결된 중대한 비인가 사용과 영향이 확인됐어요.', R02: '넓게 노출된 관리자 수준 자격 증명이에요.', R03: '제한된 대상에게 노출된 운영 관리자 자격 증명이에요.', R04: '운영·민감 데이터 등 중요 대상에 영향을 줄 수 있어요.', R05: '특정 자원에 대한 실질적인 접근·변경 가능성이 확인됐어요.', R06: '권한·대상이 제한된 자격 증명이 넓게 노출됐어요.', R07: '권한·대상과 노출 범위가 제한됨을 확인했어요.', R10: '실제 키인지 확인되지 않아 중간 등급으로 잠정 평가했어요.', R11: '권한을 확인하지 못해 높음 등급으로 잠정 평가했어요.', R12: '접근 범위를 모르는 관리자 수준 키라 넓게 노출됐다고 보고 잠정 평가했어요.', R13: '접근 범위를 모르는 중요 대상 키라 넓게 노출됐다고 보고 잠정 평가했어요.', R14: '접근 범위를 모르지만 권한이 제한된 키라 중간 등급으로 잠정 평가했어요.', R99: '필요한 근거가 부족하거나 충돌해 등급을 확정하지 않았어요.' }
+export const riskRuleLabels: Record<string, string> = { R00: '유효한 보관 허용 근거가 확인된 위치예요.', R01: '해당 노출에 연결된 중대한 비인가 사용과 영향이 확인됐어요.', R02: '넓게 노출된 관리자 수준 자격 증명이에요.', R03: '제한된 대상에게 노출된 운영 관리자 자격 증명이에요.', R04: '운영·민감 데이터 등 중요 대상에 영향을 줄 수 있어요.', R05: '특정 자원에 대한 실질적인 접근·변경 가능성이 확인됐어요.', R06: '권한·대상이 제한된 자격 증명이 넓게 노출됐어요.', R07: '권한·대상과 노출 범위가 제한됨을 확인했어요.', R10: '실제 키인지 확인되지 않아 중간 등급으로 평가했어요.', R11: '권한을 확인하지 못해 높음 등급으로 평가했어요.', R12: '접근 범위를 모르는 관리자 수준 키라 넓게 노출됐다고 보고 평가했어요.', R13: '접근 범위를 모르는 중요 대상 키라 넓게 노출됐다고 보고 평가했어요.', R14: '접근 범위를 모르지만 권한이 제한된 키라 중간 등급으로 평가했어요.', R99: '필요한 근거가 부족하거나 충돌해 등급을 확정하지 않았어요.' }
 export const assessmentFailureReason = (code?: string | null) => ({ STALE_BASELINE: '근거 기준이 바뀌어 이 요청을 현재 판단에 적용하지 않았어요.', ASSESSMENT_LEASE_EXPIRED: '평가 작업의 실행 권한이 만료됐어요. 현재 자료를 다시 조회한 뒤 재요청하세요.', ASSESSMENT_PROCESSING_FAILED: '저장된 자료 평가를 완료하지 못했어요. 현재 판단은 변경하지 않았어요.', NOT_AUTHORIZED: '평가를 요청할 현재 권한이 없어요.' } as Record<string, string>)[code ?? ''] ?? '평가를 완료하지 못한 이유를 확인할 수 없어요. 현재 판단을 다시 조회한 뒤 재요청하세요.'
 export function riskEvidenceState(level: string, status?: string): string {
   if (status === 'REJECTED') return '자료 거절 · 현재 근거로 사용하지 않음'
