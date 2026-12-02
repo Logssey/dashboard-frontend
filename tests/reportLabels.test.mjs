@@ -53,3 +53,11 @@ test('advice reasons read as plain sentences', () => {
   assert.equal(labels.adviceReason({ reason: 'KEY_STORE_UNAVAILABLE' }), 'Claude 키를 비밀 저장소에서 읽지 못했어요')
   assert.equal(labels.adviceReason({ reason: 'SOMETHING' }), 'AI 추천을 받지 못했어요 (SOMETHING)')
 })
+
+test('목록의 미연결, 누락 및 실제 0건을 구분한다', () => {
+  assert.equal(labels.criticalListLabel(false, null), '데이터 연결 전')
+  assert.equal(labels.criticalListLabel(true, null), 'Critical 미제공')
+  assert.equal(labels.criticalListLabel(true, undefined), 'Critical 미제공')
+  assert.equal(labels.criticalListLabel(true, 0), 'Critical 0')
+  assert.equal(labels.criticalListLabel(true, 4), 'Critical 4')
+})

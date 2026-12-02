@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { PageFilterBar } from '@/components/PageFilterBar'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 
 import { ReachFindingTable } from '@/components/ReachFindingTable'
 import { ReachRescanButton } from '@/components/ReachRescanButton'
@@ -227,6 +228,7 @@ export function VulnerabilitySummaryPage() {
         description="발견한 취약점의 호출 가능 여부와 실행 기록을 확인하세요."
         actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">보고서 만들기</Link>}
       />
+      <ScanCadence area="image" />
       <SampleNotice parts={[summary.data?.sample ? '현황' : null]} />
       <PageScopeBar
         label="판단 기준"

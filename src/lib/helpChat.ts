@@ -55,7 +55,7 @@ export function incidentRows(status: IncidentStatus): Array<{ title: string; row
             ['살아 있는(유효한) 키 대응 건', `${keys.validKeyCases}건`],
             ['실키 경고', `${keys.crossEnvironmentAlerts}건`],
             ...(keys.reviewRequiredLocations !== null ? [['확인 필요 노출 위치', `${keys.reviewRequiredLocations}곳`] as [string, string]] : []),
-            ...(exposure ? [['IaC State 속 실제 시크릿', `${exposure.stateSecrets}개`] as [string, string]] : []),
+            ...(exposure ? [['IaC 상태 파일에 포함된 시크릿', `${exposure.stateSecrets}개`] as [string, string]] : []),
           ],
         }
       : { title: '활발한 키 (시크릿)', rows: [], note: noteFor('keys') },
@@ -65,7 +65,7 @@ export function incidentRows(status: IncidentStatus): Array<{ title: string; row
           rows: [
             ['열린 공격 경로', `${exposure.openPaths}개`],
             ['그중 1순위', `${exposure.tier1OpenPaths}개`],
-            ['실제 드리프트', `${exposure.drifts}건`],
+            ['코드 밖 설정 변경', `${exposure.drifts}건`],
           ],
         }
       : { title: '바깥에서 닿는 경로·바뀐 설정 (IaC)', rows: [], note: noteFor('exposure') },
@@ -238,7 +238,7 @@ export function incidentPriorities(status: IncidentStatus, types: readonly strin
   }
   if (exposure) {
     if (exposure.stateSecrets > 0) {
-      list.push({ text: `IaC State 속 실제 시크릿 ${exposure.stateSecrets}개가 있어요. 교체 대상에 넣으세요 (7번).`, screen: 'IAC', topic: 'key' })
+      list.push({ text: `IaC 상태 파일에 포함된 시크릿 ${exposure.stateSecrets}개가 있어요. 교체 대상에 넣으세요 (7번).`, screen: 'IAC', topic: 'key' })
     }
     if (exposure.openPaths > 0) {
       list.push({
@@ -261,7 +261,7 @@ export function incidentPriorities(status: IncidentStatus, types: readonly strin
   }
   if (exposure && exposure.drifts > 0) {
     list.push({
-      text: `실제 드리프트 ${exposure.drifts}건: 코드와 다르게 바뀐 설정이에요. 사고 뒤에 바뀐 것인지 보세요 (8번).`,
+      text: `코드 밖 설정 변경 ${exposure.drifts}건: 코드와 다르게 바뀐 설정이에요. 사고 뒤에 바뀐 것인지 보세요 (8번).`,
       screen: 'IAC',
       topic: 'config',
     })
@@ -350,9 +350,12 @@ export function helpScreenRoute(screen: unknown): { path: string; title: string 
   return HELP_SCREEN_ROUTES[screen] ?? undefined
 }
 
+/** 체크리스트 카드 최대 수 (서버 HelpChecklist.MAX_CARDS). 한 확인 항목이 다음 카드에서 다른 화면으로 이어질 수 있어 10장보다 많다 */
+export const HELP_MAX_CARDS = 20
+
 /** 서버나 sessionStorage에서 온 카드 목록이 그릴 수 있는 모양인지 본다. 아니면 일반 텍스트로 보여 준다 */
 export function usableCards(cards: unknown): HelpCard[] | undefined {
-  if (!Array.isArray(cards) || cards.length === 0 || cards.length > 10) return undefined
+  if (!Array.isArray(cards) || cards.length === 0 || cards.length > HELP_MAX_CARDS) return undefined
   const ok = cards.every(
     (card) =>
       card !== null &&
@@ -522,7 +525,7 @@ export function signalSnapshot(status: IncidentStatus): SignalSnapshot {
 
 /**
  * 처음 보는 탭의 기준. 런타임 탐지와 살아 있는 키는 "지금 처리할 일"이라 0을 기준으로 두어 처음에도 알린다.
- * 센서·취약점·공격 경로·드리프트는 원래 있던 숫자를 기준으로 두어, 늘어날 때만 알린다.
+ * 센서·취약점·공격 경로·코드 밖 설정 변경은 원래 있던 숫자를 기준으로 두어, 늘어날 때만 알린다.
  */
 export function firstSeenBaseline(current: SignalSnapshot): SignalSnapshot {
   return { ...current, runtimeUnreviewed: current.runtimeUnreviewed === null ? null : 0, validKeys: current.validKeys === null ? null : 0, crossAlerts: current.crossAlerts === null ? null : 0 }
@@ -562,7 +565,7 @@ export function incidentSignals(seen: SignalSnapshot, now: SignalSnapshot): Inci
   const exposureParts = [
     grew(now.severeReachable, seen.severeReachable) ? `실행 중+호출 가능 Critical·High +${now.severeReachable! - seen.severeReachable!}` : '',
     grew(now.tier1Paths, seen.tier1Paths) ? `1순위 공격 경로 +${now.tier1Paths! - seen.tier1Paths!}` : '',
-    grew(now.drifts, seen.drifts) ? `드리프트 +${now.drifts! - seen.drifts!}` : '',
+    grew(now.drifts, seen.drifts) ? `코드 밖 설정 변경 +${now.drifts! - seen.drifts!}` : '',
   ].filter(Boolean)
   if (exposureParts.length) {
     signals.push({
@@ -711,7 +714,7 @@ export function reportText(
       lines.push(`- 살아 있는 키 대응 건 ${status.keys.validKeyCases}건, 실키 경고 ${status.keys.crossEnvironmentAlerts}건${status.keys.reviewRequiredLocations !== null ? `, 확인 필요 노출 위치 ${status.keys.reviewRequiredLocations}곳` : ''}`)
     }
     if (status.exposure) {
-      lines.push(`- 열린 공격 경로 ${status.exposure.openPaths}개(1순위 ${status.exposure.tier1OpenPaths}개), 드리프트 ${status.exposure.drifts}건`)
+      lines.push(`- 열린 공격 경로 ${status.exposure.openPaths}개(1순위 ${status.exposure.tier1OpenPaths}개), 코드 밖 설정 변경 ${status.exposure.drifts}건`)
     }
     if (status.vuln) {
       lines.push(`- 실행 중+호출 가능 Critical·High ${status.vuln.runningReachableSevere}건${status.vuln.unscannedRunning !== null ? `, 점검 없는 실행 중 워크로드 ${status.vuln.unscannedRunning}개` : ''}`)

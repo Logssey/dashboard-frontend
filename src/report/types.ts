@@ -79,6 +79,42 @@ export interface ReportContent {
   remediation: { actions: ReportRemediationAction[]; advice: ReportAdvice }
   priorities: Array<{ rank: number; finding: ReportFinding; overdue: boolean }>
   appendix: { scope: ReportItem[]; criteria: string[]; links: ReportLink[] }
+  /** 건수로 드러나지 않는 위험 신호. 파트가 주지 않았거나 예전 리포트면 없다 */
+  riskSignals?: ReportRiskSignals | null
+}
+
+/** 위험 신호 한 줄. found 가 false 면 "없음" (meaning 으로 범위를 함께 읽는다) */
+export interface ReportSignal {
+  /** KEY_RISK(키가 위험한가) · COVERAGE(검사 결과를 믿을 수 있나). 이전 형식이면 없다 */
+  group?: string | null
+  label: string
+  found: boolean
+  count: number
+  unit: string
+  /** 0이 아닌 출처별 수 (예: "테스트 1"). 없으면 null */
+  origins: string | null
+  meaning: string
+}
+
+/** 먼저 볼 대상. label 은 이름·위치 없이 "키 1 (AWS · 테스트)" 형태다 */
+export interface ReportAttention {
+  rank: number
+  label: string
+  reasons: string[]
+}
+
+/** 신호를 한 문장으로 읽은 결론. level: DANGER · WARNING · CAUTION · OK */
+export interface ReportVerdict {
+  level: string
+  title: string
+  detail: string | null
+}
+
+export interface ReportRiskSignals {
+  items: ReportSignal[]
+  attention: ReportAttention[]
+  /** 이전 형식 리포트에는 없다 */
+  verdict?: ReportVerdict | null
 }
 
 export interface ReportDetail {
@@ -94,7 +130,7 @@ export interface ReportListItem {
   name: string
   periodFrom: string
   periodTo: string
-  critical: number
+  critical: number | null
   overdue: number
   connected: boolean
   createdAt: string

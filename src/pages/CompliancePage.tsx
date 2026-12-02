@@ -29,6 +29,7 @@ import { PageFilterBar } from '@/components/PageFilterBar'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 import { useMe } from '@/layout/useMe'
 import './compliance.css'
 
@@ -273,6 +274,7 @@ export function CompliancePage() {
         }
       />
 
+      <ScanCadence area="compliance" />
       <input ref={fileInput} className="compliance-file" type="file" accept="application/json,.json" aria-label="점검 결과 파일 선택" onChange={onFile} />
       <ComplianceScanDialog open={scanOpen} catalog={scopeCatalog.data} busy={scanner.isPending} error={scanError}
         defaultRegions={selectedTarget?.defaultRegions}

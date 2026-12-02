@@ -20,6 +20,7 @@ import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 import {
   runtimeActionLabel,
   runtimeCollectionLabel,
@@ -100,7 +101,7 @@ export function RuntimePage() {
 
       <PageScopeBar
         label="탐지 전용"
-        description="탐지 결과는 자동 차단하지 않고 조사와 판단을 위한 근거로 제공합니다."
+        description={<><span>탐지 결과는 자동 차단하지 않고 조사와 판단을 위한 근거로 제공합니다.</span><ScanCadence area="runtime" inline /></>}
         meta={<>{collectionState && <Badge label={runtimeCollectionLabel[collectionState]} tone={collectionState === 'HEALTHY' ? 'success' : 'high'} />}<span>클러스터 {filter.clusterId}</span></>}
       />
 

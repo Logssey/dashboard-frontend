@@ -142,7 +142,19 @@ test('only well-formed cards are drawn, otherwise the text answer is shown', () 
   assert.equal(help.usableCards([]), undefined)
   assert.equal(help.usableCards([{ ...card, titles: [] }]), undefined)
   assert.equal(help.usableCards([{ ...card, focus: 3 }]), undefined)
-  assert.equal(help.usableCards(Array(11).fill(card)), undefined)
+  assert.equal(help.usableCards(Array(help.HELP_MAX_CARDS + 1).fill(card)), undefined)
+})
+
+test('a check split over two screens (14 cards) is still drawn as cards', () => {
+  const card = (checks, screen) => ({ checks, titles: checks.map((n) => `${n}. 확인`), screen, focus: '볼 곳' })
+  const split = [
+    card([1], 'VULN_FINDINGS'), card([2], 'VULN_FINDINGS'), card([3], 'VULN_WORKLOADS'), card([4], 'IAC'),
+    card([5], 'RUNTIME'), card([5], 'OUTSIDE'), card([6], 'OUTSIDE'), card([7], 'SECRET_FINDINGS'),
+    card([8], 'COMPLIANCE'), card([8], 'IAC'), card([8], 'OUTSIDE'), card([9], 'VULN_SCANS'),
+    card([10], 'SECRET_CASES'), card([10], 'OUTSIDE'),
+  ]
+  assert.equal(help.HELP_MAX_CARDS, 20)
+  assert.deepEqual(help.usableCards(split), split)
 })
 
 test('the open-screen button navigates only through the route table', async () => {
@@ -542,7 +554,7 @@ test('report draft: AI sentences plus code-filled time and Logssey numbers, note
   const text = help.reportText(draft, status, at, now)
   assert.ok(text.startsWith('보안 사고 대응 기록 (초안)\n작성 시각: 2026-11-25 14:05 (자동)'))
   assert.ok(text.includes('Logssey 현황 (2026-11-25 14:03 조회, 자동):'))
-  assert.ok(text.includes('- 열린 공격 경로 72개(1순위 54개), 드리프트 5건'))
+  assert.ok(text.includes('- 열린 공격 경로 72개(1순위 54개), 코드 밖 설정 변경 5건'))
   assert.ok(text.includes('- 시크릿: 볼 권한 없음'))
   assert.ok(text.includes('요약: 웹 서버 2대를 격리했습니다.'))
   assert.ok(text.includes('남은 일:\n- (메모에 없음)'))
@@ -666,4 +678,22 @@ test('the compliance screen suggests an ISMS-P evidence question', () => {
   const questions = help.suggestedQuestions('컴플라이언스')
   assert.ok(questions.includes('ISMS-P 2.11.2는 어디서 증적을 봐요?'), questions.join(' / '))
   for (const q of questions) assert.ok(q.length <= help.HELP_QUESTION_MAX)
+})
+
+test('the chat panel points to the current vulnerability menu name', async () => {
+  const source = await readFile(resolve('src/components/HelpChat.tsx'), 'utf8')
+  assert.ok(!source.includes('Finding 목록'), 'old menu name "Finding 목록" is still shown')
+  assert.ok(source.includes('이미지 보안 &gt; 탐지 결과'))
+})
+
+test('incident status uses the IaC screen words, not drift or State', () => {
+  const status = { ...fullStatus(), exposure: { openPaths: 10, tier1OpenPaths: 4, drifts: 2, stateSecrets: 1 } }
+  const shown = [
+    ...help.incidentRows(status).flatMap((group) => group.rows.map(([label]) => label)),
+    ...help.incidentPriorities(status).map((p) => p.text),
+    ...help.incidentSignals(snap({ drifts: 0 }), snap({ drifts: 3 })).map((s) => s.text),
+  ].join('\n')
+  assert.ok(!/드리프트|State 속/.test(shown), shown)
+  assert.ok(shown.includes('코드 밖 설정 변경 2건') && shown.includes('코드 밖 설정 변경 +3'))
+  assert.ok(shown.includes('IaC 상태 파일에 포함된 시크릿 1개'))
 })

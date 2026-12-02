@@ -8,6 +8,7 @@ import { useSecretListParams } from '@/lib/useSecretListParams'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 import { SecretCommonCauses } from '@/components/SecretCommonCauses'
 import { SecretRiskDistribution } from '@/components/SecretRiskDistribution'
 import { withSecretOrigin } from '@/lib/secretNavigation'
@@ -260,6 +261,7 @@ export function SecretOverviewPage() {
       label="조회 범위"
       description={data ? data.restrictedCoverage ? '현재 사용자가 열람할 수 있는 자산' : '승인된 전체 점검 자산' : '승인된 점검 자산을 불러오는 중입니다.'}
       meta={data ? <>판단 기준 {scanDate(data.asOf)}</> : undefined}
+      controls={<ScanCadence area="secret" inline />}
     />
     {refreshMessage && !query.isError && <p className="notice error" role="alert">{refreshMessage}</p>}
     {!valid ? <p className="notice error" role="alert">현황 조회 조건을 확인해 주세요. <Link to="/secrets">조건 초기화</Link></p>

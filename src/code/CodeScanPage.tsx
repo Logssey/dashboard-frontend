@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 import { formatTime } from '@/report/labels'
 import { CODE_REPORT_URL, fetchCodeOverview } from './api'
 import { SEVERITIES, commitUrl, location, repoName, ruleName, severityLabel, severityTone, sourceUrl, toolLabel } from './labels'
@@ -28,7 +29,7 @@ export function CodeScanPage() {
       />
       <PageScopeBar
         label="자동 점검"
-        description="develop 반영 시 Semgrep · SpotBugs · FindSecBugs로 정적 분석"
+        description={<ScanCadence area="code" inline />}
         meta={latestScan ? <>최근 점검 {formatTime(latestScan.scannedAt)}</> : '점검 이력 없음'}
       />
       <div className="stack">

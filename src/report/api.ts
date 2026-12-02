@@ -15,7 +15,8 @@ export function fetchReport(reportId: number) {
 
 /** 고른 파트마다 리포트가 하나씩 만들어진다 */
 export function createReport(request: CreateReportRequest) {
-  return apiRequest<{ reportIds: number[] }>('/api/v1/reports', { method: 'POST', body: JSON.stringify(request) })
+  // 입력란을 제공하지 않으며 다른 호출자도 자유 입력을 저장하지 않도록 한다.
+  return apiRequest<{ reportIds: number[] }>('/api/v1/reports', { method: 'POST', body: JSON.stringify({ ...request, aiRequest: null }) })
 }
 
 /** 취약점 한 건의 AI 대응 방법. 이미 만든 것이 있으면 그대로 돌려준다 */

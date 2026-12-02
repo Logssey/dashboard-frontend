@@ -6,6 +6,7 @@ import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
 import { PageState } from '@/components/PageState'
+import { ScanCadence } from '@/components/ScanCadence'
 import { fetchIacPaths, fetchIacPullRequests, fetchIacSummary, triggerIacJob } from './api'
 import { GateSection } from './GateSection'
 import { JobSection } from './JobSection'
@@ -69,7 +70,7 @@ export function IacPage() {
 
       <PageScopeBar
         label="자동 점검"
-        description="매일 03:00 수집 · PR마다 변경 경로 점검"
+        description={<ScanCadence area="iac" inline />}
         meta={<>최근 전체 점검 {formatDateTime(summary.data?.lastFullCheckAt ?? null)} · 판단 기준 {formatDateTime(summary.data?.graphAsOf ?? null)}</>}
       />
       {checkNow.isSuccess && (

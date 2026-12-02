@@ -371,3 +371,13 @@ test('detail view without the new fields renders as before', () => {
   assert.doesNotMatch(html, /이미지 안 위치/)
   assert.doesNotMatch(html, /<h3>취약 함수<\/h3>/)   // API-10 데이터가 없으면 카드를 그리지 않는다
 })
+
+test('summary line uses the same status names as the cards (no separate "미확인")', () => {
+  const sample = reach.sampleReachSummary()
+  const html = renderToStaticMarkup(createElement(reach.ReachSummaryView, {
+    summary: { ...sample, byStatus: { ...sample.byStatus, REACHABLE: 1, UNKNOWN: 1, UNREACHABLE: 54 } },
+    onOpen: () => {},
+  }))
+  assert.match(html, /호출 가능 1 · 판단 정보 부족 1 · 취약 조건 미충족 54/)
+  assert.doesNotMatch(html, /미확인 1/)
+})
