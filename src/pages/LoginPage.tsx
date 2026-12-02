@@ -46,55 +46,81 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <section className="card login-card">
-        <div className="brand">
+      <section className="login-showcase" aria-label="Logssey 소개">
+        <div className="brand login-showcase-brand">
           <Icon name="shield" />
           <span>
             <strong>logssey</strong>
             <small>CLOUD SECURITY</small>
           </span>
         </div>
-        <div>
-          <h1>로그인</h1>
-          <p className="subtitle">보안 대시보드 관리자 계정으로 로그인하세요.</p>
+        <div className="login-showcase-copy">
+          <p className="login-kicker">CLOUD SECURITY OPERATIONS</p>
+          <h2>흩어진 보안 신호를<br />하나의 판단 흐름으로.</h2>
+          <p>탐지 결과만 나열하지 않고, 무엇을 먼저 확인해야 하는지와 그 판단 근거를 함께 보여줍니다.</p>
+          <div className="login-capabilities" aria-label="주요 보안 영역">
+            <span><Icon name="activity" />실행 위험</span>
+            <span><Icon name="cloud" />공격 경로</span>
+            <span><Icon name="compliance" />규제 근거</span>
+          </div>
         </div>
-        <form className="login-form" onSubmit={onSubmit} noValidate>
-          <label className="field">
-            아이디
-            <input
-              className="input"
-              autoComplete="username"
-              value={loginId}
-              onChange={(event) => setLoginId(event.target.value)}
-              required
-            />
-          </label>
-          <label className="field">
-            비밀번호
-            <input
-              className="input"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </label>
-          {errorMessage && (
-            <p className="notice error" role="alert">
-              {errorMessage}
-            </p>
-          )}
-          <button
-            className="btn primary"
-            type="submit"
-            disabled={loginMutation.isPending || !loginId.trim() || !password}
-          >
-            {loginMutation.isPending ? '로그인 중…' : '로그인'}
-          </button>
-        </form>
-        <GitHubLoginButton />
+        <p className="login-showcase-foot">Security decisions, with evidence.</p>
+        <span className="login-orbit login-orbit-one" aria-hidden="true" />
+        <span className="login-orbit login-orbit-two" aria-hidden="true" />
       </section>
+      <div className="login-panel">
+        <section className="login-card">
+          <div className="brand login-card-brand">
+            <Icon name="shield" />
+            <span>
+              <strong>logssey</strong>
+              <small>CLOUD SECURITY</small>
+            </span>
+          </div>
+          <div className="login-heading">
+            <p className="login-eyebrow">관리자 워크스페이스</p>
+            <h1>다시 만나 반가워요</h1>
+            <p className="subtitle">계정 정보를 입력해 보안 운영 화면으로 이동하세요.</p>
+          </div>
+          <form className="login-form" onSubmit={onSubmit} noValidate>
+            <label className="field">
+              아이디
+              <input
+                className="input"
+                autoComplete="username"
+                value={loginId}
+                onChange={(event) => setLoginId(event.target.value)}
+                required
+              />
+            </label>
+            <label className="field">
+              비밀번호
+              <input
+                className="input"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </label>
+            {errorMessage && (
+              <p className="notice error" role="alert">
+                {errorMessage}
+              </p>
+            )}
+            <button
+              className="btn primary"
+              type="submit"
+              disabled={loginMutation.isPending || !loginId.trim() || !password}
+            >
+              {loginMutation.isPending ? '로그인 중…' : '로그인'}
+            </button>
+          </form>
+          <GitHubLoginButton />
+          <p className="login-help">접근 권한이 없다면 워크스페이스 관리자에게 문의하세요.</p>
+        </section>
+      </div>
     </div>
   )
 }

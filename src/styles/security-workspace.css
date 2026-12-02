@@ -1,9 +1,9 @@
 /* Existing Logssey palette and Pretendard, shared by the three security areas. */
-:root { --text-small: 12px; --text-body-size: 13px; --text-control: 13px; }
-/* Compact local preview: 18 / 15 / 14 headings, 13 body, 12 supporting text. */
+:root { --text-small: 12px; --text-body-size: 14px; --text-control: 13px; }
+/* Dense enough for operations, but large enough to scan during a demo. */
 .security-workspace { font-size: var(--text-body-size); line-height: 1.5; }
-.security-workspace h1 { font-size: 18px !important; line-height: 1.5; font-weight: 600; }
-.security-workspace h2 { font-size: 15px !important; line-height: 1.5; font-weight: 600; }
+.security-workspace h1 { font-size: 26px !important; line-height: 1.35; font-weight: 700; letter-spacing: -.7px; }
+.security-workspace h2 { font-size: 17px !important; line-height: 1.45; font-weight: 700; }
 .security-workspace :is(h3, h4) { font-size: 14px !important; line-height: 1.5; font-weight: 600; }
 .security-workspace .notice { font-size: var(--text-body-size); }
 .security-workspace :is(.facts, .reach-kv, .secret-location-facts) dd { font-size: var(--text-body-size); line-height: 1.5; }
@@ -21,7 +21,7 @@
 .security-workspace .badge.reach-severity.high { color: var(--high); background: var(--high-soft); }
 .security-workspace .badge.reach-severity.medium { color: var(--medium); background: var(--medium-soft); }
 .security-workspace .badge.reach-severity.low { color: var(--success); background: var(--success-soft); }
-.security-workspace :is(.card, .reach-metric, .iac-metric, .secret-metric-card) { border: 1px solid var(--border); box-shadow: none; }
+.security-workspace :is(.card, .reach-metric, .iac-metric, .secret-metric-card) { border: 1px solid var(--border); box-shadow: 0 1px 2px #171b2405; }
 .security-workspace :is(.reach-metric, .iac-metric, .secret-metric-card) { border-radius: var(--radius-md); }
 .security-workspace :is(.metric-number, .reach-metric-value, .reach-big, .iac-metric > strong, .secret-summary-value, .secret-workbench-card > strong, .secret-workbench-stages a > strong, .secret-location-summary strong, .secret-history-metric strong, .secret-overview-metric strong) { font-size: 22px; line-height: 1.25; font-weight: 600; }
 .security-workspace :is(th, td) { padding: 12px 16px; vertical-align: top; }
@@ -58,16 +58,17 @@
 .security-workspace .secret-location-evidence { display: grid; grid-template-columns: 1fr; gap: 24px; }
 .security-workspace .secret-location-evidence > div { min-width: 0; }
 /* User-requested compact sidebar: one step below the deployed type sizes. */
-.sidebar .nav-link { font-size: 13px; min-height: 36px; line-height: 1.5; }
+.sidebar .nav-link { font-size: 13px; min-height: 40px; line-height: 1.5; }
 .sidebar .nav-label { font-size: 11px; }
 .sidebar .workspace small { font-size: 12px; }
 /* Four primary entries; all six security areas and their existing pages remain available. */
 .sidebar .security-menu-toggle { width: 100%; border: 0; background: transparent; text-align: left; font-family: inherit; cursor: pointer; }
-.sidebar .security-menu-toggle.active { background: var(--primary-soft); }
+.sidebar .security-menu-toggle.active { color: var(--text-body); background: #f0f1f4; }
+.sidebar .security-menu-toggle.active::before { display: none; }
 .security-menu-toggle > span { flex: 1; }
 .security-menu-toggle > .icon:last-child { width: 14px; height: 14px; transition: transform 180ms ease; }
 .security-menu-toggle[aria-expanded=true] > .icon:last-child { transform: rotate(90deg); }
-.sidebar .security-area-link { margin-left: 12px; }
+.sidebar .security-area-link { margin-left: 10px; }
 .sidebar .security-subnav { margin: 2px 0 10px 24px; }
 .sidebar .nav-link.sub { min-height: 36px; gap: 8px; padding: 8px 12px; margin: 2px 0; font-size: 12px; }
 .sidebar .nav-link.sub .icon { width: 16px; height: 16px; }

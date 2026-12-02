@@ -14,7 +14,10 @@ export function MetricCard({ label, value, unit, description, tone = 'neutral', 
   className?: string
 }) {
   const content = <>
-      <p className="summary-metric-label">{label}</p>
+      <div className="summary-metric-top">
+        <p className="summary-metric-label">{label}</p>
+        <span className="summary-metric-indicator" aria-hidden="true" />
+      </div>
       <p className="metric-number">
         {value}
         <span className="unit">{unit}</span>

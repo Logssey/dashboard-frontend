@@ -49,12 +49,12 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader
-        title="통합 대시보드"
-        description="우리 서비스의 보안 상태를 한눈에 확인하세요."
+        title="보안 운영 현황"
+        description="서비스 전반의 위험과 오늘 확인할 작업을 한곳에서 살펴보세요."
         actions={
           <>
             <Link className="btn primary" to="/configuration">
-              인프라 살펴보기 <Icon name="chevron" />
+              <Icon name="compliance" /> 점검 설정
             </Link>
           </>
         }
@@ -92,7 +92,7 @@ export function OverviewPage() {
                     onClick={focusFirstPriority}
                     disabled={summary.data.unreviewedCriticalCount === 0}
                   >
-                    위험 확인하기 <Icon name="chevron" />
+                    위험 확인하기
                   </button>
                 </div>
                 <p className="caption">우선순위가 높은 위험부터 차근차근 검토해 보세요.</p>
@@ -127,7 +127,7 @@ export function OverviewPage() {
 
           <article className="card">
             <div className="card-head">
-              <h2>위험은 어떻게 변했을까요?</h2>
+              <h2>열린 위험 추이</h2>
               <span className="caption">최근 {trendDays.length || 7}일</span>
             </div>
             <p className="caption">지금 열린 위험을 처음 발견한 날짜로 나눈 추이예요. 미평가·평가 대상 외도 전체 건수에 포함해요.</p>
@@ -150,7 +150,7 @@ export function OverviewPage() {
 
           <article className="card">
             <div className="card-head">
-              <h2>연결된 자산</h2>
+              <h2>점검 자산</h2>
               <span className="caption">{assets.data ? `${assets.data.totalCount}개` : ''}</span>
             </div>
             {assets.isPending ? (
