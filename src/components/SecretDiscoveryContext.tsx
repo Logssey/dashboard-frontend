@@ -25,7 +25,7 @@ export function SecretSourceCoordinates({ location }: { location: Pick<KeyLocati
     {available && source ? <><strong>{source.repository ?? source.region ?? source.label ?? location.source}</strong>{source.branch && <span>브랜치 {source.branch}</span>}{github && source.contextStatus === 'RECONSTRUCTED' && <small>기록 당시 승인 대상에서 브랜치를 확인했어요.</small>}<span className="secret-source-path">{source.path ?? source.resource ?? source.label}</span>{source.line && <span>{source.line.replace(/^L/, '').replace(/-L?/, '–')}번째 줄</span>}
       {githubUrl && <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub에서 위치 열기 ↗</a>}
       {source.sourceUrl && /^https:\/\/www\.notion\.so\/[0-9a-f]{32}(?:#[0-9a-f]{32})?$/.test(source.sourceUrl) && <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">Notion에서 위치 열기 ↗</a>}
-    </> : <><strong>{location.safeLocationLabel}</strong><span>{source?.reasonCode === 'SOURCE_APPROVAL_CHANGED' ? '검사 대상이 변경되어 이전 원본의 접근 권한을 다시 확인해야 해요.' : github && source?.contextStatus === 'UNKNOWN' ? '기록 당시의 브랜치를 확인하지 못했어요. 다음 검사에서 발견 위치를 다시 확인하세요.' : '원본 위치를 확인할 좌표가 부족해요. 검사 대상과 최신 검사 기록을 확인하세요.'}</span></>}
+    </> : <><strong>{location.safeLocationLabel}</strong><span>{source?.reasonCode === 'SOURCE_APPROVAL_CHANGED' ? '점검 대상이 변경되어 이전 원본의 접근 권한을 다시 확인해야 해요.' : github && source?.contextStatus === 'UNKNOWN' ? '기록 당시의 브랜치를 확인하지 못했어요. 다음 점검에서 발견 위치를 다시 확인하세요.' : '원본 위치를 확인할 좌표가 부족해요. 점검 대상과 최신 점검 기록을 확인하세요.'}</span></>}
   </div>
 }
 

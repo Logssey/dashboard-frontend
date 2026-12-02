@@ -5,6 +5,9 @@ import { Navigate, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchReachFindings, fetchReachSummary, type ReachBasis, type ReachFindingFilter, type ReachSummary } from '@/api/reach'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { PageFilterBar } from '@/components/PageFilterBar'
+import { PageScopeBar } from '@/components/PageScopeBar'
+import { PageState } from '@/components/PageState'
 import { ScanCadence } from '@/components/ScanCadence'
 
 import { ReachFindingTable } from '@/components/ReachFindingTable'
@@ -26,7 +29,7 @@ import {
 import { VULNERABILITY_FINDINGS_PATH, VULNERABILITY_RULES_PATH, VULNERABILITY_SCANS_PATH, VULNERABILITY_WORKLOADS_PATH } from '@/lib/reachRoutes'
 import './reach.css'
 
-// 취약점 관리(Reach). 사이드바 하위 메뉴로 요약(/vulnerabilities)과 취약점 목록(/vulnerabilities/findings)을 나눈다.
+// 취약점 관리(Reach). 사이드바 하위 메뉴로 요약(/vulnerabilities)과 탐지 결과(/vulnerabilities/findings)를 나눈다.
 // 목록의 필터와 열린 Finding은 주소 쿼리에 둔다 (SCR-02-03 "고른 값은 주소 쿼리에 남는다")
 
 const FILTER_KEYS = ['status', 'severity', 'review', 'deployment', 'l3', 'cve', 'scan'] as const
@@ -88,13 +91,13 @@ function ScopeLine({ summary }: { summary: ReachSummary | undefined }) {
   if (!summary) return null
   const basis = summary.basis
   const text = summary.scope.scanId
-    ? `기준 검사 #${summary.scope.scanId}`
+    ? `기준 점검 #${summary.scope.scanId}`
     : basis?.applied === 'RUNNING'
-      ? '기준: 앱마다 운영에서 실행 중인 이미지의 검사(없으면 최신 완료 검사, PR 검사 제외)'
-      : '기준: 앱마다 최신 완료 검사(PR 검사 제외)'
+      ? '기준: 앱마다 운영에서 실행 중인 이미지의 점검(없으면 최근 완료 점검, PR 점검 제외)'
+      : '기준: 앱마다 최근 완료 점검(PR 점검 제외)'
   return (
     <p className="caption reach-scope">
-      {/* 대상을 고르지 않으면 앱·대상 종류마다 기준 검사가 있어 하나가 아니다 (API 명세 3-9 scope, basis) */}
+      {/* 대상을 고르지 않으면 앱·대상 종류마다 기준 점검이 있어 하나가 아니다 (API 명세 3-9 scope, basis) */}
       {text} · 집계 {formatKst(summary.generatedAt)}
     </p>
   )
@@ -119,7 +122,7 @@ function BasisToggle({ basis, onChange }: { basis: ReachBasis; onChange: (basis:
   )
 }
 
-/** 운영 중 기준을 고를 수 없을 때, 실행 중인데 검사되지 않은 이미지가 있을 때 알린다 */
+/** 운영 중 기준을 고를 수 없을 때, 실행 중인데 점검되지 않은 이미지가 있을 때 알린다 */
 function BasisNotice({ summary, onOpenWorkloads }: { summary: ReachSummary | undefined; onOpenWorkloads: () => void }) {
   const basis = summary?.basis
   if (!basis || basis.requested !== 'RUNNING') return null
@@ -134,9 +137,9 @@ function BasisNotice({ summary, onOpenWorkloads }: { summary: ReachSummary | und
   return (
     <div className="notice reach-unscanned" role="status">
       <p>
-        운영에서 실행 중인데 검사되지 않은 이미지가 {basis.unscannedRunning.length}개 있어요. 그 앱은 최신 빌드의 검사로 대신 집계했어요.
+        운영에서 실행 중이지만 점검되지 않은 이미지가 {basis.unscannedRunning.length}개 있어요. 해당 앱은 최근 빌드의 점검 결과로 집계했어요.
       </p>
-      <details className="security-more"><summary>검사되지 않은 이미지 보기</summary><ul>
+      <details className="security-more"><summary>점검되지 않은 이미지 보기</summary><ul>
         {basis.unscannedRunning.map((w) => (
           <li key={`${w.namespace}/${w.name}/${w.container}/${w.imageDigest}`}>
             <strong>{w.app ?? '앱 모름'}</strong> {w.namespace}/{w.name} · {w.imageRepository} @ <code>{w.imageDigest.slice(7, 19)}</code>
@@ -144,7 +147,7 @@ function BasisNotice({ summary, onOpenWorkloads }: { summary: ReachSummary | und
         ))}
       </ul>
       <button type="button" className="btn outline small" onClick={onOpenWorkloads}>
-        워크로드에서 검사 요청
+        워크로드에서 점검 요청
       </button></details>
     </div>
   )
@@ -192,7 +195,7 @@ function FilterSelect<T extends string>({ label, values, options, optionLabel, o
   )
 }
 
-/** SCR-01 요약 (/vulnerabilities). 카드·표 칸을 누르면 그 조건으로 취약점 목록을 연다 */
+/** SCR-01 요약 (/vulnerabilities). 카드·표 칸을 누르면 그 조건으로 탐지 결과를 연다 */
 export function VulnerabilitySummaryPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -223,23 +226,23 @@ export function VulnerabilitySummaryPage() {
       <PageHeader
         title="이미지 보안"
         description="발견한 취약점의 호출 가능 여부와 실행 기록을 확인하세요."
-        actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">리포트 만들기</Link>}
+        actions={<Link className="btn outline" to="/reports?new=1&part=VULNERABILITY">보고서 만들기</Link>}
       />
       <ScanCadence area="image" />
       <SampleNotice parts={[summary.data?.sample ? '현황' : null]} />
-      <div className="reach-scope-row">
-        <ScopeLine summary={summaryData} />
+      <PageScopeBar
+        label="판단 기준"
+        description={summaryData ? <ScopeLine summary={summaryData} /> : '점검 결과의 집계 기준을 불러오는 중입니다.'}
+      />
+      <PageFilterBar title="집계 기준" description="어떤 이미지 점검을 기준으로 현황을 계산할지 선택합니다.">
         <BasisToggle basis={basis} onChange={setBasis} />
-      </div>
+      </PageFilterBar>
       <BasisNotice summary={summaryData} onOpenWorkloads={() => navigate(VULNERABILITY_WORKLOADS_PATH)} />
-      {summary.isPending && <Loading />}
+      {summary.isPending && <PageState compact kind="loading" title="이미지 보안 현황을 불러오는 중이에요" description="최신 점검 결과와 실행 중인 이미지를 확인하고 있습니다." />}
       {summary.isError && (
-        <p className="notice error" role="alert">
-          요약을 불러오지 못했어요.{' '}
-          <button type="button" className="btn outline small" onClick={() => void summary.refetch()}>
-            다시 시도
-          </button>
-        </p>
+        <PageState compact kind="error" title="이미지 보안 현황을 불러오지 못했어요"
+          description="연결 상태를 확인한 뒤 다시 시도해 주세요."
+          action={<button type="button" className="btn outline" onClick={() => void summary.refetch()}>다시 시도</button>} />
       )}
       {summaryData && (
         <ReachSummaryView
@@ -247,7 +250,7 @@ export function VulnerabilitySummaryPage() {
           onOpen={openFindings}
           onNavigate={navigate}
           scanAction={(scanId) => (
-            // 요청한 뒤에는 새 검사의 상세로 옮긴다. 거기서 진행 상태가 10초마다 갱신된다
+            // 요청한 뒤에는 새 점검의 상세로 옮긴다. 거기서 진행 상태가 10초마다 갱신된다
             <ReachRescanButton key={scanId} scanId={scanId} onCreated={(scan) => navigate(`${VULNERABILITY_SCANS_PATH}?scan=${scan.id}`)} />
           )}
         />
@@ -256,7 +259,7 @@ export function VulnerabilitySummaryPage() {
   )
 }
 
-/** SCR-02 취약점 목록 (/vulnerabilities/findings). 행을 누르면 오른쪽 상세 패널(SCR-03)을 연다 */
+/** SCR-02 탐지 결과 (/vulnerabilities/findings). 행을 누르면 오른쪽 상세 패널(SCR-03)을 연다 */
 export function VulnerabilityFindingsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -307,21 +310,24 @@ export function VulnerabilityFindingsPage() {
   }
   return (
     <>
-      <PageHeader title="취약점 목록" description="판정 상태와 근거로 취약점을 걸러 보세요." />
+      <PageHeader title="탐지 결과" description="이미지 취약점의 판정 상태와 판단 근거를 확인하세요." />
       <SampleNotice
         parts={[
           summary.data?.sample ? '상태별 개수' : null,
-          findings.data?.pages.some((page) => page.sample) ? '취약점 목록' : null,
+          findings.data?.pages.some((page) => page.sample) ? '탐지 결과' : null,
         ]}
       />
-      <div className="reach-scope-row">
-        <ScopeLine summary={summaryData} />
-        {!filter.scanId && <BasisToggle basis={basis} onChange={(next) => update({ basis: next === 'LATEST' ? 'latest' : null })} />}
-      </div>
+      <PageScopeBar
+        label={filter.scanId ? `점검 #${filter.scanId}` : '판단 기준'}
+        description={summaryData ? <ScopeLine summary={summaryData} /> : '점검 결과의 집계 기준을 불러오는 중입니다.'}
+      />
+      {!filter.scanId && <PageFilterBar title="집계 기준" description="탐지 결과에 적용할 이미지 기준을 선택합니다.">
+        <BasisToggle basis={basis} onChange={(next) => update({ basis: next === 'LATEST' ? 'latest' : null })} />
+      </PageFilterBar>}
       {!filter.scanId && <BasisNotice summary={summaryData} onOpenWorkloads={() => navigate(VULNERABILITY_WORKLOADS_PATH)} />}
       {filter.scanId && (
         <p className="notice reach-scan-scope" role="status">
-          검사 #{filter.scanId}의 결과만 보고 있어요. 위 상태별 개수는 기본 범위 기준이에요.{' '}
+          점검 #{filter.scanId}의 결과만 보고 있어요. 위 상태별 개수는 기본 범위 기준이에요.{' '}
           <button type="button" className="btn outline small" onClick={() => update({ scan: null })}>
             기본 범위로
           </button>
@@ -373,28 +379,25 @@ export function VulnerabilityFindingsPage() {
           </div>
 
           {findings.isError && (
-            <p className="notice error reach-table-notice" role="alert">
-              취약점 목록을 불러오지 못했어요.{' '}
-              <button type="button" className="btn outline small" onClick={() => void findings.refetch()}>
-                다시 시도
-              </button>
-            </p>
+            <PageState embedded compact kind="error" title="탐지 결과를 불러오지 못했어요"
+              description="조회 실패는 탐지 결과 0건을 의미하지 않습니다."
+              action={<button type="button" className="btn outline" onClick={() => void findings.refetch()}>다시 시도</button>} />
           )}
 
-          {findings.isPending && <Loading />}
+          {findings.isPending && <PageState embedded compact kind="loading" title="이미지 탐지 결과를 불러오는 중이에요" description="선택한 범위와 필터에 맞는 결과를 확인하고 있습니다." />}
 
           {findings.isSuccess && items.length === 0 && (
             filtered ? (
-              <EmptyState title="조건에 맞는 취약점이 없어요" description="필터를 바꾸거나 초기화해 보세요." />
+              <PageState embedded compact kind="empty" title="조건에 맞는 취약점이 없어요" description="필터를 바꾸거나 초기화해 보세요." />
             ) : (
-              <EmptyState title="이 대상에서 찾은 취약점이 없어요" description="검사 결과가 들어오면 여기에 보여줘요." />
+              <PageState embedded compact kind="empty" title="이 자산에서 찾은 취약점이 없어요" description="점검 결과가 들어오면 여기에 표시돼요." />
             )
           )}
 
           {items.length > 0 && (
             <p className="caption reach-sort-note">
               운영에서 실행 중인 이미지의 취약점부터 보여 줘요(실행 중 → 확인 못 함 → 실행 안 함). 같은 배포 상태 안에서는
-              호출 가능 → 미확인 → 취약 조건 미충족 → 분석 대상 아님, 그다음 위험도·CVE 순이에요.
+              호출 가능 → 판단 정보 부족 → 취약 조건 미충족 → 분석 대상 아님, 그다음 위험도·CVE 순입니다.
             </p>
           )}
 

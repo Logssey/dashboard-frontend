@@ -22,7 +22,7 @@ export function l3DiffersFromL2(status: ReachStatus, l3: ReachL3Summary | null |
 
 /**
  * L3가 올린 판정인데 지금 규칙 한도로는 다른 판정이 되는 경우의 그 판정. 한도가 정해지기 전(규칙 데이터 l3 이전)에
- * 저장된 판정으로, 이 이미지를 다음에 검사·재대조하면 바뀐다. 해당하지 않으면 undefined
+ * 저장된 판정으로, 이 이미지를 다음에 점검·재대조하면 바뀐다. 해당하지 않으면 undefined
  */
 export function l3RaiseOutdated(status: ReachStatus, l3: ReachL3Summary | null | undefined,
   raised: ReachEvidence | undefined): ReachStatus | undefined {

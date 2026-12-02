@@ -3,11 +3,11 @@ import { scanReason, scanRunStatus } from './secretScan'
 import { validationReasonLabels } from './secretValidation'
 
 export const scanProgressStages: Record<ScanProgressStageKey, { title: string; description: string }> = {
-  QUEUE: { title: '요청·작업 대기', description: '워커가 요청을 가져와 검사를 시작해요.' },
+  QUEUE: { title: '요청·작업 대기', description: '워커가 요청을 가져와 점검을 시작해요.' },
   COLLECTION: { title: '원천 수집', description: '허용된 파일·페이지·리소스를 읽어요.' },
-  DETECTION: { title: '발견된 키 정리', description: '키 후보를 찾고 같은 키와 발견 위치를 정리해요.' },
+  DETECTION: { title: '탐지된 키 정리', description: '키 후보를 찾고 같은 키와 발견 위치를 정리해요.' },
   VALIDATION: { title: '키 인증 확인', description: '지원되는 키의 현재 인증 응답을 확인해요.' },
-  RESULT: { title: '결과 정리', description: '검사 범위와 발견 결과를 기록해요.' },
+  RESULT: { title: '결과 정리', description: '점검 범위와 탐지 결과를 기록해요.' },
 }
 
 export const scanProgressStates: Record<ScanProgressStage['status'], string> = {
@@ -16,9 +16,9 @@ export const scanProgressStates: Record<ScanProgressStage['status'], string> = {
 }
 
 const operations: Record<string, string> = {
-  RUN_REGISTERED: '검사 요청 등록', WORKER_CLAIM: '워커 작업 시작',
-  RUN_RETRY: '재시도 예약', RUN_FINISHED: '검사 종료', STAGE_SUMMARY: '단계 결과 기록',
-  SCOPE_COLLECTION: '승인된 검사 대상 읽기',
+  RUN_REGISTERED: '점검 요청 등록', WORKER_CLAIM: '워커 작업 시작',
+  RUN_RETRY: '재시도 예약', RUN_FINISHED: '점검 종료', STAGE_SUMMARY: '단계 결과 기록',
+  SCOPE_COLLECTION: '승인된 점검 대상 읽기',
   GITHUB_REPOSITORY_GET: 'GitHub API · 저장소 조회', GITHUB_REF_GET: 'GitHub API · 브랜치 조회',
   GITHUB_COMMIT_GET: 'GitHub API · 커밋 조회', GITHUB_TREE_GET: 'GitHub API · 파일 목록 조회',
   GITHUB_BLOB_GET: 'GitHub API · 파일 내용 읽기', GITHUB_TOKEN_EXCHANGE: 'GitHub App · 수집 인증',
@@ -42,7 +42,7 @@ const outcomes: Record<ScanProgressEvent['outcome'], string> = {
 }
 
 export function scanOperationLabel(code: string): string {
-  return operations[code] ?? '검사 처리'
+  return operations[code] ?? '점검 처리'
 }
 const requestFormats: Record<string, string> = {
   GITHUB_REPOSITORY_GET: 'GET /repos/{owner}/{repo}',

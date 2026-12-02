@@ -40,7 +40,7 @@ export function SecretDefaultStoragePolicy({ connectionId, summary }: { connecti
   return <details className="secret-manager-readiness" open={needsReview}>
     <summary>이 연결의 기본 보관 정책{summary && ` · ${statusLabels[summary.status]}`}</summary>
     {query.isPending ? <p role="status">승인된 정책을 조회하고 있어요.</p> : query.isError ? <p role="status">정책을 조회하지 못했어요. <button className="btn outline" onClick={() => void query.refetch()}>다시 조회</button></p> : <>
-      <p>조건에 맞는 검사 대상에 같은 승인 정책을 적용해요.</p>{summary && <p>적용 {summary.appliedScopeCount}개 · 승인 대기 {summary.pendingReviewScopeCount}개</p>}
+      <p>조건에 맞는 점검 대상에 같은 승인 정책을 적용해요.</p>{summary && <p>적용 {summary.appliedScopeCount}개 · 승인 대기 {summary.pendingReviewScopeCount}개</p>}
       <p>적용 가능 {query.data.applicableScopeCount}개 · 규칙 보완 {query.data.ruleUpdateRequiredScopeCount}개</p>
       {summary?.ruleUpdateRequiredScopeCount ? <p>대상 {summary.ruleUpdateRequiredScopeCount}개의 규칙을 보완하면 같은 기본 정책을 연결할 수 있어요. <Link to={`/secrets/connections/${connectionId}/scopes`}>대상별 정책 설정</Link></p> : null}
       <label>승인된 보관 정책<select className="select" value={selection} disabled={!query.data.canManage || save.isPending} onChange={(event) => setSelection(event.target.value)}>
@@ -54,7 +54,7 @@ export function SecretDefaultStoragePolicy({ connectionId, summary }: { connecti
       </button>
       {save.isSuccess && <div role="status"><p>기본 정책을 저장했어요. 대상별 적용 상태를 확인하세요.</p>
         {!!save.data.items?.length && <ul>{save.data.items.map((item) => <li key={item.scopeId}>
-          검사 대상 #{item.scopeId} · {resultLabels[item.status] ?? '결과 확인 필요'}
+          점검 대상 #{item.scopeId} · {resultLabels[item.status] ?? '결과 확인 필요'}
         </li>)}</ul>}
       </div>}
       {save.isError && <p role="alert">{safeMutationMessage(save.error)} <button className="btn outline" onClick={() => void query.refetch()}>현재 정책 다시 조회</button></p>}

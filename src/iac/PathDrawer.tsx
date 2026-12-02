@@ -91,7 +91,7 @@ export function PathDrawer({ pathId, actionOnly = false }: { pathId: number | nu
                     </ul>
                   )}
                 </section>
-                <p className="notice">수정 PR 만들기는 준비 중이에요. 위 방법대로 인프라 코드를 고쳐 PR 을 올리면 PR 검사에서 경로 변화를 확인할 수 있어요.</p>
+                <p className="notice">수정 PR 만들기는 준비 중이에요. 위 방법대로 인프라 코드를 고쳐 PR 을 올리면 PR 점검에서 경로 변화를 확인할 수 있어요.</p>
               </>
             )}
           </div>

@@ -23,11 +23,11 @@ export function FindingTable({ items, onSelect }: { items: PriorityFinding[]; on
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => {
+          {items.map((item, index) => {
             const reviewed = item.reviewStatus === 'REVIEWED'
             const grade = prioritySeverity(item), secretPath = secretPriorityPath(item) ?? partPriorityPath(item)
             return (
-              <tr key={priorityFindingKey(item)}>
+              <tr key={`${priorityFindingKey(item)}:${index}`}>
                 <td>
                   <Badge label={grade.label} tone={grade.tone} />
                 </td>

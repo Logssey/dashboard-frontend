@@ -32,7 +32,7 @@ test('a key/occurrence mismatch or missing scope never displays mutation forms o
   assert.doesNotMatch(noScope, /가능한 결정 선택/)
 })
 test('review coordinates use only available safe source details and retain an unavailable fallback', () => {
-  const sourceDetails = { status: 'AVAILABLE', label: '검사 파일', repository: 'example/approved-source', branch: 'main', path: 'fixtures/config.env', line: 'L12', sourceUrl: 'https://github.com/example/approved-source/blob/main/fixtures/config.env#L12' }
+  const sourceDetails = { status: 'AVAILABLE', label: '점검 파일', repository: 'example/approved-source', branch: 'main', path: 'fixtures/config.env', line: 'L12', sourceUrl: 'https://github.com/example/approved-source/blob/main/fixtures/config.env#L12' }
   const html = renderContext({ ...context, sourceDetails })
   for (const text of ['example/approved-source', '브랜치 main', 'fixtures/config.env', '12번째 줄']) assert.ok(html.includes(text))
   assert.ok(html.indexOf('fixtures/config.env') < html.indexOf('이 위치의 다음 작업'))
@@ -166,7 +166,7 @@ test('a real legacy linked exposure keeps current case action above evidence des
   assert.match(html, /기존 노출 판정과 현재 대응이 있어요/)
   assert.match(html, /최신 근거 재확인은 별도로/)
   assert.match(html, /href="\/secrets\/cases\/2\?origin=TEST&amp;occurrence=8"/)
-  assert.ok(html.indexOf('현재 대응 건에서 이 위치 조치') < html.indexOf('마지막 위치 검사'))
+  assert.ok(html.indexOf('현재 대응 건에서 이 위치 조치') < html.indexOf('마지막 위치 점검'))
   assert.match(html, /<details class="card secret-scan-technical"><summary>판정 근거 재확인·변경/)
   assert.doesNotMatch(html, /<details class="card secret-scan-technical" open=/)
 })

@@ -36,7 +36,7 @@ export function SecretRiskDistribution({ summary, filters }: { summary: Workbenc
       <p>현재 적용된 등급</p>
     </div>
     {!available ? <p className="secret-risk-unavailable">{summaryReason(cases.severityStatus)}</p> : <>
-      {summary.partialCoverage === true && <p className="secret-risk-coverage">검사하지 못한 범위가 있어요. 최근 검사 상태에서 확인하세요.</p>}
+      {summary.partialCoverage === true && <p className="secret-risk-coverage">점검하지 못한 범위가 있어요. 최근 점검 상태에서 확인하세요.</p>}
       {summary.restrictedCoverage && <p className="secret-risk-coverage">열람 가능한 대응 건을 집계했어요.</p>}
       {hasGradedCases ? <>
         <ul className="secret-risk-grade-list" aria-label="위험도별 대응 건수">{grades.map((grade) => {

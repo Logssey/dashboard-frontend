@@ -23,7 +23,7 @@ test('section action pages keep their area despite an unrelated area query and o
     assert.match(html,/로컬 조치 대상/)
     assert.ok(html.includes(`href="${href}"`))
     assert.doesNotMatch(html,/aria-label="조치 보안 영역"/)
-    assert.match(html,/검사에서 미발견/)
+    assert.match(html,/점검에서 미발견/)
     client.clear()
   }
 })
@@ -34,7 +34,7 @@ test('record completion requires an assignee, actual action note and explicit co
   assert.ok(actionRecordError('AWAITING_CHECK', 1, '  ', false))
   assert.ok(actionRecordError('RECORDED', 1, '업데이트', false))
   assert.ok(actionRecordError('RECORDED', 1, 'x'.repeat(2001), true))
-  assert.equal(actionRecordError('RECORDED', 1, '업데이트 후 재검사', true), null)
+  assert.equal(actionRecordError('RECORDED', 1, '업데이트 후 재점검', true), null)
 })
 
 test('IaC and image share assignment, status, action and verification order without implying resolution', () => {
@@ -42,7 +42,7 @@ test('IaC and image share assignment, status, action and verification order with
     const client = new QueryClient()
     client.setQueryData(['action-record', kind, 1], {
       record: { assigneeUserId: 1, status: 'RECORDED', note: '<script>not executable</script>', version: 1 },
-      source: { title: '검사 대상', status: kind === 'IMAGE' ? 'IMAGE_REVIEW' : 'OPEN', version: 0, lastSeenAt: '2026-11-26T01:00:00Z' },
+      source: { title: '점검 대상', status: kind === 'IMAGE' ? 'IMAGE_REVIEW' : 'OPEN', version: 0, lastSeenAt: '2026-11-26T01:00:00Z' },
       assignees: [{ userId: 1, displayName: '담당자 A' }],
       history: [{ version: 1, assigneeUserId: 1, status: 'RECORDED', note: '<script>not executable</script>', actorName: '담당자 A', recordedAt: '2026-11-26T01:00:00Z' }],
     })
@@ -51,7 +51,7 @@ test('IaC and image share assignment, status, action and verification order with
     assert.ok(positions.every((position, i) => position >= 0 && (i === 0 || position > positions[i - 1])))
     assert.match(html, /위험 해소 여부는 아래 확인 결과/)
     assert.doesNotMatch(html, /<script>|role="dialog"/)
-    if (kind !== 'IMAGE') assert.match(html, /연결된 재검사 결과가 없어요/)
+    if (kind !== 'IMAGE') assert.match(html, /연결된 재점검 결과가 없어요/)
     client.clear()
   }
 })
@@ -62,14 +62,14 @@ test('completed human record still shows scan failure separately and keeps the e
     record: { assigneeUserId: 1, status: 'RECORDED', note: '패키지 수정', version: 2 },
     source: { title: 'demo', status: 'IMAGE_REVIEW', version: 0 },
     assignees: [{ userId: 1, displayName: '담당자' }], history: [],
-    verification: { status: 'UNCONFIRMED', message: '더 최근 검사가 실패했어요.', checkId: 17, checkedAt: null, href: '/vulnerabilities/scans?scan=17', target: 'demo@sha256:fixture', scope: '선택한 이미지 기준' },
+    verification: { status: 'UNCONFIRMED', message: '더 최근 점검이 실패했어요.', checkId: 17, checkedAt: null, href: '/vulnerabilities/scans?scan=17', target: 'demo@sha256:fixture', scope: '선택한 이미지 기준' },
     checks: [{ scanId: 18, status: 'FAILED', finishedAt: null, target: 'sha256:fixture' }],
   })
   const html = renderToStaticMarkup(h(QueryClientProvider, { client }, h(MemoryRouter, null, h(ActionRecordPanel, { kind: 'IMAGE', id: 9 }))))
   assert.match(html, /조치 기록 완료/)
   assert.match(html, /확인 불가/)
-  assert.match(html, /더 최근 검사가 실패/)
+  assert.match(html, /더 최근 점검이 실패/)
   assert.match(html, /href="\/vulnerabilities\/scans\?scan=17"/)
-  assert.doesNotMatch(html, /<strong>검사에서 미발견/)
+  assert.doesNotMatch(html, /<strong>점검에서 미발견/)
   client.clear()
 })

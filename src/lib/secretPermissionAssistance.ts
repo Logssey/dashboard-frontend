@@ -26,7 +26,7 @@ const reasonLabels: Record<string, string> = {
   WORKER_NOT_CONFIGURED: '권한 조회 워커가 꺼져 있어요. 운영 담당자에게 실행 설정을 확인하세요.', SECURITY_REQUIRED: '이 위치의 보안 담당자에게 권한 자료 검토를 요청하세요.',
   UNSUPPORTED_TYPE: '이 키 유형은 현재 권한 정보를 자동으로 가져올 수 없어요. 근거 보완에서 확인 자료를 기록하세요.',
   COMPLETE_IDENTITY_REQUIRED: '키 구성이 완전하지 않아요. 원천에서 필요한 구성요소를 확인하세요.', FRESH_IDENTITY_VALIDATION_REQUIRED: '현재 키의 유효성을 먼저 확인해 주체를 연결하세요.',
-  SOURCE_UNAVAILABLE: '연결과 검사 대상이 활성 상태인지 확인하세요.', APPROVED_COLLECTOR_REQUIRED: '같은 대상의 승인된 읽기 연결을 먼저 등록해야 해요.',
+  SOURCE_UNAVAILABLE: '연결과 점검 대상이 활성 상태인지 확인하세요.', APPROVED_COLLECTOR_REQUIRED: '같은 대상의 승인된 읽기 연결을 먼저 등록해야 해요.',
   NO_SUPPORTED_CAPABILITY: '조회 자료에서 지원하는 권한 기능을 확인하지 못했어요. 확인 자료를 보완하세요.', ALREADY_REVIEWED: '이미 검토한 자료예요. 새 자료가 필요하면 다시 조회하세요.',
   COLLECTOR_NOT_AUTHORIZED: '조회 연결의 접근 권한이 바뀌었어요. 운영 담당자에게 확인하세요.',
   COLLECTOR_APPROVAL_CHANGED: '조회 연결의 승인 범위가 바뀌었어요. 현재 조건에서 자료를 다시 가져오세요.',
@@ -63,7 +63,7 @@ export function permissionPrerequisites(context: PermissionAssistance, collector
     CONTACT_SECURITY: '이 위치의 보안 담당자에게 권한 조회를 요청하세요.',
     MANUAL_PERMISSION_REVIEW: '이 키 유형은 자동 권한 조회를 지원하지 않아요. 조사에서 확인한 권한 자료를 기록하세요.',
     COLLECT_COMPLETE_CREDENTIAL: '현재 위치의 키 구성요소가 부족해요. 승인된 원천에서 같은 구성의 키 쌍과 필요한 세션 토큰을 확인하세요.',
-    REVIEW_CONNECTION: '현재 위치의 원천 연결과 검사 범위가 활성 상태이고 열람 가능한지 확인하세요.',
+    REVIEW_CONNECTION: '현재 위치의 원천 연결과 점검 범위가 활성 상태이고 열람 가능한지 확인하세요.',
   }
   const blocker = isSynthetic ? '테스트용 키에는 실제 공급자 권한 조회를 실행하지 않아요.'
     : (Object.hasOwn(actionHelp, context.requestReadiness?.nextAction ?? '') ? actionHelp[context.requestReadiness!.nextAction] : '') || (

@@ -26,7 +26,7 @@ export function SecretCommonCauses({ summary, filters }: { summary: WorkbenchSum
         : workbenchQueuePath({ ...filters, connectionId: group.connectionId }, 'REVIEW_REQUIRED', '')
       const label = reasonLabels[group.code] ?? setupReasonLabels[group.code] ?? scanReason(group.code)
       return <li key={`${group.connectionId}:${group.unit}:${group.code}`}>
-        <div><strong>{label}</strong><span>{group.connectionLabel ?? `연결 #${group.connectionId}`} · {group.count}{connection ? '개 연결' : scoped ? '개 검사 대상' : '곳의 발견 위치'}</span></div>
+        <div><strong>{label}</strong><span>{group.connectionLabel ?? `연결 #${group.connectionId}`} · {group.count}{connection ? '개 연결' : scoped ? '개 점검 대상' : '곳의 발견 위치'}</span></div>
         <Link to={href}>{connection ? '기본 정책 확인' : scoped ? '연결 설정 확인' : '관련 발견 보기'}</Link>
       </li>
     })}</ul>

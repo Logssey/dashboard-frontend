@@ -86,7 +86,7 @@ export interface ReachL3Run {
   build?: { imageDigest?: string; jarSha256?: string } | null
   configKeys?: Array<{ name: string; enabled: boolean }> | null
   invocations?: Array<{ segment: ReachL3Segment; name: string; request: string; count?: number; ok?: number; failed?: number; skipped?: number }> | null
-  /** true면 앱을 다시 띄운 것이 아니라 보관한 실행 기록을 scanId 검사에서 다시 대조한 결과다. observedAt은 처음 관측한 때 */
+  /** true면 앱을 다시 띄운 것이 아니라 보관한 실행 기록을 scanId 점검에서 다시 대조한 결과다. observedAt은 처음 관측한 때 */
   rematch?: boolean
 }
 
@@ -222,7 +222,7 @@ export interface ReachFindingDetail {
 
 /**
  * 검토 이력 한 줄 (SCR-03-14). changeKind는 백엔드가 더한 값이다:
- * HUMAN(사람이 남김) / CARRIED(이전 검사에서 이어받음) / RESET(판정·근거가 바뀌어 서버가 되돌림)
+ * HUMAN(사람이 남김) / CARRIED(이전 점검에서 이어받음) / RESET(판정·근거가 바뀌어 서버가 되돌림)
  */
 export interface ReachReviewHistoryEntry {
   reviewState: ReachReviewState
@@ -236,7 +236,7 @@ export interface ReachReviewHistoryEntry {
 }
 
 /** API-08 요약 (3-9) */
-/** 기본 범위의 기준 (API-04·08 basis). RUNNING은 앱마다 실행 중 이미지의 검사를 먼저 쓴다 */
+/** 기본 범위의 기준 (API-04·08 basis). RUNNING은 앱마다 실행 중 이미지의 점검을 먼저 쓴다 */
 export type ReachBasis = 'RUNNING' | 'LATEST'
 
 /** API-08 basis. 기본 범위(target·scanId 없음)일 때만 온다 */
@@ -245,7 +245,7 @@ export interface ReachSummaryBasis {
   /** RUNNING을 요청해도 L1이 꺼졌거나 신선한 조회가 없으면 LATEST */
   applied: ReachBasis
   scans: Array<{ app: string; targetType: 'REPO' | 'IMAGE'; targetId: number; scanId: number; imageDigest: string | null; running: boolean }>
-  /** 실행 중인데 검사가 없는 워크로드. 그 앱은 최신 검사로 대신 집계됐다 */
+  /** 실행 중인데 점검이 없는 워크로드. 그 앱은 최신 점검으로 대신 집계됐다 */
   unscannedRunning: Array<{
     app: string | null
     namespace: string
@@ -282,7 +282,7 @@ export interface ReachFindingFilter {
   cveContains: string
   /** L3 도달 수준. 고르면 L3 결과가 없는 Finding은 빠진다 */
   l3?: ReachL3Level[]
-  /** 특정 검사의 결과만 볼 때 (SCR-05 [결과 보기]). 없으면 기본 범위 */
+  /** 특정 점검의 결과만 볼 때 (SCR-05 [결과 보기]). 없으면 기본 범위 */
   scanId?: number | null
   /** 기본 범위의 기준. 없으면 RUNNING(서버 기본) */
   basis?: ReachBasis
@@ -451,7 +451,7 @@ export const fetchReachWorkloads = () =>
     return { observations, items }
   }, sampleReachWorkloads)
 
-// ---- 검사 (API-01·02·03, SCR-05) ----
+// ---- 점검 (API-01·02·03, SCR-05) ----
 
 export type ReachScanStatus = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED'
 export type ReachTrigger = 'MANUAL' | 'PR' | 'IMAGE_BUILD' | 'SCHEDULE'
@@ -464,7 +464,7 @@ export interface ReachScanStage {
   durationSeconds?: number
 }
 
-/** API-03 검사 (3-1, 3-2). counts는 SUCCEEDED, failure는 FAILED일 때만 */
+/** API-03 점검 (3-1, 3-2). counts는 SUCCEEDED, failure는 FAILED일 때만 */
 export interface ReachScan {
   id: number
   scanStatus: ReachScanStatus
@@ -488,7 +488,7 @@ export interface ReachScan {
     byReviewState?: Record<ReachReviewState, number>
   } | null
   failure?: { code: string; stage?: string | null; message?: string | null } | null
-  /** 이 검사가 앱을 띄워 봤을 때만 (L3). FAILED여도 검사는 실패가 아니다 */
+  /** 이 점검이 앱을 띄워 봤을 때만 (L3). FAILED여도 점검은 실패가 아니다 */
   l3?: {
     runStatus: 'SUCCEEDED' | 'FAILED'
     error?: string | null
@@ -539,7 +539,7 @@ export const fetchReachScan = (scanId: number) =>
 /**
  * API-01 본문. target과 rescanOf 중 하나만 준다.
  * target: app을 안 주면 서버가 저장소 이름으로 정한다(모르면 422).
- * rescanOf: 성공한 검사의 ID. 그 검사의 대상을 보관한 SBOM으로 다시 대조한다(성공한 검사가 아니면 422)
+ * rescanOf: 성공한 점검의 ID. 그 점검의 대상을 보관한 SBOM으로 다시 대조한다(성공한 점검이 아니면 422)
  */
 export type ReachScanInput =
   | {
@@ -550,7 +550,7 @@ export type ReachScanInput =
     }
   | { rescanOf: number }
 
-/** API-01. 응답은 API-03과 같은 검사(202). 같은 멱등 키로 다시 보내면 처음 응답을 다시 준다. 예시 데이터로 대신하지 않는다 */
+/** API-01. 응답은 API-03과 같은 점검(202). 같은 멱등 키로 다시 보내면 처음 응답을 다시 준다. 예시 데이터로 대신하지 않는다 */
 export const createReachScan = (input: ReachScanInput, idempotencyKey: string) =>
   apiRequest<ReachScan>('/api/v1/reach/scans', {
     method: 'POST',
@@ -678,7 +678,7 @@ const RULE_FINDING_MAX_PAGES = 20
 const emptyFindingFilter: ReachFindingFilter = { status: [], severity: [], reviewState: [], deployment: [], cveContains: '' }
 
 /**
- * 규칙별 주 방식·적용 취약점을 세려고 기본 범위(앱·대상 종류마다 최신 완료 검사, PR 제외)의 취약점을 모두 받는다 (SCR-06-03·09).
+ * 규칙별 주 방식·적용 취약점을 세려고 기본 범위(앱·대상 종류마다 최신 완료 점검, PR 제외)의 취약점을 모두 받는다 (SCR-06-03·09).
  * Finding API가 없는 개발 서버에서는 명세 예시 값으로 대신한다
  */
 export const fetchReachRuleFindings = () =>
@@ -699,7 +699,7 @@ export const fetchReachRuleFindings = () =>
     () => sampleReachFindings(emptyFindingFilter, null, 1000).items,
   )
 
-// ---- CI 검사 (API-12 결과 조회, SCR-05-10) ----
+// ---- CI 점검 (API-12 결과 조회, SCR-05-10) ----
 
 export type ReachCiPolicy = 'REPORT_ONLY' | 'GATE'
 export type ReachGateResult = 'PASS' | 'WARN' | 'FAIL'
@@ -720,7 +720,7 @@ export interface ReachCiCheck {
   scanStatus: ReachScanStatus
   policy: ReachCiPolicy
   baselineScanId: number | null
-  /** 검사가 SUCCEEDED일 때만 있다 */
+  /** 점검이 SUCCEEDED일 때만 있다 */
   gate: {
     result: ReachGateResult
     exitCode: number
@@ -734,8 +734,8 @@ export interface ReachCiCheck {
 }
 
 /**
- * API-12 결과 조회. 검사 하나를 검사 ID로 본다.
- * 예시 값으로 대신하지 않는다: 실제 CI가 만든 검사라 실제 결과가 아니면 의미가 없다
+ * API-12 결과 조회. 점검 하나를 점검 ID로 본다.
+ * 예시 값으로 대신하지 않는다: 실제 CI가 만든 점검이라 실제 결과가 아니면 의미가 없다
  */
 export const fetchReachCiCheck = (checkId: number) => apiRequest<ReachCiCheck>(`/api/v1/reach/ci/checks/${checkId}`)
 
@@ -763,6 +763,6 @@ export function reachCiCheckQuery(filter: ReachCiCheckFilter, cursor: string | n
   return params.toString()
 }
 
-/** API-12 목록. 최신 검사부터. 예시 값으로 대신하지 않는다(결과 조회와 같은 이유) */
+/** API-12 목록. 최신 점검부터. 예시 값으로 대신하지 않는다(결과 조회와 같은 이유) */
 export const fetchReachCiChecks = (filter: ReachCiCheckFilter, cursor: string | null) =>
   apiRequest<ReachCiCheckPage>(`/api/v1/reach/ci/checks?${reachCiCheckQuery(filter, cursor)}`)

@@ -15,7 +15,7 @@ const { SecurityDetailLayout, SecurityDetailPage } = await import(pathToFileURL(
 after(() => unlink(file))
 
 function layout(from) {
-  return renderToStaticMarkup(h(MemoryRouter, { initialEntries: [{ pathname: '/vulnerabilities/findings/2176', state: { from } }] }, h(SecurityDetailLayout, { title: '상세', fallback: '/vulnerabilities/findings' }, h('p', null, '검사 근거'))))
+  return renderToStaticMarkup(h(MemoryRouter, { initialEntries: [{ pathname: '/vulnerabilities/findings/2176', state: { from } }] }, h(SecurityDetailLayout, { title: '상세', fallback: '/vulnerabilities/findings' }, h('p', null, '점검 근거'))))
 }
 
 test('full-page details retain the exact list filters and page on return', () => {

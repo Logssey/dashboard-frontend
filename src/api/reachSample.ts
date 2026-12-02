@@ -238,12 +238,12 @@ export function sampleReachFinding(findingId: number): ReachFindingDetail {
   }
 }
 
-// ---- 워크로드·검사 예시 (API 명세 API-03·API-07 예시, PoC 값) ----
+// ---- 워크로드·점검 예시 (API 명세 API-03·API-07 예시, PoC 값) ----
 
 const OBSERVED_AT = '2026-11-07T03:17:05Z'
 const API_DIGEST = 'sha256:a6ffffef7fc1f9e876f02884ff708d90cb223d8ece7ddab7b8690441d10529d5'
 
-/** API-07 예시. reused-api는 검사한 digest가 그대로 돌고 있고, chat·web은 아직 검사가 없다 */
+/** API-07 예시. reused-api는 점검한 digest가 그대로 돌고 있고, chat·web은 아직 점검이 없다 */
 export function sampleReachWorkloads(): ReachWorkloadList {
   const base = {
     cluster: 'reused-prod',
@@ -323,7 +323,7 @@ const SAMPLE_SCAN: ReachScan = {
   finishedAt: '2026-10-11T01:01:20Z',
 }
 
-/** API-02 예시. 검사는 PoC 검사 하나다 */
+/** API-02 예시. 점검은 PoC 점검 하나다 */
 export function sampleReachScans(filter: ReachScanFilter): ReachScanPage {
   const items = [SAMPLE_SCAN].filter(
     (scan) =>
@@ -335,6 +335,6 @@ export function sampleReachScans(filter: ReachScanFilter): ReachScanPage {
 
 /** API-03 예시. 없는 id는 백엔드처럼 NOT_FOUND */
 export function sampleReachScan(scanId: number): ReachScan {
-  if (scanId !== SAMPLE_SCAN.id) throw new ApiError(404, 'NOT_FOUND', '검사를 찾을 수 없어요.')
+  if (scanId !== SAMPLE_SCAN.id) throw new ApiError(404, 'NOT_FOUND', '점검을 찾을 수 없어요.')
   return SAMPLE_SCAN
 }

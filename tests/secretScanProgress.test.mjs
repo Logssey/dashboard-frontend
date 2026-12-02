@@ -136,14 +136,14 @@ test('expiry, omitted details, skip reasons and final navigation are independent
 test('a mismatched connection never displays another selected connection run', () => {
   const html = render(value, 8)
   assert.match(html, /선택한 연결과 실행이 달라요/)
-  assert.doesNotMatch(html, /GitHub 검사|HTTP 200/)
+  assert.doesNotMatch(html, /GitHub 점검|HTTP 200/)
 })
 
 test('cursor event merge is ordered, idempotent and does not collapse separate attempts', () => {
   const result = modules.lib.mergeScanEvents([event(2), event(1)], [event(2), { ...event(3), attemptNo: 2 }])
   assert.deepEqual(result.map((item) => item.id), [1, 2, 3])
   assert.equal(result[2].attemptNo, 2)
-  assert.equal(modules.lib.scanOperationLabel('UNREGISTERED_SENSITIVE_VALUE'), '검사 처리')
+  assert.equal(modules.lib.scanOperationLabel('UNREGISTERED_SENSITIVE_VALUE'), '점검 처리')
   assert.equal(modules.lib.scanRequestFormat('UNREGISTERED_SENSITIVE_VALUE'), null)
   assert.equal(modules.lib.scanRequestFormat('GITHUB_CREDENTIAL_CHECK'), 'GET /user')
 })
@@ -161,7 +161,7 @@ test('incomplete AWS credentials retain their exact validation reasons in the ex
   const html = render(data)
   assert.match(html, /AWS 키 ID와 Secret Access Key를 한 쌍으로 확인하지 못했어요/)
   assert.match(html, /임시 AWS 키에 필요한 세션 토큰이 없어요/)
-  assert.doesNotMatch(html, /최근 검사 일부 누락|검사 근거 확인 필요|HTTP 200/)
+  assert.doesNotMatch(html, /최근 점검 일부 누락|점검 근거 확인 필요|HTTP 200/)
 })
 
 test('inconclusive key validity does not turn completed processing stages into warnings', () => {
@@ -169,7 +169,7 @@ test('inconclusive key validity does not turn completed processing stages into w
   assert.equal((html.match(/class="stage-succeeded"/g) ?? []).length, 5)
   assert.match(html, /secret-run-badge succeeded">처리 완료/)
   assert.doesNotMatch(html, /stage-partial|인증 미확인|인증을 확인하지 못한 키|인증 확인 결과|구성 부족|실패 대상 확인/)
-  assert.match(html, /href="\/secrets\/history\/91\/findings"[^>]*>발견 결과 보기/)
+  assert.match(html, /href="\/secrets\/history\/91\/findings"[^>]*>탐지 결과 보기/)
   assert.match(html, /href="\/secrets\/history\/91"[^>]*>실행 이력/)
   assert.equal(incompleteRun.status, 'PARTIAL')
   assert.equal(incompleteRun.validationSummary.uncheckedCount, 2)
@@ -182,7 +182,7 @@ test('completed runs keep setup reasons out of progress and normalize the final 
     events: [{ ...event(10, 'RUN_FINISHED'), stage: 'RESULT', outcome: 'PARTIAL', reasonCode: 'VALIDATION_INCONCLUSIVE', httpStatus: null }],
   }
   const html = render(data)
-  assert.match(html, /검사 종료/)
+  assert.match(html, /점검 종료/)
   assert.match(html, /class="event-completed"/)
   assert.doesNotMatch(html, /인증 확인은 설정으로 제한|인증을 확인하지 못한 키|event-partial/)
   assert.equal(data.validationSummary.uncheckedReasons[0].count, 7)

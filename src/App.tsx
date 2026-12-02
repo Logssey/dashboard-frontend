@@ -1,5 +1,5 @@
 import { SecurityDetailPage } from '@/pages/SecurityDetailPages'
-import { lazy } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/layout/AppLayout'
 import { RequireAuth } from '@/layout/RequireAuth'
@@ -16,6 +16,7 @@ import { SecretHistoryPage } from '@/pages/SecretHistoryPage'
 import { SecretRunDetailPage } from '@/pages/SecretRunDetailPage'
 import { SecretKeyPatternsPage } from '@/pages/SecretKeyPatternsPage'
 import { SecretPageBoundary } from '@/components/SecretPageBoundary'
+import { PageHeader } from '@/components/PageHeader'
 import { IacPage } from '@/iac/IacPage'
 import { VulnerabilityFindingsPage, VulnerabilitySummaryPage } from '@/pages/VulnerabilitiesPage'
 import { VulnerabilityWorkloadsPage } from '@/pages/ReachWorkloadsPage'
@@ -44,6 +45,10 @@ const ActionManagementPage = lazy(() => import('@/pages/ActionManagementPage').t
 const SecretCaseDetailPage = lazy(() => import('@/pages/SecretCaseDetailPage').then((module) => ({ default: module.SecretCaseDetailPage })))
 const SecretRunFindingsPage = lazy(() => import('@/pages/SecretRunFindingsPage').then((module) => ({ default: module.SecretRunFindingsPage })))
 
+function LazyPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<PageHeader title="화면을 불러오는 중이에요" description="잠시만 기다려 주세요." />}>{children}</Suspense>
+}
+
 export function App() {
   return (
     <Routes>
@@ -51,9 +56,9 @@ export function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route path={OVERVIEW_PATH} element={<OverviewPage />} />
-          <Route path="/iac/actions" element={<ActionManagementPage fixedArea="IAC" />} />
-          <Route path="/vulnerabilities/actions" element={<ActionManagementPage fixedArea="IMAGE" />} />
-          <Route path="/actions" element={<ActionManagementPage />} />
+          <Route path="/iac/actions" element={<LazyPage><ActionManagementPage fixedArea="IAC" /></LazyPage>} />
+          <Route path="/vulnerabilities/actions" element={<LazyPage><ActionManagementPage fixedArea="IMAGE" /></LazyPage>} />
+          <Route path="/actions" element={<LazyPage><ActionManagementPage /></LazyPage>} />
           <Route path="/secrets" element={<SecretOverviewPage />} />
           <Route path="/secrets/findings" element={<SecretsPage />} />
           <Route path="/secrets/:secretId" element={<SecretPageBoundary returnTo="/secrets/findings"><SecretKeyDetailPage /></SecretPageBoundary>} />

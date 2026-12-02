@@ -20,7 +20,7 @@ function ActionEditor({ kind, id, data, verification }: { kind: ActionKind; id: 
   const [scanId, setScanId] = useState('')
   const link = useMutation({ mutationFn: () => linkActionCheck(kind,id,data.record.version,Number(scanId)),
     onSuccess: (result) => { client.setQueryData(['action-record',kind,id], result); void client.invalidateQueries({queryKey:['action-records']}) },
-    onError: () => setFeedback('검사 결과를 연결하지 못했어요. 조치 이후의 같은 서비스 검사인지 확인하고 다시 조회하세요.') })
+    onError: () => setFeedback('점검 결과를 연결하지 못했어요. 조치 이후의 같은 서비스 점검인지 확인하고 다시 조회하세요.') })
   const dirty = assignee !== data.record.assigneeUserId || status !== data.record.status || note !== data.record.note
   const invalid = actionRecordError(status, assignee, note, confirmed)
   const save = useMutation({
@@ -90,22 +90,22 @@ function ActionEditor({ kind, id, data, verification }: { kind: ActionKind; id: 
     </form>
     <ActionSection step={4}>
       <p><strong>{verificationLabels[data.verification?.status ?? 'PENDING']}</strong></p>
-      <p>{data.verification?.message ?? '연결된 재검사 결과가 없어요.'}</p>
-      {data.verification?.target && <p className="action-note">검사 대상: {data.verification.target}</p>}
-      {data.verification?.checkId && <p>검사 #{data.verification.checkId} · {formatKst(data.verification.checkedAt)}</p>}
+      <p>{data.verification?.message ?? '연결된 재점검 결과가 없어요.'}</p>
+      {data.verification?.target && <p className="action-note">점검 대상: {data.verification.target}</p>}
+      {data.verification?.checkId && <p>점검 #{data.verification.checkId} · {formatKst(data.verification.checkedAt)}</p>}
       {data.verification?.scope && <p className="caption">{data.verification.scope}</p>}
-      {data.verification?.href && <Link className="finding-link" to={data.verification.href}>검사 결과 보기</Link>}
+      {data.verification?.href && <Link className="finding-link" to={data.verification.href}>점검 결과 보기</Link>}
       {kind === 'IMAGE' && <div className="action-fields">
-        <label className="field">조치 후 검사한 이미지<select className="select" value={scanId} onChange={e=>setScanId(e.target.value)} disabled={dirty || link.isPending}>
-          <option value="">검사 결과 선택</option>
-          {(data.checks ?? []).map(c=><option key={c.scanId} value={c.scanId}>검사 #{c.scanId} · {c.status==='SUCCEEDED'?'완료':c.status==='FAILED'?'실패':'진행 중'} · {formatKst(c.finishedAt)} · {c.target.slice(0,24)}</option>)}
+        <label className="field">조치 후 점검한 이미지<select className="select" value={scanId} onChange={e=>setScanId(e.target.value)} disabled={dirty || link.isPending}>
+          <option value="">점검 결과 선택</option>
+          {(data.checks ?? []).map(c=><option key={c.scanId} value={c.scanId}>점검 #{c.scanId} · {c.status==='SUCCEEDED'?'완료':c.status==='FAILED'?'실패':'진행 중'} · {formatKst(c.finishedAt)} · {c.target.slice(0,24)}</option>)}
         </select></label>
-        <p className="caption">같은 서비스와 이미지 저장소에서 조치 이후 시작한 검사만 표시해요. 기록을 수정하면 결과를 다시 연결해야 해요.</p>
-        <button className="btn outline" disabled={dirty || !scanId || link.isPending} onClick={()=>{setFeedback('');link.mutate()}}>검사 결과 연결</button>
-        <Link className="finding-link" to="/vulnerabilities/scans">이미지 검사로 이동</Link>
+        <p className="caption">같은 서비스와 이미지 저장소에서 조치 이후 시작한 점검만 표시해요. 기록을 수정하면 결과를 다시 연결해야 해요.</p>
+        <button className="btn outline" disabled={dirty || !scanId || link.isPending} onClick={()=>{setFeedback('');link.mutate()}}>점검 결과 연결</button>
+        <Link className="finding-link" to="/vulnerabilities/scans">이미지 점검으로 이동</Link>
       </div>}
-      {kind !== 'IMAGE' && data.verification?.href !== '/iac/checks' && <Link className="finding-link" to="/iac/checks">인프라 검사로 이동</Link>}
-      <p className="caption">조치 기록 저장은 검사를 실행하거나 검사 결과를 바꾸지 않아요.</p>
+      {kind !== 'IMAGE' && data.verification?.href !== '/iac/checks' && <Link className="finding-link" to="/iac/checks">인프라 점검으로 이동</Link>}
+      <p className="caption">조치 기록 저장은 점검을 실행하거나 점검 결과를 바꾸지 않아요.</p>
       <button className="btn outline" onClick={reload} disabled={save.isPending || link.isPending}>결과 새로고침</button>
       {verification && <details><summary>기존 취약점 판단과 검토 이력</summary>{verification}</details>}
     </ActionSection>

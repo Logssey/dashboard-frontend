@@ -1,4 +1,4 @@
-// Reach 워크로드(SCR-04)·검사(SCR-05)·검토 이력(SCR-03-14) 화면 테스트
+// Reach 워크로드(SCR-04)·점검(SCR-05)·검토 이력(SCR-03-14) 화면 테스트
 import assert from 'node:assert/strict'
 import { writeFile, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -108,13 +108,13 @@ test('workload page shows the observation, cards and attention rows first', () =
   assert.doesNotMatch(html, /오래됨/)
   assert.doesNotMatch(html, /예시 값/)
   assert.match(html, /준비된 파드 2개/)
-  assert.ok(html.indexOf('>불일치</span>') < html.indexOf('>검사 없음</span>'))
-  assert.ok(html.indexOf('>검사 없음</span>') < html.indexOf('>일치</span>'))
-  assert.match(html, /앱 최신 검사 #1/)
+  assert.ok(html.indexOf('>불일치</span>') < html.indexOf('>점검 없음</span>'))
+  assert.ok(html.indexOf('>점검 없음</span>') < html.indexOf('>일치</span>'))
+  assert.match(html, /앱 최신 점검 #1/)
   assert.match(html, /준비 0/)
   assert.match(html, /logssey\/reused-api<span class="caption"> : bbbbbbb<\/span>/)
-  // 검사 없음·불일치 행만 [검사 요청]
-  assert.equal(html.match(/>검사 요청</g).length, 2)
+  // 점검 없음·불일치 행만 [점검 요청]
+  assert.equal(html.match(/>점검 요청</g).length, 2)
 })
 
 test('scan request link opens the new scan dialog filled with that image', () => {
@@ -200,7 +200,7 @@ test('scan selection opens a full page while the history stays at its own URL', 
   assert.match(renderAt(queryClient, reach.VulnerabilityScansPage, '/vulnerabilities/scans'), /2건 중 2건 표시/)
   assert.match(html, /security-detail-page/)
   assert.doesNotMatch(html, /<aside|reach-scans-layout/)
-  assert.match(html, /검사 #1/)
+  assert.match(html, /점검 #1/)
   assert.match(html, /SBOM 생성/)
   assert.match(html, /L2 판정<\/span><span class="caption">완료 · 40초/)
   assert.match(html, /Trivy DB 갱신/)
@@ -228,7 +228,7 @@ test('queued scans explain why they wait and unknown tools keep a readable name'
   assert.match(html, /아직 시작하지 않았어요/)
   assert.match(html, /실행기가 연결되지 않은 환경에서는 대기에 머물러요/)
   assert.match(html, /<dt>스캐너<\/dt><dd>trivy<\/dd>/)
-  assert.match(html, /진행 중인 검사는 10초마다/)
+  assert.match(html, /진행 중인 점검은 10초마다/)
 })
 
 test('the judgement data commit becomes a short commit link', () => {
@@ -267,8 +267,8 @@ test('new scan dialog opens from the URL with the values filled in', () => {
     pageParams: [null],
   })
   const html = renderAt(queryClient, reach.VulnerabilityScansPage, `/vulnerabilities/scans?new=image&repository=logssey%2Freused-chat&digest=${C}`)
-  assert.match(html, /아직 검사가 없어요/)
-  assert.match(html, /id="reach-new-scan-title">새 검사/)
+  assert.match(html, /아직 점검이 없어요/)
+  assert.match(html, /id="reach-new-scan-title">새 점검/)
   assert.match(html, /value="logssey\/reused-chat"/)
   assert.match(html, new RegExp(`value="${C}"`))
 })
@@ -295,7 +295,7 @@ test('rescan is offered for finished scans that are not PR scans', () => {
   assert.equal(reach.canRescan(scan), true)
   assert.equal(reach.canRescan({ ...scan, trigger: 'SCHEDULE' }), true)
   assert.equal(reach.canRescan({ ...scan, trigger: 'IMAGE_BUILD' }), true)
-  // PR 검사를 다시 대조하면 수동 검사가 되어 머지 전 코드가 기준 집계에 들어간다
+  // PR 점검을 다시 대조하면 수동 점검이 되어 머지 전 코드가 기준 집계에 들어간다
   assert.equal(reach.canRescan({ ...scan, trigger: 'PR' }), false)
   assert.equal(reach.canRescan(failed), false)
   assert.equal(reach.canRescan({ ...scan, scanStatus: 'RUNNING' }), false)
@@ -314,7 +314,7 @@ test('rescan is offered for finished scans that are not PR scans', () => {
 })
 
 test('a rescan error names the scan, not the app', () => {
-  assert.match(reach.rescanErrorText(422, 'UNPROCESSABLE', 'Unprocessable'), /성공으로 끝난 검사만/)
+  assert.match(reach.rescanErrorText(422, 'UNPROCESSABLE', 'Unprocessable'), /성공으로 끝난 점검만/)
   assert.match(reach.rescanErrorText(422, 'UNPROCESSABLE', 'RUNNER_NOT_INSTALLED: service-backend'), /실행기가 아직 없어요/)
   assert.match(reach.rescanErrorText(503, 'UNAVAILABLE', 'x'), /지금 부를 수 없어요/)
 })
@@ -327,7 +327,7 @@ test('summary basis rows offer a rescan each', () => {
       { app: 'CHAT', targetType: 'IMAGE', targetId: 2, scanId: 28, imageDigest: C, running: true },
     ] } }, sample: false })
   const html = renderAt(queryClient, reach.VulnerabilitySummaryPage, '/vulnerabilities')
-  assert.match(html, /검사 #27/)
+  assert.match(html, /점검 #27/)
   assert.equal(html.match(/>다시 대조</g).length, 2)
 })
 
@@ -336,28 +336,28 @@ test('pick list: running images first, then recent targets without PR scans or r
     target: { id: 5, type: 'REPO', app: 'API', image: null, repo: { name: 'service-backend', path: null, commit: 'c'.repeat(40) }, displayName: 'service-backend' } }
   const oldImage = { ...scan, id: 7, target: { ...scan.target, id: 6, image: { repository: 'logssey/reused-api', digest: 'sha256:' + 'e'.repeat(64) } } }
   const scans = [
-    { ...scan, id: 12, trigger: 'PR', target: { ...repoScan.target, id: 8 } },   // PR 검사: 뺀다
+    { ...scan, id: 12, trigger: 'PR', target: { ...repoScan.target, id: 8 } },   // PR 점검: 뺀다
     { ...scan, id: 11, target: { ...scan.target, id: 4, image: { repository: 'logssey/reused-api', digest: A } } },   // 실행 중 목록에 있는 이미지: 뺀다
     repoScan,
     oldImage,
-    { ...oldImage, id: 6 },   // 같은 대상의 더 옛 검사: 뺀다
+    { ...oldImage, id: 6 },   // 같은 대상의 더 옛 점검: 뺀다
   ]
   const picks = reach.scanPicks(rows, scans)
 
-  // 실행 중: 불일치 → 검사 없음 → 일치 순, 이미지마다 한 줄
+  // 실행 중: 불일치 → 점검 없음 → 일치 순, 이미지마다 한 줄
   assert.deepEqual(picks.running.map((pick) => [pick.title, pick.ref, pick.note]), [
-    ['reused-api', 'logssey/reused-api @ bbbbbbbb', '이 이미지는 아직 검사 없음'],
-    ['reused-chat', 'logssey/reused-chat @ cccccccc', '이 이미지는 아직 검사 없음'],
-    ['reused-api', 'logssey/reused-api @ aaaaaaaa', '검사 #1 있음'],
+    ['reused-api', 'logssey/reused-api @ bbbbbbbb', '이 이미지는 아직 점검 없음'],
+    ['reused-chat', 'logssey/reused-chat @ cccccccc', '이 이미지는 아직 점검 없음'],
+    ['reused-api', 'logssey/reused-api @ aaaaaaaa', '점검 #1 있음'],
   ])
   assert.deepEqual(picks.running[1].fill, { type: 'IMAGE', app: '', repository: 'logssey/reused-chat', digest: C, repoName: '', commit: '', path: '' })
   assert.equal(reach.scanPicks([rows[0], { ...rows[0], id: 9, container: 'sidecar' }], []).running.length, 1)
 
   assert.deepEqual(picks.recent.map((pick) => pick.key), ['recent:5', 'recent:6'])
   assert.equal(picks.recent[0].ref, 'service-backend @ ccccccc')
-  assert.match(picks.recent[0].note, /^검사 #9 · /)
+  assert.match(picks.recent[0].note, /^점검 #9 · /)
   assert.deepEqual(picks.recent[0].fill, { type: 'REPO', app: 'API', repository: '', digest: '', repoName: 'service-backend', commit: 'c'.repeat(40), path: '' })
-  assert.match(picks.recent[1].note, /^검사 #7 · /)
+  assert.match(picks.recent[1].note, /^점검 #7 · /)
 
   // 고른 줄은 양식만 보고 안다. 고르면 요청 본문이 그대로 나온다
   const form = { ...reach.emptyNewScanForm, ...picks.running[1].fill, l1: false }
@@ -385,11 +385,11 @@ test('new scan dialog lists the targets to pick and keeps manual entry folded', 
   assert.match(html, /<h3>실행 중인 이미지<\/h3>/)
   assert.match(html, /logssey\/reused-chat @ cccccccc/)
   assert.equal(html.match(/class="reach-pick"/g).length, 4)   // 실행 중 3 + 최근 1
-  assert.match(html, /<h3>최근 검사한 대상<\/h3>/)
+  assert.match(html, /<h3>최근 점검한 대상<\/h3>/)
   assert.doesNotMatch(html, /aria-pressed="true"/)
   assert.match(html, /<details class="reach-manual">/)   // 접힌 채로 열린다
 
-  // 값을 채워서 열면(워크로드의 [검사 요청]) 그 줄이 골라져 있고 직접 입력이 펼쳐져 있다
+  // 값을 채워서 열면(워크로드의 [점검 요청]) 그 줄이 골라져 있고 직접 입력이 펼쳐져 있다
   const filled = renderAt(queryClient, reach.VulnerabilityScansPage, `/vulnerabilities/scans?new=image&repository=logssey%2Freused-chat&digest=${C}`)
   assert.equal(filled.match(/aria-pressed="true"/g).length, 1)
   assert.match(filled, /<details class="reach-manual" open="">/)
@@ -440,7 +440,7 @@ test('image sidebar retains workload and scan destinations', () => {
   const html = renderAt(client(), reach.AppLayout, '/vulnerabilities/workloads')
   assert.match(html, /href="\/vulnerabilities\/workloads"/)
   assert.match(html, /href="\/vulnerabilities\/scans"/)
-  assert.match(html, /<span>이미지 검사<\/span>/)
+  assert.match(html, /<span>이미지 점검<\/span>/)
   assert.match(html, /<span>실행 중 워크로드<\/span>/) // 상단 바 제목
 })
 
@@ -477,9 +477,9 @@ test('running basis names unscanned running images and the fallback', () => {
     unscannedRunning: [{ app: 'CHAT', namespace: 'reused', name: 'reused-chat', container: 'reused-chat',
       imageRepository: 'logssey/reused-chat', imageDigest: 'sha256:' + 'd'.repeat(64) }] } }, sample: false })
   const html = renderAt(running, reach.VulnerabilitySummaryPage, '/vulnerabilities')
-  assert.match(html, /실행 중인데 검사되지 않은 이미지가 1개/)
+  assert.match(html, /실행 중이지만 점검되지 않은 이미지가 1개/)
   assert.match(html, /CHAT<\/strong> reused\/reused-chat/)
-  assert.match(html, /운영에서 실행 중인 이미지의 검사/)
+  assert.match(html, /운영에서 실행 중인 이미지의 점검/)
 
   const fallback = client()
   fallback.setQueryData(['reach-summary', 'RUNNING'], { data: { ...base, basis: { requested: 'RUNNING', applied: 'LATEST', scans: [], unscannedRunning: [] } }, sample: false })
@@ -490,10 +490,10 @@ test('summary without a single baseline scan says how the scope is chosen instea
   const queryClient = client()
   queryClient.setQueryData(['reach-summary', 'RUNNING'], { data: { ...reach.sampleReachSummary(), scope: { targetId: null, scanId: null } }, sample: false })
   const html = renderAt(queryClient, reach.VulnerabilitySummaryPage, '/vulnerabilities')
-  assert.match(html, /기준: 앱마다 최신 완료 검사\(PR 검사 제외\)/)
+  assert.match(html, /기준: 앱마다 최근 완료 점검\(PR 점검 제외\)/)
   assert.doesNotMatch(html, /#—/)
 
   const one = client()
   one.setQueryData(['reach-summary', 'RUNNING'], { data: { ...reach.sampleReachSummary(), scope: { targetId: 1, scanId: 7 } }, sample: false })
-  assert.match(renderAt(one, reach.VulnerabilitySummaryPage, '/vulnerabilities'), /기준 검사 #7/)
+  assert.match(renderAt(one, reach.VulnerabilitySummaryPage, '/vulnerabilities'), /기준 점검 #7/)
 })

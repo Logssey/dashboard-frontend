@@ -299,7 +299,7 @@ export function ReachFindingDetailView({ detail, onShowSameCve, onOpenVulnFuncti
 }) {
   const { verdict, review, vulnerability, component } = detail
   const raised = l3Raise(verdict.evidence)
-  // 규칙 데이터의 L3 한도가 생기기 전에 올린 판정: 다음 검사·재대조에서 바뀐다
+  // 규칙 데이터의 L3 한도가 생기기 전에 올린 판정: 다음 점검·재대조에서 바뀐다
   const outdated = l3RaiseOutdated(verdict.status, detail.l3, raised)
   const fix = nearestFixedVersion(component.version, vulnerability.fixedVersions)
   const humanDiffers = review.disagreesWithTool
@@ -336,7 +336,7 @@ export function ReachFindingDetailView({ detail, onShowSameCve, onOpenVulnFuncti
             </>
           )}
         </dl>
-        {review.carriedFrom && <p className="caption">이전 검사에서 이어받음 ({formatKst(review.carriedFrom.reviewedAt)})</p>}
+        {review.carriedFrom && <p className="caption">이전 점검에서 이어받음 ({formatKst(review.carriedFrom.reviewedAt)})</p>}
         {review.resetReason && (
           <span className="badge reach-flag differs">{labelOf(reachResetReasonLabel, review.resetReason)}</span>
         )}
@@ -411,7 +411,7 @@ export function ReachFindingDetailView({ detail, onShowSameCve, onOpenVulnFuncti
         {raised?.l2Status && (outdated ? (
           <p className="notice">
             이전 규칙으로 L3가 올린 판정이에요. 이 실행은 이 취약점의 조건을 그만큼 보여 주지 않아, 지금 규칙으로는{' '}
-            {labelOf(reachStatusLabel, outdated)}이에요. 이 이미지를 다시 검사하거나 재대조하면 바뀌어요(실행 중인 이미지는 매일 재대조, 그 밖은 [검사 요청]. 코드 분석 L2 판정:{' '}
+            {labelOf(reachStatusLabel, outdated)}이에요. 이 이미지를 다시 점검하거나 재대조하면 바뀌어요(실행 중인 이미지는 매일 재대조, 그 밖은 [점검 요청]. 코드 분석 L2 판정:{' '}
             {labelOf(reachStatusLabel, raised.l2Status)}).
           </p>
         ) : (
@@ -420,7 +420,7 @@ export function ReachFindingDetailView({ detail, onShowSameCve, onOpenVulnFuncti
           </p>
         ))}
         <p className="caption">
-          판정 {formatKst(verdict.analyzedAt)} · 검사 #{detail.scanId}
+          판정 {formatKst(verdict.analyzedAt)} · 점검 #{detail.scanId}
           {verdict.engine?.reach ? ` · reach ${verdict.engine.reach}` : ''}
         </p>
         {review.proposal && (

@@ -32,7 +32,7 @@ function ExplanationContent({ topic, id, contextVersion }: {
 
   const result = request.data ?? baseline.data
   if (!result || result.topic !== topic) return <section className="secret-explanation" role="status">
-    <h2>{topic === 'SCAN' ? '검사 결과 안내' : '지금 할 일'}</h2>
+    <h2>{topic === 'SCAN' ? '점검 결과 안내' : '지금 할 일'}</h2>
     <p>{baseline.isPending ? '현재 상태를 정리하고 있어요.' : '현재 상태의 설명을 불러오지 못했어요.'}</p>
     {baseline.isError && <button className="btn outline" onClick={() => void baseline.refetch()}>설명 다시 조회</button>}
   </section>
@@ -44,9 +44,9 @@ function ExplanationContent({ topic, id, contextVersion }: {
   const waiting = ['REQUEST_IN_PROGRESS', 'CALL_BUDGET_EXHAUSTED', 'CONTEXT_CHANGED'].includes(readiness.reasonCode)
   const usedFallback = readiness.status === 'FALLBACK' || request.isError
 
-  return <section className="secret-explanation" aria-label={topic === 'SCAN' ? '검사 결과 안내' : '현재 조치 안내'}>
+  return <section className="secret-explanation" aria-label={topic === 'SCAN' ? '점검 결과 안내' : '현재 조치 안내'}>
     <div className="secret-explanation-heading">
-      <h2>{topic === 'SCAN' ? '검사 결과 안내' : '지금 할 일'}</h2>
+      <h2>{topic === 'SCAN' ? '점검 결과 안내' : '지금 할 일'}</h2>
       <span>{result.source === 'CLAUDE' ? 'Claude 설명' : '기본 안내'}</span>
     </div>
     <p className="secret-explanation-summary">{result.summary}</p>
@@ -66,7 +66,7 @@ function ExplanationContent({ topic, id, contextVersion }: {
           {readiness.model && <div><dt>모델</dt><dd>{readiness.model}</dd></div>}
           <div><dt>요청 상태</dt><dd>{readiness.cached ? '이전 설명 재사용' : readiness.providerCalled ? 'Claude 요청 실행' : '기본 안내 조회'}</dd></div>
         </dl>
-        <p>서비스·키 유형·검사 상태·사유·허용 작업의 분류값으로 설명을 구성해요. 실제 대상과 작업 권한은 서버에서 확인해요.</p>
+        <p>서비스·키 유형·점검 상태·사유·허용 작업의 분류값으로 설명을 구성해요. 실제 대상과 작업 권한은 서버에서 확인해요.</p>
         <p>{guideReasonMessage(readiness.reasonCode)}</p>
         {documents.length > 0 && <ul className="secret-explanation-documents">{documents.map((document) => <li key={document.id}>
           <a href={document.url} target="_blank" rel="noopener noreferrer">{document.title}</a>

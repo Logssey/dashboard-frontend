@@ -176,7 +176,7 @@ test('a configured connection exposes its actual selected issuer and a distinct 
   assert.equal((html.match(/checked=""/g) ?? []).length, 2)
   assert.match(html, /검증할 키 발급 서비스/)
   assert.match(html, /저장소가 GitHub여도 안에서 AWS 키가 발견/)
-  assert.match(html, /2개 검사 대상 중 1개/)
+  assert.match(html, /2개 점검 대상 중 1개/)
   assert.match(html, /href="\/secrets\/connections\/3\/scopes"/)
   assert.doesNotMatch(html, /type="password"|name="token"|인증 성공/)
 })
@@ -226,7 +226,7 @@ test('connection policy API uses one versioned command and explicit issuer allow
 test('a saved connection policy gives a next action matching its actual execution conditions', () => {
   assert.match(api.connectionValidationNextAction(connectionPolicy), /키 상세에서 확인 조건/)
   assert.match(api.connectionValidationNextAction({ ...connectionPolicy, enabled: false }), /외부 인증 확인이 꺼져/)
-  assert.match(api.connectionValidationNextAction({ ...connectionPolicy, approvedScopeCount: 0 }), /검사 대상에서 인증 확인을 허용한 뒤/)
+  assert.match(api.connectionValidationNextAction({ ...connectionPolicy, approvedScopeCount: 0 }), /점검 대상에서 인증 확인을 허용한 뒤/)
   assert.match(api.connectionValidationNextAction({ ...connectionPolicy, profileStatus: 'UNCONFIGURED' }), /연결의 검증 설정을 다시 확인/)
   assert.match(api.connectionValidationNextAction({ ...connectionPolicy, profileStatus: 'DISABLED', enabledIssuers: [] }), /서버 검증 기능을 켜야/)
   assert.match(api.connectionValidationNextAction({ ...connectionPolicy, enabledIssuers: ['AWS'] }), /서버 검증 기능을 켜야/)

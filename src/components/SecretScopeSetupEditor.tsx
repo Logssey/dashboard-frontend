@@ -32,7 +32,7 @@ function AdvancedPolicyEditor({ scope, onUpdated }: { scope: ScopeClassification
   const validChoice = keepPolicy || policyChoice === 'none' || !!selected
   const ready = !!origin && validChoice && preview?.canSubmit && confirmed && !stale
   const busy = save.isPending || prepare.isPending
-  return <section className="card secret-governance-form"><h2>보관 규칙 변경</h2><p className="caption">현재 검사 대상의 보관 허용·금지 정책을 변경해요.</p>
+  return <section className="card secret-governance-form"><h2>보관 규칙 변경</h2><p className="caption">현재 점검 대상의 보관 허용·금지 정책을 변경해요.</p>
     <form onSubmit={(event) => { event.preventDefault(); if (!ready || !preview) return
       const payload = { ...request, reasonCode: policyId == null ? 'POLICY_PENDING' as const : scope.origin === 'UNCLASSIFIED' ? 'SOURCE_CLASSIFICATION' as const : 'SOURCE_CORRECTION' as const, expectedApprovalMode: preview.approvalMode, reviewerUserId: preview.approvalMode === 'INDEPENDENT_REVIEW' && reviewer ? Number(reviewer) : null }
       save.mutate({ ...payload, idempotencyKey: idempotencyFor(command, payload) })
@@ -50,7 +50,7 @@ function AdvancedPolicyEditor({ scope, onUpdated }: { scope: ScopeClassification
         {preview.approvalMode === 'INDEPENDENT_REVIEW' && <label>검토 담당자<select className="select" value={reviewer} onChange={(e) => setReviewer(e.target.value)}><option value="">미지정 · 검토 대기로 등록</option>{preview.eligibleReviewers.map((person) => <option key={person.userId} value={person.userId}>{person.displayName}</option>)}</select>{!preview.eligibleReviewers.length && <small>현재 다른 보안 담당자가 없어요. 요청은 대기로 남으며 자동 승인되지 않아요.</small>}</label>}
       </div>}
       <p className="caption">확인한 내용과 담당자, 시각은 내부 기록으로 저장해요.</p>
-      <label className="secret-check-label"><input type="checkbox" checked={confirmed} disabled={!preview || busy} onChange={(e) => setConfirmed(e.target.checked)} /> 이 검사 대상에 적용할 보관 정책과 변경 영향을 확인했어요.</label>
+      <label className="secret-check-label"><input type="checkbox" checked={confirmed} disabled={!preview || busy} onChange={(e) => setConfirmed(e.target.checked)} /> 이 점검 대상에 적용할 보관 정책과 변경 영향을 확인했어요.</label>
       {save.isError && <p className="notice error" role="alert">{safeMutationMessage(save.error)}{stale && <button className="btn outline" type="button" onClick={() => onUpdated()}>현재 설정 다시 확인</button>}</p>}
       <button className="btn primary" disabled={!ready || busy}>{save.isPending ? '저장 중…' : preview?.approvalMode === 'INDEPENDENT_REVIEW' ? '검토 요청' : '보관 정책 저장'}</button>
     </form>
@@ -61,7 +61,7 @@ function AdvancedPolicyEditor({ scope, onUpdated }: { scope: ScopeClassification
 export function SecretScopeSetupEditor({ scope, onUpdated }: { scope: ScopeClassification; onUpdated: (value?: ScopeClassification) => void }) {
   return <details className="card secret-governance-form">
     <summary>보관 허용·금지 정책 변경</summary>
-    <p>현재 검사 대상에 적용할 정책을 선택하고 필요한 검토를 요청하세요.</p>
+    <p>현재 점검 대상에 적용할 정책을 선택하고 필요한 검토를 요청하세요.</p>
     <AdvancedPolicyEditor scope={scope} onUpdated={onUpdated} />
   </details>
 }

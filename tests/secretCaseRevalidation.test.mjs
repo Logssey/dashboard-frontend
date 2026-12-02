@@ -22,7 +22,7 @@ function renderFor(result, jobStatus = 'SUCCEEDED', occurrence = {}, canViewRun 
 }
 test('missing is a location observation and never a direct case resolution action', () => {
   const html = renderFor('MISSING')
-  assert.match(html, /재검사에서 미발견/)
+  assert.match(html, /재점검에서 미발견/)
   assert.match(html, /키 폐기·교체 확인과 대응 건 해결은 별도로/)
   assert.doesNotMatch(html, /<button[^>]*>대응 건 해결<\/button>/)
   assert.match(html, /href="\/secrets\/history\/8"/)
@@ -36,8 +36,8 @@ test('present evidence does not silently select or act on the first location', (
 test('failed, unknown, or unfinished scans never display a missing conclusion', () => {
   for (const [result, job] of [['UNKNOWN', 'SUCCEEDED'], ['MISSING', 'FAILED'], ['MISSING', 'LEASED']]) {
     const html = renderFor(result, job)
-    assert.doesNotMatch(html, /재검사에서 미발견/)
-    assert.match(html, /판정 불가|검사 진행 중/)
+    assert.doesNotMatch(html, /재점검에서 미발견/)
+    assert.match(html, /판정 불가|점검 진행 중/)
   }
 })
 test('a case capability never overrides an ineligible location capability', () => {
@@ -53,12 +53,12 @@ test('an assigned location reader can see its scan identifier without a full run
 
 test('AWS source rechecks use server capability and never interpret source read failure as removal', () => {
   const missing = renderFor('MISSING', 'SUCCEEDED', { source: 'AWS', safeLocationLabel: '승인된 AWS 값', canRequestRevalidation: true })
-  assert.match(missing, /<option value="11">승인된 AWS 값 · 재검사/)
-  assert.match(missing, /재검사에서 미발견/)
+  assert.match(missing, /<option value="11">승인된 AWS 값 · 재점검/)
+  assert.match(missing, /재점검에서 미발견/)
   assert.match(missing, /키 폐기·교체 확인과 대응 건 해결은 별도로/)
   for (const result of ['UNKNOWN', 'PENDING']) {
     const unavailable = renderFor(result, 'FAILED', { source: 'AWS', safeLocationLabel: '승인된 AWS 값', canRequestRevalidation: false })
-    assert.doesNotMatch(unavailable, /재검사에서 미발견/)
+    assert.doesNotMatch(unavailable, /재점검에서 미발견/)
     assert.match(unavailable, /판정 불가/)
   }
 })

@@ -36,7 +36,7 @@ export function ReachL3Section({ l3 }: { l3: ReachL3Detail | null | undefined })
       <section className="reach-section">
         <h3>실제 실행 (L3)</h3>
         <p className="caption">
-          이 이미지를 띄워 시나리오를 보낸 결과가 없어요. 판정 데이터가 없는 취약점이거나, 서비스 저장소에 L3 시나리오가 없거나, 대시보드에서 [새 검사]으로 요청한 검사인 경우예요(앱은 PR 이미지가 빌드될 때만 띄워요).
+          이 이미지를 띄워 시나리오를 보낸 결과가 없어요. 판정 데이터가 없는 취약점이거나, 서비스 저장소에 L3 시나리오가 없거나, 대시보드에서 [새 점검]으로 요청한 점검인 경우예요(앱은 PR 이미지가 빌드될 때만 띄워요).
         </p>
       </section>
     )
@@ -133,10 +133,10 @@ export function ReachL3Section({ l3 }: { l3: ReachL3Detail | null | undefined })
         <div className="reach-kv-row">
           <dt>관측</dt>
           <dd>
-            {formatKst(run.observedAt)} · 검사 #{run.scanId} · 시나리오 {run.scenario}
+            {formatKst(run.observedAt)} · 점검 #{run.scanId} · 시나리오 {run.scenario}
             {run.rematch && (
               <div className="caption">
-                앱을 다시 띄운 것이 아니에요. 위 시각에 남긴 실행 기록을 검사 #{run.scanId}에서 지금의 판정 데이터로 다시 대조한 결과예요.
+                앱을 다시 띄운 것이 아니에요. 위 시각에 남긴 실행 기록을 점검 #{run.scanId}에서 지금의 판정 데이터로 다시 대조한 결과예요.
               </div>
             )}
           </dd>

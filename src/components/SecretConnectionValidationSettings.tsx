@@ -38,7 +38,7 @@ function PolicyForm({ policy, refreshing, onSaved, onEdit, onReload }: {
     if (!disabled && !selectionMissing && changed) mutation.mutate()
   }}>
     <label className="secret-connection-validation-switch"><input type="checkbox" checked={enabled} disabled={disabled}
-      onChange={(event) => { onEdit(); setEnabled(event.target.checked) }} /><span><strong>이 연결의 키 검증 허용</strong><small>허용한 검사 대상에서 발견한 키의 인증 응답을 확인해요.</small></span></label>
+      onChange={(event) => { onEdit(); setEnabled(event.target.checked) }} /><span><strong>이 연결의 키 검증 허용</strong><small>허용한 점검 대상에서 발견한 키의 인증 응답을 확인해요.</small></span></label>
     <fieldset disabled={disabled}>
       <legend>검증할 키 발급 서비스</legend>
       <p>저장소가 GitHub여도 안에서 AWS 키가 발견될 수 있어요. 인증을 확인할 키 종류를 선택하세요.</p>
@@ -70,10 +70,10 @@ export function SecretConnectionValidationSettings({ connectionId }: { connectio
   const policy = query.data
   return <section className="secret-connection-validation-settings">
     <div className="secret-connection-validation-status"><strong>{policy.enabled ? '연결 검증 허용' : '연결 검증 꺼짐'}</strong><span>{policy.provider === 'GITHUB' ? 'GitHub' : policy.provider === 'AWS' ? 'AWS' : policy.provider === 'NOTION' ? 'Notion' : '수집'} 연결 #{connectionId}</span></div>
-    <p className="secret-connection-validation-intro">수집한 키로 발급 서비스의 인증 응답을 확인하는 설정이에요. 검사 대상별 허용도 함께 설정하세요.</p>
-    {receipt && <div className="secret-connection-validation-receipt" role="status"><strong>검증 설정을 저장했어요.</strong><p>검사 대상별 승인 {receipt.approvedScopeCount} / {receipt.scopeCount}개</p><p>{connectionValidationNextAction(receipt)}</p></div>}
+    <p className="secret-connection-validation-intro">수집한 키로 발급 서비스의 인증 응답을 확인하는 설정이에요. 점검 대상별 허용도 함께 설정하세요.</p>
+    {receipt && <div className="secret-connection-validation-receipt" role="status"><strong>검증 설정을 저장했어요.</strong><p>점검 대상별 승인 {receipt.approvedScopeCount} / {receipt.scopeCount}개</p><p>{connectionValidationNextAction(receipt)}</p></div>}
     <PolicyForm key={`${connectionId}:${policy.expectedValidationRevision}`} policy={policy} refreshing={query.isFetching} onSaved={saved} onEdit={() => setReceipt(null)} onReload={() => { setReceipt(null); void query.refetch() }} />
-    <div className="secret-connection-validation-scopes"><h3>검사 대상별 검증 허용</h3><p>{policy.scopeCount}개 검사 대상 중 {policy.approvedScopeCount}개에서 인증 확인을 허용했어요.</p><Link className="btn outline" to={`/secrets/connections/${connectionId}/scopes`}>검사 대상별 허용 설정</Link></div>
+    <div className="secret-connection-validation-scopes"><h3>점검 대상별 검증 허용</h3><p>{policy.scopeCount}개 점검 대상 중 {policy.approvedScopeCount}개에서 인증 확인을 허용했어요.</p><Link className="btn outline" to={`/secrets/connections/${connectionId}/scopes`}>점검 대상별 허용 설정</Link></div>
     {!!policy.blockedReasonCodes.length && <details className="secret-connection-validation-conditions"><summary>현재 실행 조건</summary><ul>{policy.blockedReasonCodes.map((code) => <li key={code}>{validationReason(code)}</li>)}</ul></details>}
   </section>
 }

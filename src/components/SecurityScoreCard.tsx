@@ -113,7 +113,7 @@ function AssetRow({ asset, nested = false }: { asset: Asset; nested?: boolean })
       </div>
       <ScoreBar score={asset.score} />
       <span className="caption" style={ellipsis} title={asset.worst?.title}>
-        {asset.worst ? `${grade} · ${asset.worst.title}` : asset.status === 'STALE' ? '검사가 끊겨 High로 계산했어요' : '열린 위험 없음'}
+        {asset.worst ? `${grade} · ${asset.worst.title}` : asset.status === 'STALE' ? '점검이 끊겨 High로 계산했어요' : '열린 위험 없음'}
       </span>
       <span aria-hidden="true" style={{ color: 'var(--text-muted)' }}>{link ? '›' : ''}</span>
     </>
@@ -213,7 +213,7 @@ export function SecurityScoreAssets() {
                 <strong>{asset.name}</strong> <span className="caption">{asset.tier}등급</span>
               </div>
               <ScoreBar score={null} />
-              <span className="caption">평가 안 됨 · 검사 결과가 없거나 기준 기간 안에 성공한 검사가 없어요</span>
+              <span className="caption">평가 안 됨 · 점검 결과가 없거나 기준 기간 안에 성공한 점검이 없어요</span>
             </div>
           ))}
       </div>

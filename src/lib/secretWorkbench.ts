@@ -13,10 +13,10 @@ export const workbenchMetricLabels: Record<string, { title: string; unit: string
   reviewRequiredLocations: { title: '확인 필요', unit: '곳', description: '발견 검토와 대응 생성', bucket: 'REVIEW_REQUIRED' },
   needsDecisionLocations: { title: '확인 필요', unit: '곳', description: '노출 상태 근거 확인', bucket: 'NEEDS_DECISION' },
   ongoingCases: { title: '대응 중', unit: '건', description: '신규·조치 중인 대응', bucket: 'ACTION_REQUIRED' },
-  revalidationPendingCases: { title: '재검사 대기', unit: '건', description: '조치 후 다시 확인할 건', bucket: 'ACTION_REQUIRED' },
-  coverageGapScopes: { title: '검사 누락', unit: '범위', description: '실패·지연·미검사 확인', bucket: 'COVERAGE_GAPS' },
+  revalidationPendingCases: { title: '재점검 대기', unit: '건', description: '조치 후 다시 확인할 건', bucket: 'ACTION_REQUIRED' },
+  coverageGapScopes: { title: '점검 누락', unit: '범위', description: '실패·지연·미점검 확인', bucket: 'COVERAGE_GAPS' },
   needsCaseLinkLocations: { title: '건 연결 필요', unit: '곳', description: '확인된 노출의 대응 연결', bucket: 'NEEDS_CASE_LINK' },
-  unclassifiedScopes: { title: '검사 대상 설정', unit: '범위', description: '자료 용도·보관 규칙 설정', bucket: 'UNCLASSIFIED' },
+  unclassifiedScopes: { title: '점검 대상 설정', unit: '범위', description: '자료 용도·보관 규칙 설정', bucket: 'UNCLASSIFIED' },
 }
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 export function parseWorkbenchFilters(params: URLSearchParams): { filters: WorkbenchFilters; valid: boolean } {
@@ -70,8 +70,8 @@ export const workbenchBuckets: Record<string, { label: string; unit: string }> =
   ACTION_REQUIRED: { label: '조치 필요', unit: '대응 건' },
   CURRENT_CASES: { label: '현재 대응 건', unit: '대응 건' },
   NORMAL_INVENTORY: { label: '인벤토리', unit: '고유 키' },
-  COVERAGE_GAPS: { label: '검사 누락', unit: '승인 범위' },
-  UNCLASSIFIED: { label: '검사 대상 설정 확인', unit: '승인 범위' },
+  COVERAGE_GAPS: { label: '점검 누락', unit: '승인 범위' },
+  UNCLASSIFIED: { label: '점검 대상 설정 확인', unit: '승인 범위' },
 }
 export function safeWorkbenchReturn(query: string | null, focus?: string): string {
   const raw = new URLSearchParams(query ?? '')

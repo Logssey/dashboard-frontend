@@ -54,7 +54,7 @@ export function DetailDrawer({ finding, onClose }: { finding: PriorityFinding | 
                 <span className="caption">{finding.displayId ?? ''}</span>
                 <Badge label={prioritySeverity(finding).label} tone={prioritySeverity(finding).tone} />
                 <Badge
-                  label={finding.reviewStatus === 'REVIEWED' ? '검토 완료' : '미검토'}
+                  label={finding.reviewStatus === 'REVIEWED' ? '확인 완료' : '확인 필요'}
                   tone={finding.reviewStatus === 'REVIEWED' ? 'success' : ''}
                 />
               </div>

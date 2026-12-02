@@ -13,6 +13,8 @@ import { SecretExplanation } from '@/components/SecretExplanation'
 import { SecretCaseVerification } from '@/components/SecretCaseVerification'
 import { SecretCaseStatus } from '@/components/SecretCaseStatus'
 import { SecretSourceCoordinates } from '@/components/SecretDiscoveryContext'
+import { PageHeader } from '@/components/PageHeader'
+import { PageState } from '@/components/PageState'
 import { caseActionLabels, caseAssigneeLabel, caseReturnPath, caseStageLabels, locationNextAction, responseNextAction, recommendedCaseLocation } from '@/lib/secretResponse'
 import { presenceLabels } from '@/lib/secretInventory'
 import { positiveId, scanDate, scanDetailPath } from '@/lib/secretScan'
@@ -26,7 +28,7 @@ function CaseRecords({ caseId }: { caseId: number }) {
   const [params, setParams] = useSearchParams()
   const page = (positiveId(params.get('activityPage')) ?? 1) - 1
   const records = useQuery({ queryKey: ['secret-case-activities', caseId, page], queryFn: () => fetchSecretCaseActivities(caseId, page), retry: false })
-  const labels: Record<string, string> = { LOCATION_ASSIGNED: '위치 담당자 변경', COORDINATOR_ASSIGNED: '조정 담당자 변경', ACTION_RECORDED: '외부 조치 기록', ACTIONS_COMPLETED: '조치 기록 마침', CHECKLIST_CHANGED: '체크리스트 변경', REVALIDATION_REQUESTED: '재검사 요청', REVALIDATION_FINISHED: '재검사 완료', RESOLUTION_DECIDED: '해결 확인', CASE_RESOLVED: '해결 확인 저장', CASE_DISMISSED: '교정 근거로 종료', EXCEPTION_APPROVED: '기간을 정한 위험 수용', EXCEPTION_REVOKED: '위험 수용 취소', TRANSFER_SUBMITTED: '이관·인수 근거 제출', TRANSFER_REVIEWED: '이관·인수 근거 검토', LIFECYCLE_SUBMITTED: '키 폐기·교체 근거 제출', LIFECYCLE_REVIEWED: '키 폐기·교체 근거 검토', REVALIDATION_RESUMED: '다시 발견된 위치의 추가 조치' }
+  const labels: Record<string, string> = { LOCATION_ASSIGNED: '위치 담당자 변경', COORDINATOR_ASSIGNED: '조정 담당자 변경', ACTION_RECORDED: '외부 조치 기록', ACTIONS_COMPLETED: '조치 기록 마침', CHECKLIST_CHANGED: '체크리스트 변경', REVALIDATION_REQUESTED: '재점검 요청', REVALIDATION_FINISHED: '재점검 완료', RESOLUTION_DECIDED: '해결 확인', CASE_RESOLVED: '해결 확인 저장', CASE_DISMISSED: '교정 근거로 종료', EXCEPTION_APPROVED: '기간을 정한 위험 수용', EXCEPTION_REVOKED: '위험 수용 취소', TRANSFER_SUBMITTED: '이관·인수 근거 제출', TRANSFER_REVIEWED: '이관·인수 근거 검토', LIFECYCLE_SUBMITTED: '키 폐기·교체 근거 제출', LIFECYCLE_REVIEWED: '키 폐기·교체 근거 검토', REVALIDATION_RESUMED: '다시 발견된 위치의 추가 조치' }
   if (records.isPending) return <p role="status">활동 기록을 불러오는 중이에요.</p>
   if (records.isError) return <div role="alert"><p>활동 기록을 불러오지 못했어요.</p><button className="btn outline" onClick={() => void records.refetch()}>다시 조회</button></div>
   const goPage = (next: number) => { const search = new URLSearchParams(params); search.set('activityPage', String(next + 1)); setParams(search) }
@@ -44,7 +46,7 @@ function CaseWorkspace({ detail, onReload, disabled, onStale, refreshVersion, co
   const presenceFilter = params.get('locationPresence') ?? ''
   const visibleLocations = detail.occurrences.filter((location) => !presenceFilter || location.requiredRemediation !== false
     && (location.remediationPresence ?? (location.presence === 'PRESENT' ? 'PRESENT' : location.locationAbsenceCheck?.status === 'PASSED' ? 'MISSING' : 'UNKNOWN')) === presenceFilter)
-  const tabs = { work: '조치 관리', locations: '위치별 현황', verification: '재검사와 해결 확인', history: '활동 기록', context: '추가 작업' }
+  const tabs = { work: '조치 관리', locations: '위치별 현황', verification: '재점검과 해결 확인', history: '활동 기록', context: '추가 작업' }
   const common = { detail, onReload, onStale, disabled, onCompleted: completed, onBatchCompleted: setBatchReceipt }
 
   useEffect(() => {
@@ -83,8 +85,8 @@ function CaseWorkspace({ detail, onReload, disabled, onStale, refreshVersion, co
     LOCATION_ASSIGNED: '이 위치의 조치 담당자를 저장했어요.',
     COORDINATOR_ASSIGNED: '대응 담당자를 저장했어요.',
     ASSIGNED: '담당자를 저장했어요.',
-    ACTIONS_COMPLETED: '조치 기록을 마쳤어요. 재검사를 진행하세요.',
-    REVALIDATION_REQUESTED: '재검사를 등록했어요. 위치별 결과를 기다리고 있어요.',
+    ACTIONS_COMPLETED: '조치 기록을 마쳤어요. 재점검을 진행하세요.',
+    REVALIDATION_REQUESTED: '재점검을 등록했어요. 위치별 결과를 기다리고 있어요.',
     ACTION_RESUMED: '추가 조치를 시작할 수 있어요.',
     ACTION_RECORDED: '실제 조치를 기록했어요.',
   }
@@ -96,7 +98,7 @@ function CaseWorkspace({ detail, onReload, disabled, onStale, refreshVersion, co
         <li key={code} aria-current={detail.stage === code ? 'step' : undefined}>{label}</li>)}</ol>
       <p className="secret-case-next-work">{responseNextAction(detail)}</p>
       <p className="caption">이 대응의 열람 위치 {detail.visibleOccurrenceCount}곳 · 담당자 {caseAssigneeLabel(detail.assigneeDisplayName, detail.assigneeTeam, detail.assigneeUserId)}</p>
-      {detail.responseProgress && <dl className="secret-case-response-progress" aria-label="열람 가능한 위치의 조치 진행"><div><dt>조치 기록</dt><dd>{detail.responseProgress.actionRecordedCount} / {detail.responseProgress.visibleLocationCount}곳</dd></div><div><dt>조치 완료</dt><dd>{detail.responseProgress.actionsCompletedCount}곳</dd></div><div><dt>재검사 대기</dt><dd>{detail.responseProgress.revalidationQueuedCount}곳</dd></div><div><dt>조치 후 미발견</dt><dd>{detail.responseProgress.postActionMissingCount}곳</dd></div></dl>}
+      {detail.responseProgress && <dl className="secret-case-response-progress" aria-label="열람 가능한 위치의 조치 진행"><div><dt>조치 기록</dt><dd>{detail.responseProgress.actionRecordedCount} / {detail.responseProgress.visibleLocationCount}곳</dd></div><div><dt>조치 완료</dt><dd>{detail.responseProgress.actionsCompletedCount}곳</dd></div><div><dt>재점검 대기</dt><dd>{detail.responseProgress.revalidationQueuedCount}곳</dd></div><div><dt>조치 후 미발견</dt><dd>{detail.responseProgress.postActionMissingCount}곳</dd></div></dl>}
       {detail.restrictedCoverage && <p className="caption">현재 사용자가 열람할 수 있는 위치를 표시해요.</p>}
       {!detail.isCurrent && <p className="caption">종료된 대응의 기록을 보고 있어요.</p>}
     </section>
@@ -108,7 +110,7 @@ function CaseWorkspace({ detail, onReload, disabled, onStale, refreshVersion, co
       {receipt.kind === 'REVALIDATION_REQUESTED' && receipt.runId && receipt.canViewRun && <Link className="btn outline" to={scanDetailPath(receipt.runId)}>SCAN-{receipt.runId} 실행 상태</Link>}
     </section>}
     {batchReceipt && <section className="secret-response-receipt" role="status">
-      <strong>재검사 {batchReceipt.acceptedCount}곳 등록 · {batchReceipt.failedCount}곳 등록 실패</strong>
+      <strong>재점검 {batchReceipt.acceptedCount}곳 등록 · {batchReceipt.failedCount}곳 등록 실패</strong>
       {batchReceipt.items.filter((item) => item.status === 'FAILED').map((item) => <p key={item.occurrenceId}>위치 #{item.occurrenceId} · {revalidationBlockLabel(item.reasonCode ?? item.errorCode)}</p>)}
       <button className="btn outline" onClick={() => setBatchReceipt(null)}>확인</button>
     </section>}
@@ -136,11 +138,11 @@ function CaseWorkspace({ detail, onReload, disabled, onStale, refreshVersion, co
                 : !selected ? <p className="secret-scan-message">현재 열람 가능한 대응 위치가 없어요.</p>
                   : <div key={`${selected.occurrenceId}:${detail.version}:${refreshVersion}`}>
                     <SecretSourceCoordinates location={selected} /><p className="caption">위치 #{selected.occurrenceId} · 조치 주기 {selected.actionCycle}</p>
-                    <dl className="secret-scan-facts"><div><dt>다음 작업</dt><dd>{locationNextAction(selected)}</dd></div><div><dt>위치 담당자</dt><dd>{caseAssigneeLabel(selected.assigneeDisplayName, selected.assignedTeam, selected.assignedUserId)}</dd></div><div><dt>마지막 위치 검사</dt><dd>{presenceLabels[selected.presence] ?? '확인 불가'}</dd></div><div><dt>마지막 실제 조치</dt><dd>{selected.lastMaterialActionAt ? scanDate(selected.lastMaterialActionAt) : '아직 기록 없음'}</dd></div></dl>
+                    <dl className="secret-scan-facts"><div><dt>다음 작업</dt><dd>{locationNextAction(selected)}</dd></div><div><dt>위치 담당자</dt><dd>{caseAssigneeLabel(selected.assigneeDisplayName, selected.assignedTeam, selected.assignedUserId)}</dd></div><div><dt>마지막 위치 점검</dt><dd>{presenceLabels[selected.presence] ?? '확인 불가'}</dd></div><div><dt>마지막 실제 조치</dt><dd>{selected.lastMaterialActionAt ? scanDate(selected.lastMaterialActionAt) : '아직 기록 없음'}</dd></div></dl>
                     <ActionSection step={1}>{selected.canAssign ? <SecretCaseAssignment {...common} occurrence={selected} /> : detail.capabilities.canAssignSelf ? <SecretCaseAssignment {...common} /> : <p>{caseAssigneeLabel(selected.assigneeDisplayName, selected.assignedTeam, selected.assignedUserId)}</p>}</ActionSection>
                     <ActionSection step={2}><p>{caseStageLabels[selected.responseStatus] ?? '상태 확인 필요'}</p><p className="caption">{locationNextAction(selected)}</p></ActionSection>
                     <ActionSection step={3}><SecretCaseWorkflow {...common} occurrence={selected} /></ActionSection>
-                    <ActionSection step={4}><p>마지막 위치 검사: {presenceLabels[selected.presence] ?? '확인 불가'}</p><p className="caption">키가 보이지 않아도 폐기나 교체 확인이 필요할 수 있어요. 재검사 결과와 해결 조건을 함께 확인하세요.</p><button type="button" className="btn outline" onClick={() => select(selected.occurrenceId, 'verification')}>재검사와 해결 확인</button></ActionSection>
+                    <ActionSection step={4}><p>마지막 위치 점검: {presenceLabels[selected.presence] ?? '확인 불가'}</p><p className="caption">키가 보이지 않아도 폐기나 교체 확인이 필요할 수 있어요. 재점검 결과와 해결 조건을 함께 확인하세요.</p><button type="button" className="btn outline" onClick={() => select(selected.occurrenceId, 'verification')}>재점검과 해결 확인</button></ActionSection>
 
                   </div>}
             </section>}
@@ -189,8 +191,9 @@ export function SecretCaseDetailPage() {
   }, [dirty])
   const confirmLeave = () => { if (dirty && !window.confirm('저장하지 않은 입력이 있어요. 입력을 지우고 계속할까요?')) return false; setDirty(false); return true }
   const reload = () => { setDirty(false); setRefreshing(true); refresh(); void detail.refetch().then((result) => { if (result.isSuccess) { setStale(false); setRefreshVersion((current) => current + 1) } }).finally(() => setRefreshing(false)) }
-  return <div onChangeCapture={(event) => { if (event.target instanceof Element && event.target.closest('.secret-governance-form')) setDirty(true) }}><Link className="secret-scan-back" to={commonReturn.current ?? caseReturnPath(params, caseId)}>← 이전 목록으로 돌아가기</Link><section className="page-head"><div><h1 ref={heading} tabIndex={-1}>시크릿 조치 #{caseId ?? '—'}</h1><p className="subtitle">위치별 실제 조치와 그 이후의 확인 근거를 관리하세요.</p></div><button className="btn outline" disabled={refreshing} onClick={() => { if (confirmLeave()) reload() }}>결과 새로고침</button></section>
+  return <div onChangeCapture={(event) => { if (event.target instanceof Element && event.target.closest('.secret-governance-form')) setDirty(true) }}><Link className="secret-scan-back" to={commonReturn.current ?? caseReturnPath(params, caseId)}>← 이전 목록으로 돌아가기</Link><PageHeader title={`시크릿 조치 #${caseId ?? '—'}`} description="위치별 실제 조치와 그 이후의 확인 근거를 관리하세요." headingRef={heading} headingTabIndex={-1}
+      actions={<button className="btn outline" disabled={refreshing} onClick={() => { if (confirmLeave()) reload() }}>결과 새로고침</button>} />
     {stale && <p className="notice error" role="alert">담당자·권한 또는 근거가 바뀌었어요. <button className="btn outline" onClick={() => { if (confirmLeave()) reload() }}>최신 상태 확인 후 계속</button></p>}
-    {!caseId ? <p className="card secret-scan-message" role="alert">대응 건 주소가 올바르지 않아요.</p> : detail.isPending ? <p className="card secret-scan-message" role="status">현재 대응 근거를 불러오는 중이에요.</p> : detail.isError ? <section className="card secret-scan-message" role="alert"><p>{detail.error instanceof ApiError && [403, 404].includes(detail.error.status) ? '대응 건을 찾을 수 없거나 접근 권한이 없어요.' : '대응 건을 불러오지 못했어요.'}</p><button className="btn outline" onClick={reload}>다시 조회</button></section> : detail.data.caseId !== caseId ? <p className="notice error" role="alert">조회한 대응 건이 주소와 일치하지 않아요.</p> : <CaseWorkspace key={`case:${detail.data.caseId}`} detail={detail.data} onReload={reload} onStale={() => setStale(true)} disabled={stale || refreshing} refreshVersion={refreshVersion} confirmLeave={confirmLeave} />}
+    {!caseId ? <PageState compact kind="error" title="대응 건 주소가 올바르지 않아요" description="조치 관리 목록에서 대응 건을 다시 선택해 주세요." /> : detail.isPending ? <PageState compact kind="loading" title="현재 대응 근거를 불러오는 중이에요" description="위치별 조치와 확인 근거를 확인하고 있습니다." /> : detail.isError ? <PageState compact kind="error" title={detail.error instanceof ApiError && [403, 404].includes(detail.error.status) ? '대응 건을 찾을 수 없거나 접근 권한이 없어요' : '대응 건을 불러오지 못했어요'} description="목록으로 돌아가거나 다시 조회해 주세요." action={<button className="btn outline" onClick={reload}>다시 조회</button>} /> : detail.data.caseId !== caseId ? <PageState compact kind="error" title="조회한 대응 건이 주소와 일치하지 않아요" description="조치 관리 목록에서 최신 대응 건을 다시 선택해 주세요." /> : <CaseWorkspace key={`case:${detail.data.caseId}`} detail={detail.data} onReload={reload} onStale={() => setStale(true)} disabled={stale || refreshing} refreshVersion={refreshVersion} confirmLeave={confirmLeave} />}
   </div>
 }

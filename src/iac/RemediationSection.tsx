@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/Badge'
-import { EmptyState } from '@/components/EmptyState'
+import { PageState } from '@/components/PageState'
 import { fetchIacRemediations } from './api'
 import { remediationText } from './labels'
 
@@ -15,11 +15,13 @@ export function RemediationSection() {
         <span className="caption">많은 경로를 끊는 순서</span>
       </div>
       {remediations.isPending ? (
-        <div className="iac-card-body"><div className="skeleton" /></div>
+        <PageState embedded compact kind="loading" title="조치 제안을 불러오는 중이에요" description="열린 경로를 많이 줄일 수 있는 순서로 계산하고 있습니다." />
       ) : remediations.isError ? (
-        <p className="notice error iac-card-body">조치 목록을 불러오지 못했어요.</p>
+        <PageState embedded compact kind="error" title="조치 목록을 불러오지 못했어요"
+          description="조회 실패는 제안할 조치가 없다는 의미가 아닙니다."
+          action={<button className="btn outline" type="button" onClick={() => void remediations.refetch()}>다시 시도</button>} />
       ) : remediations.data.length === 0 ? (
-        <EmptyState title="제안할 조치 없음" description="열린 경로와 State 읽기 권한이 있는 계정에서 수정할 지점을 찾지 못했어요." />
+        <PageState embedded compact kind="empty" title="제안할 조치 없음" description="열린 경로와 State 읽기 권한이 있는 계정에서 수정할 지점을 찾지 못했어요." />
       ) : (
         <div className="table-scroll" tabIndex={0} role="region" aria-label="조치 표. 좁은 화면에서는 가로로 스크롤하세요.">
           <table>

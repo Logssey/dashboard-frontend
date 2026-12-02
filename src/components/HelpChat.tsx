@@ -133,7 +133,7 @@ function CveImpactBox({ cve, onOpenFindings }: { cve: string; onOpenFindings: ()
       <p className="caption">내 권한으로 취약점 데이터를 직접 센 숫자예요. AI가 만든 값이 아니고, AI에 보내지 않아요.</p>
       {impact.isPending && <p>취약점 데이터를 조회하는 중…</p>}
       {denied && <p>취약점 데이터를 볼 권한이 없어요.</p>}
-      {impact.isError && !denied && <p>취약점 데이터를 조회하지 못했어요. 이미지 보안 &gt; 취약점 목록에서 직접 검색해 보세요.</p>}
+      {impact.isError && !denied && <p>취약점 데이터를 조회하지 못했어요. 이미지 보안 &gt; 탐지 결과에서 직접 검색해 보세요.</p>}
       {lines && (
         <>
           <dl className="help-impact-rows">

@@ -65,11 +65,11 @@ export function SecretScanProgress({ runId, expectedConnectionId, onComplete }: 
 
   const denied = progress.error instanceof ApiError && [401, 403, 404].includes(progress.error.status)
   const mismatched = progress.error instanceof ScanConnectionMismatch || !!expectedConnectionId && !!data && data.connectionId !== expectedConnectionId
-  if (mismatched) return <section className="secret-scan-execution-panel" role="alert"><h2>선택한 연결과 실행이 달라요</h2><p>연결 목록에서 검사할 연결을 다시 선택하세요.</p></section>
-  if (denied) return <section className="secret-scan-execution-panel" role="alert"><h2>실행을 조회할 수 없어요</h2><p>현재 로그인과 연결 열람 권한을 확인하세요.</p><Link to="/secrets/history">검사 이력</Link></section>
+  if (mismatched) return <section className="secret-scan-execution-panel" role="alert"><h2>선택한 연결과 실행이 달라요</h2><p>연결 목록에서 점검할 연결을 다시 선택하세요.</p></section>
+  if (denied) return <section className="secret-scan-execution-panel" role="alert"><h2>실행을 조회할 수 없어요</h2><p>현재 로그인과 연결 열람 권한을 확인하세요.</p><Link to="/secrets/history">점검 이력</Link></section>
   if (!data) return <section className="secret-scan-execution-panel" aria-busy={progress.isPending}>
-    <h2>검사 진행</h2>
-    {progress.isError ? <div role="alert"><p>실행 상태를 불러오지 못했어요.</p><button className="btn outline" onClick={() => void progress.restart()}>다시 조회</button></div> : <p role="status">실제 검사 상태를 확인하고 있어요.</p>}
+    <h2>점검 진행</h2>
+    {progress.isError ? <div role="alert"><p>실행 상태를 불러오지 못했어요.</p><button className="btn outline" onClick={() => void progress.restart()}>다시 조회</button></div> : <p role="status">실제 점검 상태를 확인하고 있어요.</p>}
   </section>
 
   const lastObserved = [...data.stages].reverse().find((stage) => !['PENDING', 'UNKNOWN'].includes(stage.status))
@@ -88,7 +88,7 @@ export function SecretScanProgress({ runId, expectedConnectionId, onComplete }: 
 
   return <section className={`secret-scan-execution-panel${progress.isError ? ' stale' : ''}`} aria-labelledby={`scan-progress-${runId}`}>
     <header className="secret-scan-execution-header">
-      <div><p>검사 진행 · SCAN-{runId}</p><h2 id={`scan-progress-${runId}`}>{scanPlatforms[data.provider as keyof typeof scanPlatforms] ?? '연결'} {metadata ? '메타데이터 조회' : '검사'}</h2></div>
+      <div><p>점검 진행 · SCAN-{runId}</p><h2 id={`scan-progress-${runId}`}>{scanPlatforms[data.provider as keyof typeof scanPlatforms] ?? '연결'} {metadata ? '메타데이터 조회' : '점검'}</h2></div>
       <span className={`secret-run-badge ${completed ? 'succeeded' : data.status.toLowerCase()}`}>{scanProgressStatusLabel(data)}</span>
     </header>
     <dl className="secret-scan-execution-facts">
@@ -100,19 +100,19 @@ export function SecretScanProgress({ runId, expectedConnectionId, onComplete }: 
     </dl>
     {metadataOnly && <div className="secret-scan-scope-note">
       <strong>이번 실행은 목록과 상태 조회예요.</strong>
-      <p>S3 파일, Secrets Manager 값, Parameter Store 값은 읽지 않았어요. 내용 탐지는 검사할 대상 등록과 서버의 내용 읽기 설정 및 해당 대상의 읽기 권한이 필요해요.</p>
-      <Link to={`/secrets/connections/${data.connectionId}/scopes`}>등록된 검사 대상 확인</Link>
+      <p>S3 파일, Secrets Manager 값, Parameter Store 값은 읽지 않았어요. 내용 탐지는 점검할 대상 등록과 서버의 내용 읽기 설정 및 해당 대상의 읽기 권한이 필요해요.</p>
+      <Link to={`/secrets/connections/${data.connectionId}/scopes`}>등록된 점검 대상 확인</Link>
     </div>}
     {needsValidationSetup && !scanValidationOnlyIssue(data) && <div className="secret-scan-scope-note">
       <strong>키를 발견했지만 인증 확인은 설정으로 제한됐어요.</strong>
-      <p>연결의 검증 허용, 검사 대상별 승인, 서버의 검증 기능을 확인하세요. 설정을 바꾼 뒤 다시 검사해야 새 인증 결과가 남아요.</p>
+      <p>연결의 검증 허용, 점검 대상별 승인, 서버의 검증 기능을 확인하세요. 설정을 바꾼 뒤 다시 점검해야 새 인증 결과가 남아요.</p>
       <Link to={`/secrets/connections?validationConnectionId=${data.connectionId}`}>이 연결의 키 검증 설정</Link>
     </div>}
     {data.status === 'PENDING' && <p className="secret-scan-execution-waiting">{data.attemptNo > 0 ? '재시도할 시각을 기다리고 있어요.' : '워커가 요청을 가져오기를 기다리고 있어요.'}{data.availableAt && data.attemptNo > 0 && <span>다음 시도 {scanDate(data.availableAt)}</span>}</p>}
     {data.status === 'PARTIAL' && !scanValidationOnlyIssue(data) && <p className="secret-scan-execution-completed-note">확인이 필요한 항목과 대상별 사유를 결과에서 확인하세요.</p>}
     {progress.isError && <div className="secret-scan-execution-read-error" role="alert"><p>진행 상태의 연결을 확인하지 못했어요. 마지막 확인 {scanDate(data.capturedAt)}</p><button className="btn outline" onClick={() => void progress.restart()}>다시 조회</button></div>}
 
-    <ol className="secret-scan-execution-stages" aria-label="검사 단계">
+    <ol className="secret-scan-execution-stages" aria-label="점검 단계">
       {data.stages.map((item) => {
         const config = scanProgressStages[item.key]
         const count = scanStageCount(item)
@@ -122,7 +122,7 @@ export function SecretScanProgress({ runId, expectedConnectionId, onComplete }: 
             className={`secret-scan-execution-stage${selectedKey === item.key ? ' selected' : ''}`}
             onClick={() => { setSelected(item.key); setVisibleCount(200) }}>
             <span className="secret-scan-execution-stage-icon" aria-hidden="true">{displayStatus === 'SUCCEEDED' ? '✓' : item.status === 'FAILED' ? '!' : item.status === 'SKIPPED' ? '−' : ''}</span>
-            <span className="secret-scan-execution-stage-content"><strong>{metadata && item.key === 'COLLECTION' ? '리소스 정보 조회' : metadata && ['DETECTION', 'VALIDATION'].includes(item.key) ? item.key === 'DETECTION' ? '키 값 탐지 · 적용 제외' : '인증 확인 · 적용 제외' : config?.title ?? '검사 처리'}</strong><span>{['SKIPPED', 'PARTIAL', 'FAILED'].includes(displayStatus) && item.reasonCode ? scanProgressReason(item.reasonCode) : count ?? config?.description}</span></span>
+            <span className="secret-scan-execution-stage-content"><strong>{metadata && item.key === 'COLLECTION' ? '리소스 정보 조회' : metadata && ['DETECTION', 'VALIDATION'].includes(item.key) ? item.key === 'DETECTION' ? '키 값 탐지 · 적용 제외' : '인증 확인 · 적용 제외' : config?.title ?? '점검 처리'}</strong><span>{['SKIPPED', 'PARTIAL', 'FAILED'].includes(displayStatus) && item.reasonCode ? scanProgressReason(item.reasonCode) : count ?? config?.description}</span></span>
             <span className="secret-scan-execution-stage-state">{scanProgressStates[displayStatus] ?? '상태 확인'}</span>
           </button>
         </li>
@@ -151,7 +151,7 @@ export function SecretScanProgress({ runId, expectedConnectionId, onComplete }: 
 
     {settled && <footer className="secret-scan-execution-result">
       <p>{scanProgressCount(data.finishedScopeCount) && <span>종료 대상 {data.finishedScopeCount}개</span>}{scanProgressCount(data.collectedObjectCount) && <span>수집 항목 {data.collectedObjectCount}개</span>}{scanProgressCount(data.findingCount) && <span>탐지 근거 {data.findingCount}개</span>}</p>
-      <div>{data.capabilities?.canViewFindings && <Link to={`/secrets/history/${runId}/findings`}>발견 결과 보기</Link>}{['PARTIAL', 'FAILED'].includes(data.status) && !scanValidationOnlyIssue(data) && <Link to={`/secrets/history/${runId}#coverage-title`}>실패 대상 확인</Link>}<Link to={`/secrets/history/${runId}`}>실행 이력</Link></div>
+      <div>{data.capabilities?.canViewFindings && <Link to={`/secrets/history/${runId}/findings`}>탐지 결과 보기</Link>}{['PARTIAL', 'FAILED'].includes(data.status) && !scanValidationOnlyIssue(data) && <Link to={`/secrets/history/${runId}#coverage-title`}>실패 대상 확인</Link>}<Link to={`/secrets/history/${runId}`}>실행 이력</Link></div>
     </footer>}
     {settled && <SecretExplanation topic="SCAN" id={runId} contextVersion={`${data.status}:${data.finishedAt ?? ''}`} />}
   </section>

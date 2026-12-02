@@ -74,7 +74,7 @@ test('selecting a location keeps the key heading and tabs visible alongside its 
   assert.ok(info.indexOf('<h2>키 정보') < info.indexOf('aria-label="키 상세 보기"'))
   const tabs = info.match(/<nav class="secret-key-tabs" aria-label="키 상세 보기">([\s\S]*?)<\/nav>/)[1]
   assert.equal((tabs.match(/<button/g) ?? []).length, 2)
-  assert.match(tabs, /검사 결과/)
+  assert.match(tabs, /점검 결과/)
   assert.match(tabs, /조치 기록/)
   client.clear()
 })

@@ -13,6 +13,7 @@ import {
   reachStatusOrder,
 } from '@/lib/reachLabels'
 import { ReachReviewBadge, ReachStatusBadge } from './ReachBadges'
+import { MetricCard } from './MetricCard'
 import { VULNERABILITY_SCANS_PATH, VULNERABILITY_WORKLOADS_PATH } from '@/lib/reachRoutes'
 
 /** 요약에서 목록으로 넘어갈 때 거는 필터 */
@@ -37,25 +38,18 @@ function KpiCard({ label, value, description, alert = false, onClick }: {
   alert?: boolean
   onClick: () => void
 }) {
-  return (
-    <button type="button" className={`card reach-kpi ${alert ? 'alert' : ''}`.trim()} onClick={onClick}>
-      <span className="muted">{label}</span>
-      <span className="metric-number">
-        {value}
-        <span className="unit">건</span>
-      </span>
-      <span className="caption">{description}</span>
-    </button>
-  )
+  return <MetricCard className={`reach-kpi ${alert ? 'alert' : ''}`.trim()}
+    tone={alert ? 'critical' : label === '판단 정보 부족' ? 'warning' : 'neutral'}
+    label={label} value={value} unit="건" description={description} onClick={onClick} />
 }
 
 /** SCR-01 요약. 숫자는 백엔드 요약(API-08)을 그대로 쓰고 0도 그대로 쓴다. "안전" 같은 문구를 쓰지 않는다 */
 export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
   summary: ReachSummary
   onOpen: (link: ReachSummaryLink) => void
-  /** 워크로드·검사 화면으로 이동. 없으면 이동 버튼을 그리지 않는다 */
+  /** 워크로드·점검 화면으로 이동. 없으면 이동 버튼을 그리지 않는다 */
   onNavigate?: (path: string) => void
-  /** 기준 검사 줄마다 붙일 버튼 ([다시 대조]). 기준 검사는 모두 PR이 아닌 성공 검사이다 */
+  /** 기준 점검 줄마다 붙일 버튼 ([다시 대조]). 기준 점검은 모두 PR이 아닌 성공 점검이다 */
   scanAction?: (scanId: number) => ReactNode
 }) {
   const { byStatus } = summary
@@ -73,7 +67,7 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
 
   return (
     <div className="stack">
-      <div className="reach-kpi-grid">
+      <div className="reach-kpi-grid summary-metric-grid">
         <KpiCard
           label="판정 완료"
           value={judged}
@@ -223,7 +217,7 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
               </button>
             ))}
           </div>
-          <p className="caption">클러스터 수집기가 조회한 실행 중 이미지(digest)와 검사한 이미지를 맞춰 본 결과예요.</p>
+          <p className="caption">클러스터 수집기가 조회한 실행 중 이미지(digest)와 점검한 이미지를 맞춰 본 결과예요.</p>
           {onNavigate && (
             <button type="button" className="btn outline small" onClick={() => onNavigate(VULNERABILITY_WORKLOADS_PATH)}>
               워크로드 보기
@@ -231,9 +225,9 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
           )}
         </section>
         <section className="card">
-          <h2>검사 정보</h2>
+          <h2>점검 정보</h2>
           {summary.scope.scanId != null ? (
-            <p className="caption">이 요약은 검사 #{summary.scope.scanId} 기준이에요. 집계 {formatKst(summary.generatedAt)}</p>
+            <p className="caption">이 요약은 점검 #{summary.scope.scanId} 기준이에요. 집계 {formatKst(summary.generatedAt)}</p>
           ) : summary.basis?.scans.length ? (
             <ul className="reach-basis-scans">
               {summary.basis.scans.map((scan) => (
@@ -241,10 +235,10 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
                   <strong>{scan.app}</strong> {scan.targetType === 'IMAGE' ? '이미지' : '저장소'}{' '}
                   {onNavigate ? (
                     <button type="button" className="btn soft small" onClick={() => onNavigate(`${VULNERABILITY_SCANS_PATH}?scan=${scan.scanId}`)}>
-                      검사 #{scan.scanId}
+                      점검 #{scan.scanId}
                     </button>
                   ) : (
-                    `검사 #${scan.scanId}`
+                    `점검 #${scan.scanId}`
                   )}
                   <span className="caption"> · {scan.running ? '운영에서 실행 중' : scan.targetType === 'IMAGE' ? '최신 빌드(실행 중 아님·모름)' : '최신 커밋'}</span>
                   {scanAction && <span className="reach-basis-action">{scanAction(scan.scanId)}</span>}
@@ -252,18 +246,18 @@ export function ReachSummaryView({ summary, onOpen, onNavigate, scanAction }: {
               ))}
             </ul>
           ) : (
-            <p className="caption">앱·대상 종류마다 PR이 아닌 최신 성공 검사를 모아 집계했어요. 집계 {formatKst(summary.generatedAt)}</p>
+            <p className="caption">앱·대상 종류마다 PR이 아닌 최신 성공 점검을 모아 집계했어요. 집계 {formatKst(summary.generatedAt)}</p>
           )}
           {onNavigate && (
             <div className="row">
               {summary.scope.scanId != null && (
                 <button type="button" className="btn outline small"
                   onClick={() => onNavigate(`${VULNERABILITY_SCANS_PATH}?scan=${summary.scope.scanId}`)}>
-                  검사 #{summary.scope.scanId} 상세
+                  점검 #{summary.scope.scanId} 상세
                 </button>
               )}
               <button type="button" className="btn outline small" onClick={() => onNavigate(VULNERABILITY_SCANS_PATH)}>
-                검사 이력
+                점검 이력
               </button>
             </div>
           )}

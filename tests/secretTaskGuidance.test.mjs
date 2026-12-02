@@ -52,7 +52,7 @@ test('handoff requests carry the readable target version and a stable retry key'
 })
 
 test('secret navigation has five task-oriented entries and keeps detail pages in their section', () => {
-  assert.deepEqual(api.secretNavigation.map((entry) => entry.label), ['현황', '발견된 키', '조치 관리', '연결 및 설정', '검사 이력', '키 형식 등록'])
+  assert.deepEqual(api.secretNavigation.map((entry) => entry.label), ['현황', '탐지 결과', '조치 관리', '연결 및 설정', '점검 이력', '키 형식 등록'])
   assert.equal(api.activeSecretNavigation('/secrets/findings', '/secrets/triage/12'), true)
   assert.equal(api.activeSecretNavigation('/secrets/findings', '/secrets/12'), true)
   assert.equal(api.activeSecretNavigation('/secrets', '/secrets/12'), false)
@@ -62,6 +62,6 @@ test('secret navigation has five task-oriented entries and keeps detail pages in
 
 test('pending revalidation opens its authorized run and rediscovery keeps a distinct action', () => {
   assert.equal(api.guidanceTargetPath({ ...guidance, target: { type: 'RUN', id: 91, caseId: 7 }, nextActionCode: 'WAIT_FOR_REVALIDATION' }), '/secrets/history/91')
-  assert.equal(api.actionLabels.WAIT_FOR_REVALIDATION, '재검사 진행 보기')
+  assert.equal(api.actionLabels.WAIT_FOR_REVALIDATION, '재점검 진행 보기')
   assert.equal(api.actionLabels.RESUME_REMEDIATION, '추가 조치 시작')
 })

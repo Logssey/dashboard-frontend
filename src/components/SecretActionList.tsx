@@ -7,7 +7,7 @@ import { validRemediationSummary } from './SecretRemediationSummary'
 export function SecretActionList({ items, filters }: { items: SecretCaseItem[]; filters: CaseFilters }) {
   const location = useLocation()
   return <div className="table-scroll" role="region" aria-label="시크릿 조치 목록"><table>
-    <thead><tr><th>대상</th><th>담당자</th><th>진행 상태</th><th>조치 후 검사</th><th>최근 기록</th></tr></thead>
+    <thead><tr><th>대상</th><th>담당자</th><th>진행 상태</th><th>조치 후 점검</th><th>최근 기록</th></tr></thead>
     <tbody>{items.map(item => {
       const summary = item.remediationSummary
       return <tr key={item.caseId}>

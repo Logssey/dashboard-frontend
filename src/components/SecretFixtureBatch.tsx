@@ -65,10 +65,10 @@ function FixtureBatchReview({ items, snapshotId, onChanged, onClose }: {
             onChange={(event) => {
               setSelected((current) => event.target.checked ? [...current, choice.selectionKey] : current.filter((key) => key !== choice.selectionKey))
               setConfirmed(false)
-            }} /><span><strong>{choice.key.maskedLabel}</strong><small>{choice.key.safeLocationLabel ?? `키 #${choice.key.id}`} · 검사 대상 #{choice.scopeId}</small><small>표본 목록 #{choice.manifestId} · 버전 {choice.manifestVersion}</small></span></label>
+            }} /><span><strong>{choice.key.maskedLabel}</strong><small>{choice.key.safeLocationLabel ?? `키 #${choice.key.id}`} · 점검 대상 #{choice.scopeId}</small><small>표본 목록 #{choice.manifestId} · 버전 {choice.manifestVersion}</small></span></label>
           <Link to={`/secrets/${choice.key.id}/fixture-attestations`}>근거 상세</Link>
         </li>)}</ul>
-        <label className="secret-check-label"><input type="checkbox" checked={confirmed} disabled={save.isPending} onChange={(event) => setConfirmed(event.target.checked)} />선택한 키와 검사 대상에 적용되는 정확한 일치 근거를 검토했어요.</label>
+        <label className="secret-check-label"><input type="checkbox" checked={confirmed} disabled={save.isPending} onChange={(event) => setConfirmed(event.target.checked)} />선택한 키와 점검 대상에 적용되는 정확한 일치 근거를 검토했어요.</label>
         <button className="btn primary" disabled={!selected.length || !confirmed || save.isPending || matches.isFetching} onClick={() => save.mutate()}>{save.isPending ? '기록 중…' : `선택한 근거 ${selected.length}개 확인`}</button>
       </>}
     </>}

@@ -28,7 +28,7 @@ export function SecretCasesPage({ embedded = false }: { embedded?: boolean }) {
   }, [detailed, cases.isSuccess, cases.isFetching, cases.data, filters, client, setParams])
   useEffect(() => { const focus = positiveId(params.get('focus')); if (focus && cases.isSuccess) document.getElementById(`case-link-${focus}`)?.focus() }, [params, cases.isSuccess])
   if (legacyCase) return <Navigate replace to={caseDetailPath(legacyCase, filters, positiveId(params.get('occurrence')) ?? undefined)} />
-  return <>{!embedded && <PageHeader title="조치 관리" description="확인된 노출의 위치별 담당자와 조치·재검사를 확인하세요." />}
+  return <>{!embedded && <PageHeader title="조치 관리" description="확인된 노출의 위치별 담당자와 조치·재점검을 확인하세요." />}
     <SecretFilterDisclosure label="대응 목록" search busy={cases.isFetching} searchRejected={params.get('searchRejected') === '1'}
       values={{ q: filters.q ?? '', scope: filters.scope, stages: filters.stages, assignmentStatus: filters.assignmentStatus, assignee: filters.assignee, source: filters.source ?? 'ALL', provider: filters.provider ?? 'ALL', environment: filters.environment ?? 'ALL', severity: filters.severity ?? 'ALL', validity: filters.validity ?? 'ALL' }}
       fields={[

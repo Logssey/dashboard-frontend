@@ -180,7 +180,7 @@
 
 /* 새 스캔 대화상자 (SCR-05-09) */
 .reach-dialog { width: 560px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 16px; color: var(--text); box-shadow: 0 24px 80px #191f2833; }
-.reach-dialog::backdrop { background: #191f284d; }
+.reach-dialog::backdrop { background: #191f284d; backdrop-filter: blur(2px); }
 .reach-dialog-body { display: grid; gap: 16px; padding: 24px; }
 .reach-dialog-head { display: flex; justify-content: space-between; align-items: center; }
 .reach-dialog-head h2 { font-size: 16px; margin: 0; }

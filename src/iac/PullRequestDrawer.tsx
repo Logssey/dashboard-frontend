@@ -52,7 +52,7 @@ function PathChangeItem({ change }: { change: IacPathChange }) {
   )
 }
 
-/** 화면에 보여줄 규칙 ID (plan 전 검사 발견, 경로 변화, State 순서, 중복 없이) */
+/** 화면에 보여줄 규칙 ID (plan 전 점검 발견, 경로 변화, State 순서, 중복 없이) */
 function ruleIds(pr: IacPullRequest): string[] {
   const ids = [
     ...pr.gate.findings.map((finding) => finding.ruleId),
@@ -65,7 +65,7 @@ function ruleIds(pr: IacPullRequest): string[] {
 
 /**
  * PR 상세 패널 (S-02). 판정은 백엔드가 하고 화면은 보여주기만 한다.
- * 다시 검사·예외 요청은 두지 않는다: 재실행은 GitHub 에서 하고, 대시보드는 읽기 전용으로 둔다.
+ * 다시 점검·예외 요청은 두지 않는다: 재실행은 GitHub 에서 하고, 대시보드는 읽기 전용으로 둔다.
  */
 export function PullRequestDrawer({ number }: { number: number | null; onClose: () => void }) {
   const detail = useQuery({
@@ -91,14 +91,14 @@ export function PullRequestDrawer({ number }: { number: number | null; onClose: 
       {number !== null && (
         <>
           <div className="drawer-head">
-            <h2 id="iac-pr-title">검사 판정</h2>
+            <h2 id="iac-pr-title">점검 판정</h2>
           </div>
 
           <div className="drawer-body">
             {detail.isPending ? (
               <div className="skeleton" />
             ) : detail.isError || !pr ? (
-              <p className="notice error" role="alert">PR 검사 결과를 불러오지 못했어요.</p>
+              <p className="notice error" role="alert">PR 점검 결과를 불러오지 못했어요.</p>
             ) : (
               <>
                 {/* 머리 */}
@@ -110,13 +110,13 @@ export function PullRequestDrawer({ number }: { number: number | null; onClose: 
                 <dl className="facts">
                   <dt>커밋</dt>
                   <dd><code>{shortSha(pr.headSha)}</code></dd>
-                  <dt>마지막 검사</dt>
+                  <dt>마지막 점검</dt>
                   <dd>{formatDateTime(pr.checkedAt)}</dd>
                 </dl>
 
-                {/* plan 전 검사 */}
+                {/* plan 전 점검 */}
                 <section>
-                  <h3>plan 전 검사</h3>
+                  <h3>plan 전 점검</h3>
                   {pr.gate.findings.length === 0 ? (
                     <p className="muted iac-section-text">통과. 걸린 규칙이 없어요.</p>
                   ) : (
@@ -140,7 +140,7 @@ export function PullRequestDrawer({ number }: { number: number | null; onClose: 
                 <section>
                   <h3>경로 변화</h3>
                   {gateBlocked ? (
-                    <p className="muted iac-section-text">plan 전 검사에서 차단돼 plan 과 경로를 계산하지 않았어요.</p>
+                    <p className="muted iac-section-text">plan 전 점검에서 차단돼 plan 과 경로를 계산하지 않았어요.</p>
                   ) : pr.paths.length === 0 && pr.resourceFindings.length === 0 ? (
                     <p className="muted iac-section-text">새로 생기거나 사라진 경로가 없어요.</p>
                   ) : (
