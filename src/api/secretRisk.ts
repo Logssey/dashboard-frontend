@@ -7,6 +7,8 @@ export interface RiskAssessment {
   assessmentId: number | null; assessmentStatus: AssessmentStatus; severity: RiskSeverity | null
   ruleId: string | null; policyVersion: string; assessedAt: string | null
   held?: boolean; holdReasonCodes?: string[]; sourceAssessmentId?: number; reviewRequired?: boolean; reasonCodes?: string[]
+  /** 근거가 빈 칸을 위험한 쪽으로 가정해 매긴 잠정 등급 (severity-v3) */
+  provisional?: boolean
 }
 export interface RiskEvidence {
   evidenceId: number; type?: string; evidenceType?: string; kind?: string; verificationLevel: string; observedAt: string | null; status?: string
@@ -58,7 +60,7 @@ export interface RiskCriterion {
 }
 export interface RiskExperience {
   version: 'risk-experience-v1'; readAt: string; severityLabel: string; sourcePresenceObservedAt: string | null
-  summary: { status: 'CURRENT' | 'STALE' | 'UNASSESSED' | 'METADATA_ONLY'; reasonCode: string; ruleId: string | null; severity: RiskSeverity | null; automaticSeverity?: RiskSeverity | null; held?: boolean }
+  summary: { status: 'CURRENT' | 'STALE' | 'UNASSESSED' | 'METADATA_ONLY'; reasonCode: string; ruleId: string | null; severity: RiskSeverity | null; automaticSeverity?: RiskSeverity | null; held?: boolean; provisional?: boolean }
   criteria: RiskCriterion[]
   missingFacts: { code: string; evidenceType: string | null; action: string }[]
   workPriority: {
