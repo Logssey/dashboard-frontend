@@ -17,7 +17,7 @@ const result = await build({
 })
 const bundlePath = resolve('node_modules/.report-readable-test.mjs')
 await writeFile(bundlePath, result.outputFiles[0].contents)
-const { ReadableSummary, Priorities, Vulnerabilities, groupPriorities } = await import(pathToFileURL(bundlePath).href)
+const { ReadableSummary, Priorities, Vulnerabilities, Remediation, groupPriorities } = await import(pathToFileURL(bundlePath).href)
 after(() => unlink(bundlePath))
 
 function fixture(extra = {}) {
@@ -167,4 +167,17 @@ test('결론·묶음이 없는 이전 형식 신호는 한 묶음으로, 신호�
   assert.match(plain, /먼저 할 일/)
   const disconnected = render(fixture({ part: 'SECRET', riskSignals: { items: [], attention: [], verdict: { level: 'DANGER', title: '숨겨야 함', detail: null } }, overview: { connected: false } }))
   assert.doesNotMatch(disconnected, /숨겨야 함/)
+})
+
+test('공통 조치 방안에서 관련 항목이 없는 조치는 "관련 항목 0건" 대신 대상을 적는다', async () => {
+  const { MemoryRouter } = await import('react-router-dom')
+  const advice = { status: 'DISABLED', reason: 'DISABLED', model: null, request: null, points: [], items: [], generatedAt: null }
+  const content = fixture({ remediation: { advice, actions: [
+    { rank: 1, title: '가상 신호 조치', how: '가상 방법', impact: '멈춘 키 24개', link: '/secrets', findingIds: [] },
+    { rank: 2, title: '가상 케이스 조치', how: '가상 방법', impact: '가상 영향', link: null, findingIds: ['F1'] },
+  ] } })
+  const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(Remediation, { content })))
+  assert.doesNotMatch(html, /관련 항목 <strong>0건/)
+  assert.match(html, /대상: 멈춘 키 24개/)
+  assert.match(html, /관련 항목 <strong>1건<\/strong> · 리포트가 제시한 영향: 가상 영향/)
 })
