@@ -117,6 +117,7 @@ test('filter fields start collapsed and applied search and field chips remain vi
     values: { q: 'payment', source: 'GITHUB' }, onApply() {}, onReset() {},
   }))
   assert.match(html, /aria-expanded="false"/)
+  assert.match(html, /aria-label="키 목록 검색"/)
   assert.match(html, /검색 payment/)
   assert.match(html, /발견 플랫폼 GitHub/)
   assert.match(html, /초기화/)

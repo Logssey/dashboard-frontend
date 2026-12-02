@@ -7,7 +7,6 @@ import { fetchSecretScanRun, retryFailedSecretScopes, type ScanStage, type Secre
 import { safeMutationMessage } from '@/lib/secretEvidence'
 import { safeWorkbenchReturn } from '@/lib/secretWorkbench'
 import { withSecretOrigin } from '@/lib/secretNavigation'
-import { Icon } from '@/components/Icon'
 import { SecretExplanation } from '@/components/SecretExplanation'
 import { PageHeader } from '@/components/PageHeader'
 import { PageState } from '@/components/PageState'
@@ -62,7 +61,7 @@ function RunContent({ run }: { run: SecretScanRun }) {
         <p>{pending ? '점검 결과를 기다리는 중이에요. 대기·진행 중인 범위는 실패로 세지 않아요.' : hasGaps ? `확인하지 못한 범위가 ${run.gapScopeCount}개 있어요. 아래 범위별 원인과 연결 권한을 확인하세요.` : !aggregate ? '범위별 필수 단계 근거가 부족해 성공·누락 수를 확인할 수 없어요.' : run.status === 'CANCELLED' ? '취소된 점검이에요. 완료된 결과와 미처리 범위를 구분해 확인하세요.' : '적용 범위의 점검이 끝났어요. 탐지 결과와 개별 키의 검증 상태를 확인하세요.'}</p>
         {run.failureCode && <p>{scanReason(run.failureCode)}</p>}
         {run.status === 'PENDING' && run.availableAt && <p>다음 실행 가능 시각 {scanDate(run.availableAt)}</p>}
-      </div><Link className="btn outline" to={withSecretOrigin(connectionLink, params)}>연결·범위 확인 <Icon name="chevron" /></Link>
+      </div><Link className="btn outline" to={withSecretOrigin(connectionLink, params)}>연결·범위 확인</Link>
     </section>
     <section className="card secret-scan-section secret-run-results" aria-labelledby="results-title"><h2 id="results-title">이번 실행의 탐지 결과</h2>
       {run.triggerType === 'REVALIDATION' ? <p>위치별 재검증 실행이에요. 전체 점검의 신규 키 수에 합산하지 않아요.{revalidation && <Link className="btn outline" to={withSecretOrigin(`/secrets/cases/${revalidation.caseId}?occurrence=${revalidation.occurrenceId}`, params)}>대응 위치 확인</Link>}</p> : <>

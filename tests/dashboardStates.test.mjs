@@ -25,6 +25,17 @@ test('shared dashboard states distinguish loading, failure and a real empty resu
   assert.doesNotMatch(vulnerabilities, /탐지 결과을/)
 })
 
+test('initial authentication and lazy routes keep a named page state', async () => {
+  const auth = await readFile(resolve('src/layout/RequireAuth.tsx'), 'utf8')
+  const app = await readFile(resolve('src/App.tsx'), 'utf8')
+
+  assert.match(auth, /<main id="main" className="page-loading"/)
+  assert.match(auth, /<h1 className="sr-only">대시보드를 불러오는 중이에요<\/h1>/)
+  assert.match(auth, /role="alert"/)
+  assert.match(app, /<Suspense fallback=\{<PageHeader title="화면을 불러오는 중이에요"/)
+  assert.match(app, /<LazyPage><ActionManagementPage/)
+})
+
 test('security detail screens keep focus behavior while sharing headers and data states', async () => {
   const header = await readFile(resolve('src/components/PageHeader.tsx'), 'utf8')
   const detailLayout = await readFile(resolve('src/components/SecurityDetailLayout.tsx'), 'utf8')

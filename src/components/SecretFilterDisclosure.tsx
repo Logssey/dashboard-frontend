@@ -80,6 +80,7 @@ export function SecretFilterDisclosure({ label, fields, values, search = false, 
         {search && <div className="secret-filter-search">
           <label className="sr-only" htmlFor={`${panelId}-search`}>{label} 검색</label>
           <input ref={searchInput} id={`${panelId}-search`} className="input" type="search" value={searchValue} maxLength={100}
+            aria-label={`${label} 검색`}
             aria-invalid={searchError} aria-describedby={searchError ? `${panelId}-search-error` : undefined}
             placeholder={searchPlaceholder} onChange={(event) => { setSearchValue(event.target.value); setSearchError(false) }} />
           <button className="btn outline" type="submit" name="filterAction" value="search" aria-busy={busy}>검색</button>

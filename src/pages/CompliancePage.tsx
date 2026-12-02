@@ -273,7 +273,7 @@ export function CompliancePage() {
         }
       />
 
-      <input ref={fileInput} className="compliance-file" type="file" accept="application/json,.json" onChange={onFile} />
+      <input ref={fileInput} className="compliance-file" type="file" accept="application/json,.json" aria-label="점검 결과 파일 선택" onChange={onFile} />
       <ComplianceScanDialog open={scanOpen} catalog={scopeCatalog.data} busy={scanner.isPending} error={scanError}
         defaultRegions={selectedTarget?.defaultRegions}
         onClose={() => { if (!scanner.isPending) setScanOpen(false) }}

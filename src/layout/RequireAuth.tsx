@@ -7,8 +7,8 @@ export function RequireAuth() {
   const { data: me, isPending, isError } = useMe()
   const location = useLocation()
 
-  if (isPending) return <div className="page-loading"><div className="skeleton" /></div>
-  if (isError) return <div className="page-loading"><p className="notice error">서버에 연결하지 못했어요. 백엔드가 켜져 있는지 확인해 주세요.</p></div>
+  if (isPending) return <main id="main" className="page-loading" aria-busy="true"><h1 className="sr-only">대시보드를 불러오는 중이에요</h1><div className="skeleton" aria-hidden="true" /></main>
+  if (isError) return <main id="main" className="page-loading"><h1 className="sr-only">대시보드를 열지 못했어요</h1><p className="notice error" role="alert">서버에 연결하지 못했어요. 백엔드가 켜져 있는지 확인해 주세요.</p></main>
   if (!me) return <Navigate to={LOGIN_PATH} replace state={{ from: location.pathname }} />
   return <Outlet />
 }

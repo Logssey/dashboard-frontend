@@ -2,7 +2,6 @@ import { Fragment } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/Badge'
-import { Icon } from '@/components/Icon'
 import { MetricCard } from '@/components/MetricCard'
 import { PageHeader } from '@/components/PageHeader'
 import { PageScopeBar } from '@/components/PageScopeBar'
@@ -130,7 +129,7 @@ export function IacPage() {
           {paths.hasNextPage && (
             <div className="table-foot">
               <button className="btn outline" onClick={() => paths.fetchNextPage()} disabled={paths.isFetchingNextPage}>
-                더 보기 <Icon name="chevron" />
+                더 보기
               </button>
             </div>
           )}
