@@ -154,6 +154,90 @@ export interface RuntimeFindingUpdate {
   note: string
 }
 
+export type RuntimeReportStatus = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED'
+
+export interface RuntimeReportOutput {
+  executiveSummary: string
+  findingSummary: string
+  timeline: Array<{ occurredAt: string; description: string; evidenceIds: string[] }>
+  observations: Array<{ description: string; evidenceIds: string[] }>
+  hypotheses: Array<{
+    title: string
+    confidence: string
+    description: string
+    evidenceIds: string[]
+    limitations: string[]
+  }>
+  recommendedChecks: string[]
+  limitations: string[]
+}
+
+export interface RuntimeReportEvidenceSnapshot {
+  schemaVersion: string
+  totalEvidenceCount: number
+  evidenceTruncated: boolean
+  finding: {
+    findingId: number
+    displayId: string
+    rule: { key: string; title: string; version: string }
+    sourcePriority: RuntimeSourcePriority
+    reviewStatus: RuntimeReviewStatus
+    actionStatus: RuntimeActionStatus
+    disposition: RuntimeDisposition
+    firstSeenAt: string
+    lastSeenAt: string
+    occurrenceCount: number
+    asset: RuntimeFinding['asset']
+  }
+  evidence: Array<{
+    evidenceId: string
+    runtimeEventId: number
+    source: 'FALCO' | 'TETRAGON'
+    eventType: string
+    occurredAt: string
+    process: {
+      processId: number | null
+      parentProcessId: number | null
+      executable: string | null
+      arguments: string[]
+      parentExecutable: string | null
+      userId: string | null
+    }
+    target: { type: string; name: string | null; operation: string }
+    normalizationStatus: string
+    missingFields: string[]
+    assetResolutionStatus: string
+    handlingStatus: string
+  }>
+}
+
+export interface RuntimeReport {
+  reportId: number
+  findingId: number
+  status: RuntimeReportStatus
+  sourceHash: string
+  sourceSnapshot: RuntimeReportEvidenceSnapshot
+  promptVersion: string
+  provider: string
+  modelId: string | null
+  output: RuntimeReportOutput | null
+  renderedMarkdown: string | null
+  editedMarkdown: string | null
+  requestedAt: string
+  startedAt: string | null
+  completedAt: string | null
+  inputTokens: number | null
+  outputTokens: number | null
+  latencyMs: number | null
+  errorCode: string | null
+  errorMessage: string | null
+  version: number
+}
+
+export interface RuntimeReportListResponse {
+  items: RuntimeReport[]
+}
+
 export interface RuntimeOverviewResponse {
   period: { from: string; to: string }
   summary: {

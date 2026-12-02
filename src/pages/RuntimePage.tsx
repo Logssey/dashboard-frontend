@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import {
   fetchRuntimeFinding,
   fetchRuntimeFindings,
   fetchRuntimeOverview,
   fetchRuntimeSensors,
+  requestRuntimeReport,
   type RuntimeFindingFilter,
   updateRuntimeFinding,
 } from '@/api/runtime'
@@ -267,6 +269,7 @@ function FindingDrawer({ finding, loading, onClose, onUpdated }: {
   onClose: () => void
   onUpdated: (finding: RuntimeFinding) => void
 }) {
+  const navigate = useNavigate()
   const [reviewStatus, setReviewStatus] = useState<RuntimeReviewStatus>(finding?.reviewStatus ?? 'UNREVIEWED')
   const [actionStatus, setActionStatus] = useState<RuntimeActionStatus>(finding?.actionStatus ?? 'OPEN')
   const [disposition, setDisposition] = useState<RuntimeDisposition>(finding?.disposition ?? 'UNDECIDED')
@@ -290,6 +293,10 @@ function FindingDrawer({ finding, loading, onClose, onUpdated }: {
       note,
     }),
     onSuccess: onUpdated,
+  })
+  const reportMutation = useMutation({
+    mutationFn: () => requestRuntimeReport(finding!.findingId),
+    onSuccess: (report) => navigate(`/runtime/reports/${report.reportId}`),
   })
 
   return (
@@ -329,9 +336,17 @@ function FindingDrawer({ finding, loading, onClose, onUpdated }: {
               <label className="field">판정<select className="select" value={disposition} onChange={(event) => setDisposition(event.target.value as RuntimeDisposition)}>{Object.entries(runtimeDispositionLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label className="field">메모<textarea className="input runtime-note" maxLength={4000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="확인한 근거와 다음 조치를 기록하세요." /></label>
               {mutation.isError && <p className="notice error">변경 내용을 저장하지 못했어요. 최신 내용을 다시 열어 주세요.</p>}
+              {reportMutation.isError && <p className="notice error">조사 보고서 생성을 요청하지 못했어요. Claude API 설정과 서버 상태를 확인해 주세요.</p>}
             </section>
           </div>
-          <div className="drawer-foot"><button className="btn outline" onClick={onClose}>닫기</button><button className="btn primary" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? '저장 중…' : '조사 내용 저장'}</button></div>
+          <div className="drawer-foot">
+            <button className="btn outline" onClick={onClose}>닫기</button>
+            <button className="btn outline" disabled={reportMutation.isPending} onClick={() => reportMutation.mutate()}>
+              <Icon name="activity" />
+              {reportMutation.isPending ? '보고서 요청 중…' : 'AI 조사 보고서'}
+            </button>
+            <button className="btn primary" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? '저장 중…' : '조사 내용 저장'}</button>
+          </div>
         </>
       )}
     </dialog>

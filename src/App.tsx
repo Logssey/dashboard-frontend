@@ -22,6 +22,7 @@ import { VulnerabilityWorkloadsPage } from '@/pages/ReachWorkloadsPage'
 import { VulnerabilityScansPage } from '@/pages/ReachScansPage'
 import { VulnerabilityRulesPage } from '@/pages/ReachRulesPage'
 import { RuntimePage } from '@/pages/RuntimePage'
+import { RuntimeReportPage } from '@/pages/RuntimeReportPage'
 import { CompliancePage } from '@/pages/CompliancePage'
 import { ReportListPage } from '@/report/ReportListPage'
 import { ReportViewPage } from '@/report/ReportViewPage'
@@ -91,6 +92,7 @@ export function App() {
           <Route path="/vulnerabilities/scans" element={<VulnerabilityScansPage />} />
           <Route path="/vulnerabilities/rules" element={<VulnerabilityRulesPage />} />
           <Route path="/runtime" element={<RuntimePage />} />
+          <Route path="/runtime/reports/:reportId" element={<RuntimeReportPage />} />
           <Route path="/configuration" element={<CompliancePage />} />
           <Route path="/reports" element={<ReportListPage />} />
           <Route path="/reports/:reportId" element={<ReportViewPage />} />
