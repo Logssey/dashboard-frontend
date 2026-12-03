@@ -162,6 +162,7 @@ function NewReportForm({ options, initialParts, onCancel, onCreatedMany }: {
                 <input type="checkbox" checked={parts.includes(part)} onChange={() => toggle(part)} />
                 <span>{partLabel[part]}</span>
                 {!connected && <span className="caption">데이터 연결 전 · 지금은 빈 리포트로 만들어져요</span>}
+                {connected && part === 'SECRET' && <span className="caption">시크릿은 열 때마다 최신 값이라 하나만 둬요 · 새로 만들면 기존 시크릿 리포트를 덮어써요</span>}
               </label>
             )
           })}
