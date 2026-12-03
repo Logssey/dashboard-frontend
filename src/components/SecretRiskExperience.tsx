@@ -35,6 +35,15 @@ export function SecretRiskExperience({ experience, process, location, credential
   const grade = summary.held ? severityText(summary.severity) : summary.status === 'CURRENT' ? severityText(summary.severity, summary.ruleId === 'R00' ? 'NOT_APPLICABLE' : undefined)
     : summary.status === 'STALE' ? '다시 확인 필요' : summary.status === 'METADATA_ONLY' ? '메타데이터' : '미평가'
   const canReview = location?.capabilities?.canReview === true
+  const factValue = (axis: string, criterion: RiskExperience['criteria'][number]) =>
+    axis === 'impact' && criterion.status === 'ESTIMATED' ? '높음 (추정)'
+      : criterion.status === 'UNVERIFIABLE' ? '확인 불가' : riskAxisValue(axis, criterion.value)
+  const factAxes = Object.keys(riskAxisLabels).filter((axis) => axis !== 'abuse')
+  const decided = factAxes.flatMap((axis) => {
+    const criterion = experience.criteria.find((item) => item.axis === axis)
+    return criterion && ['CONFIRMED', 'ESTIMATED', 'UNVERIFIABLE'].includes(criterion.status) ? [{ axis, criterion }] : []
+  })
+  const undecided = factAxes.length - decided.length
   const triagePath = location && credentialSetId && `/secrets/triage/${credentialSetId}?origin=${location.origin}&occurrence=${location.occurrenceId}`
   const storageReview = canReview && triagePath
     ? <Link className={`btn ${location?.caseId ? 'outline' : 'primary'}`} to={triagePath}>{location?.caseId ? '보관 위치 검토 내용' : '보관 위치 검토하기'}</Link>
@@ -62,15 +71,20 @@ export function SecretRiskExperience({ experience, process, location, credential
       <div><h3>업무 우선순위</h3><strong className={`secret-risk-priority-level ${priority.level.toLowerCase()}`}>{priorityLabel(priority.level)}</strong></div>
       <p className="caption">위험도와 별도로 정한 확인·계획 목표예요.</p>
       {priority.reasonCodes.map(priorityReason).filter(Boolean).length > 0 && <p>{[...new Set(priority.reasonCodes.map(priorityReason).filter(Boolean))].join(' · ')}</p>}
+      {priority.level !== 'INVENTORY' && decided.length > 0 && <div className="secret-risk-priority-basis" aria-label="우선순위 판단 근거">
+        <span>판단 근거</span>
+        <ul>{decided.map(({ axis, criterion }) => <li key={axis} className={criterion.status.toLowerCase()}><span>{riskAxisLabels[axis]}</span> <strong>{factValue(axis, criterion)}</strong></li>)}</ul>
+        {undecided > 0 && <p className="caption">미확인 {undecided}개 · 아래 확인한 사실에서 확인하세요.</p>}
+      </div>}
       {priority.level !== 'INVENTORY' && <dl><div><dt>담당 확인 목표</dt><dd>{priority.acknowledgeDueAt ? scanDate(priority.acknowledgeDueAt) : '기준 시각 확인 필요'}</dd></div>{priority.planDueAt && <div><dt>조치·자료 확보 계획</dt><dd>{scanDate(priority.planDueAt)}</dd></div>}</dl>}
       <details><summary>목표 시간의 기준</summary><p>{priority.targetBasis === 'GRADE_ACTIVATED' ? '현재 등급 적용' : priority.targetBasis === 'FIRST_OBSERVED' ? '최초 발견' : priority.targetBasis === 'PRIORITY_SIGNAL_OBSERVED' ? '우선 확인 신호 관측' : '업무 기준'} {priority.targetBasisAt ? `${scanDate(priority.targetBasisAt)}을 기준으로 계산해요.` : '시각 미확인 · 기한을 임의로 정하지 않아요.'} 해결 완료 기한과는 구분해요.</p><p>Asia/Seoul 월~금 09~18시의 운영 시간을 누적해요.{!priority.operatingHoursNow && ' 지금은 운영 시간 밖이에요. 표시한 다음 확인 목표를 확인하세요.'}</p>{!priority.holidayCalendarConfigured && <p>공휴일 캘린더는 연결되지 않았어요.</p>}</details>
     </section>
 
     <section className="secret-risk-facts" aria-label="판단에 필요한 확인 사실"><h3>확인한 사실</h3><p className="caption">값을 직접 지정하는 양식이 아니라, 이 위치의 근거 확인 상태예요.</p>
-      <dl>{Object.keys(riskAxisLabels).filter((axis) => axis !== 'abuse').map((axis) => {
+      <dl>{factAxes.map((axis) => {
         if (axis === 'exposure') return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd>{storageReview}</dd></div>
         const criterion = experience.criteria.find((item) => item.axis === axis)
-        return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd><div><strong>{criterion ? (axis === 'impact' && criterion.status === 'ESTIMATED' ? '높음 (추정)' : riskAxisValue(axis, criterion.value)) : '확인 정보 없음'}</strong><span className={`secret-risk-fact-status ${(criterion?.status ?? 'UNKNOWN').toLowerCase()}`}>{criterionStatusLabel(criterion?.status ?? 'UNKNOWN')}</span></div>{criterion?.reasonCodes.length ? <p>{[...new Set(criterion.reasonCodes.map(riskReason))].join(' ')}</p> : null}{axis === 'credential' && <small>구성 확인은 실제 발급·현재 인증 성공과 구분해요.</small>}{axis === 'exposureRange' && <small>노션·GitHub 위치는 로그인 없이 외부에서 자동으로 열어 본 결과로 기록해요.</small>}{axis === 'validity' && <small>현재 인증 상태가 과거 노출 위험도를 자동으로 낮추지 않아요.</small>}</dd></div>
+        return <div key={axis}><dt>{riskAxisLabels[axis]}</dt><dd><div><strong>{criterion ? factValue(axis, criterion) : '확인 정보 없음'}</strong><span className={`secret-risk-fact-status ${(criterion?.status ?? 'UNKNOWN').toLowerCase()}`}>{criterionStatusLabel(criterion?.status ?? 'UNKNOWN')}</span></div>{criterion?.reasonCodes.length ? <p>{[...new Set(criterion.reasonCodes.map(riskReason))].join(' ')}</p> : null}{axis === 'credential' && <small>구성 확인은 실제 발급·현재 인증 성공과 구분해요.</small>}{axis === 'exposureRange' && <small>노션·GitHub 위치는 로그인 없이 외부에서 자동으로 열어 본 결과로 기록해요.</small>}{axis === 'validity' && <small>현재 인증 상태가 과거 노출 위험도를 자동으로 낮추지 않아요.</small>}</dd></div>
       })}</dl>
     </section>
 

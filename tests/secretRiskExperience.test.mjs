@@ -197,3 +197,26 @@ test('impact estimated from the key type is shown as high (estimated) with the k
   assert.match(html, /클라우드 자원 전체에 닿을 수 있어요/)
   assert.doesNotMatch(html, /중요 자원·데이터/)
 })
+
+test('priority card lists the decided facts and counts the rest as unknown', () => {
+  const criteria = experience.criteria.map((item) => item.axis === 'impact'
+    ? { ...item, value: 'IMPORTANT', status: 'ESTIMATED', reasonCodes: ['IMPACT_ESTIMATED_AWS_KEY'] } : item)
+  const html = render(api.SecretRiskExperience, { ...props, experience: { ...experience, criteria } })
+  const card = html.slice(html.indexOf('우선순위 판단 근거'), html.indexOf('담당 확인 목표'))
+  assert.match(card, /판단 근거/)
+  assert.match(card, /보관·공유 적정성<\/span> <strong>노출 확인/)
+  assert.match(card, /권한과 자원 영향<\/span> <strong>높음 \(추정\)/)
+  assert.match(card, /현재 인증 상태<\/span> <strong>사용 불가/)
+  assert.doesNotMatch(card, /접근 가능 범위|중대한 사고 근거/)
+  assert.match(card, /미확인 1개/)
+  const inventory = render(api.SecretRiskExperience, { ...props, experience: { ...experience, criteria, workPriority: { ...experience.workPriority, level: 'INVENTORY' } } })
+  assert.doesNotMatch(inventory, /우선순위 판단 근거/)
+})
+
+test('a partly found key shows authentication as not verifiable instead of unknown', () => {
+  const criteria = experience.criteria.map((item) => item.axis === 'validity'
+    ? { ...item, value: 'UNCHECKED', status: 'UNVERIFIABLE', reasonCodes: ['INCOMPLETE_PAIR'] } : item)
+  const html = render(api.SecretRiskExperience, { ...props, experience: { ...experience, criteria } })
+  assert.match(html, /현재 인증 상태<\/span> <strong>확인 불가/)
+  assert.match(html, /키 일부만 발견돼 공급자에서 인증을 확인할 수 없어요/)
+})

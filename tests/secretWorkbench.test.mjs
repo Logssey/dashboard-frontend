@@ -247,3 +247,14 @@ test('one connection default-policy cause opens its actual shared configuration 
   const url = decodeLinks(html).find((link) => link.pathname === '/secrets/connections' && link.searchParams.get('settings') === 'policy')
   assert.equal(url.searchParams.get('connectionId'), '7')
 })
+
+test('work rows show the work priority and grade, with the priority reason first', () => {
+  const item = { ...summary.workPreviews.response.items[0], severity: 'HIGH',
+    taskGuidance: { whyHereCode: 'ACTIVE_RESPONSE', priorityReasonCodes: [], evidenceObservedAt: null, canExecute: true, workPriorityLevel: 'PRIORITY', workPriorityReasonCode: 'UNRESOLVED_HIGH' } }
+  const value = { ...summary, workPreviews: { ...summary.workPreviews, response: { ...summary.workPreviews.response, items: [item] } } }
+  const html = render(modules.overview.SecretOverviewPage, `/secrets?${query}&view=response`, [[['secret-summary', filters], value]])
+  assert.match(html, /<th>우선순위<\/th>/)
+  assert.match(html, /secret-risk-priority-level priority">우선 확인</)
+  assert.match(html, /위험도 High/)
+  assert.match(html, /미해결 높은 위험도/)
+})

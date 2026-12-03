@@ -15,6 +15,8 @@ import { withSecretOrigin } from '@/lib/secretNavigation'
 import { availableMetric, filterLabel, parseWorkbenchFilters, summaryReason, workbenchQueuePath, workbenchSearch, workbenchWhyLabel } from '@/lib/secretWorkbench'
 import { blockerLabels, priorityLabels } from '@/lib/secretTaskGuidance'
 import { setupReasonLabels } from '@/lib/secretScopeSetup'
+import { priorityLabel, priorityReason } from '@/lib/secretRiskExperience'
+import { severityText } from '@/lib/secretRisk'
 import { isSecretSnapshotInvalidated } from '@/lib/secretSnapshotState'
 import { secretSummaryKey, useSecretWorkbench } from '@/lib/useSecretWorkbench'
 import { scanDate, scanPlatforms } from '@/lib/secretScan'
@@ -114,11 +116,14 @@ function WorkList({ preview, summary, view, filters }: { preview?: WorkPreview; 
   if (!preview.items.length) return <EmptyWork summary={summary} filters={filters} view={view} />
   return <div className="table-scroll" tabIndex={0} role="region" aria-label={`${views[view].title} 업무 목록`}>
     <table className="secret-overview-work-table">
-      <thead><tr><th>대상</th><th>확인할 이유</th><th>담당자</th><th>다음 행동</th></tr></thead>
+      <thead><tr><th>대상</th><th>우선순위</th><th>확인할 이유</th><th>담당자</th><th>다음 행동</th></tr></thead>
       <tbody>{preview.items.slice(0, 3).map((item, index) => {
         const path = workPath(item, filters, view, summary.snapshotId)
         const guidance = item.taskGuidance
-        const reasons = guidance?.priorityReasonCodes?.map((code) => priorityLabels[code]).filter(Boolean) ?? []
+        const level = guidance?.workPriorityLevel
+        const grade = item.effectiveSeverity ?? item.severity
+        const levelReason = guidance?.workPriorityReasonCode ? priorityReason(guidance.workPriorityReasonCode) : null
+        const reasons = [levelReason, ...(guidance?.priorityReasonCodes?.map((code) => priorityLabels[code]) ?? [])].filter(Boolean)
         const caseLinkRequired = (item.whyHereCode ?? item.whyHere) === 'CASE_LINK_REQUIRED'
         const title = item.maskedLabel ?? (item.caseId ? `대응 #${item.caseId}` : `키 #${item.secretId ?? item.credentialSetId ?? '—'}`)
         const action = guidance?.canExecute === false ? '내용 확인' : view === 'review' ? '키 상세 보기' : '조치 관리 열기'
@@ -128,6 +133,7 @@ function WorkList({ preview, summary, view, filters }: { preview?: WorkPreview; 
             <span className="asset">{item.safeLocationLabel ?? (item.caseId ? `대응 위치 ${countText(item.visibleOccurrenceCount)}곳` : item.source ?? '발견 위치 확인 필요')}</span>
             {view === 'review' && <span className="secret-overview-review-kind">{caseLinkRequired ? '대응 생성 필요' : '확인 필요'}</span>}
           </td>
+          <td>{level ? <strong className={`secret-risk-priority-level ${level.toLowerCase()}`}>{priorityLabel(level)}</strong> : '—'}{grade && <span className="asset">위험도 {severityText(grade)}</span>}</td>
           <td>
             {reasons.length ? reasons.join(' · ') : workbenchWhyLabel(item.whyHereCode ?? item.whyHere)}
             {guidance && !guidance.canExecute && <span className="asset">{blockerLabels[guidance.blockedReasonCode ?? ''] ?? '담당자의 확인이 필요해요.'}</span>}

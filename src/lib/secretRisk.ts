@@ -28,6 +28,10 @@ export const riskReasonLabels: Record<string, string> = {
   CHECK_PERIOD_EXCEEDED: '이전 인증 확인의 6시간 기한이 지났어요. 현재 인증을 다시 확인하세요.',
   POST_ACTION_VALIDATION_REQUIRED: '키 조치 이후의 인증 확인이 필요해요. 이전 결과는 과거 기록으로 보존해요.',
   NO_CURRENT_CONCLUSIVE_RESULT: '현재 적용할 인증 결론이 없어요. 최신 시도의 이유를 확인하세요.',
+  IAM_KEY_STATUS_ACTIVE: 'AWS IAM에서 이 키가 활성 상태예요.',
+  IAM_KEY_STATUS_INACTIVE: 'AWS IAM에서 이 키가 비활성 상태예요.',
+  IAM_KEY_STATUS_EXPIRED: 'AWS IAM에서 이 키가 만료됐어요.',
+  INCOMPLETE_PAIR: '키 일부만 발견돼 공급자에서 인증을 확인할 수 없어요.',
   ASSESSMENT_REFRESH_REQUIRED: '현재 근거가 이전 평가 기준과 달라요. 저장된 근거로 다시 평가하세요.',
 }
 export const riskReason = (code: string) => Object.hasOwn(riskReasonLabels, code) ? riskReasonLabels[code] : '판단에 필요한 근거 또는 적용 조건을 확인해 주세요.'

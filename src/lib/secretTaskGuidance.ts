@@ -1,6 +1,6 @@
 import { positiveId } from './secretScan'
 export interface TaskGuidance {
-  whyHereCode: string; priorityReasonCodes: string[]; evidenceObservedAt: string | null
+  whyHereCode: string; priorityReasonCodes: string[]; workPriorityLevel?: string; workPriorityReasonCode?: string; evidenceObservedAt: string | null
   nextActionCode: string; target: { type: string; id: number; connectionId?: number; secretId?: number; caseId?: number; runId?: number; occurrenceId?: number }
   canExecute: boolean; blockedReasonCode: string | null; requiredRole: string | null
   waitingSince: string | null; relatedTaskId: number | null; remainingReasonCodes: string[]
