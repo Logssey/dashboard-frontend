@@ -13,7 +13,7 @@ export interface WorkbenchQueueItem {
   source?: string; provider?: string; origin?: string; environment?: string
   whyHereCode?: string; whyHere?: string; nextActionCode?: string
   inventorySubtype?: string; stage?: string
-  severity?: string | null; assessmentStatus?: string; validationStatus?: string
+  severity?: string | null; effectiveSeverity?: string | null; assessmentStatus?: string; validationStatus?: string
   validationFreshness?: 'CURRENT' | 'STALE' | 'POST_ACTION_REQUIRED' | 'UNAVAILABLE'
   lastValidationStatus?: string | null; validationCheckedAt?: string | null; validationDueAt?: string | null
   assigneeDisplayName?: string | null; assigneeTeam?: string | null; assigneeUserId?: number | null
